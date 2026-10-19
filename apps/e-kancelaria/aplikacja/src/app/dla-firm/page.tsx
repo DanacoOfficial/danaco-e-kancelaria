@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { PRZYKLAD_API } from "@/data/przyklad-api-b2b";
+import { CZAS_ODPOWIEDZI_B2B, PAKIETY_B2B } from "@/data/pakiety-b2b";
+import { formatKwoty } from "@/lib/produkty";
 
 export const metadata: Metadata = {
   title: "Dla firm",
@@ -95,7 +97,7 @@ const features = [
   {
     Icon: Receipt,
     title: "Rozliczenie w EUR",
-    desc: "Pakiety Starter, Professional i Enterprise: 300 €, 1 375 € i 4 500 € netto, płatność jednorazowa przez Stripe.",
+    desc: `Pakiety ${PAKIETY_B2B.map((p) => p.nazwa).join(", ").replace(/, ([^,]*)$/, " i $1")}: ${PAKIETY_B2B.map((p) => formatKwoty(p.nettoGr, "eur")).join(", ").replace(/, ([^,]*)$/, " i $1")} netto, płatność jednorazowa przez Stripe.`,
   },
 ];
 
@@ -152,13 +154,13 @@ export default function DlaFirmPage() {
               style={{ color: "var(--color-text-light-secondary)" }}
             >
               Udostępnij pracownikom platformę do analiz prawnych.
-              Integracja API, własny branding, raporty zbiorcze.
+              Integracja API i rozliczenie pakietami kredytów.
             </p>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-4 mb-14">
               <a
-                href="mailto:b2b@e-kancelaria.app"
+                href="#kontakt"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   background: "var(--color-brand-gold-dark)",
@@ -179,6 +181,10 @@ export default function DlaFirmPage() {
                 Jak działa API
               </a>
             </div>
+            <p className="-mt-8 mb-14 text-sm" style={{ color: "var(--color-text-light-secondary)" }}>
+              Wolisz e-mail?{" "}
+              <a href="mailto:b2b@e-kancelaria.app" className="underline">b2b@e-kancelaria.app</a>
+            </p>
 
             {/* Stats bar */}
             <div className="flex flex-wrap gap-6 md:gap-12">
@@ -378,7 +384,7 @@ export default function DlaFirmPage() {
                     color: "var(--color-text-primary)",
                   }}
                 >
-                  Zintegruj LexAI ze swoim systemem
+                  Zintegruj e-kancelaria.app ze swoim systemem
                 </h2>
                 <p
                   className="text-base leading-relaxed mb-6"
@@ -408,7 +414,7 @@ export default function DlaFirmPage() {
                   ))}
                 </ul>
                 <a
-                  href="mailto:b2b@e-kancelaria.app?subject=Zapytanie%20API%20B2B"
+                  href="#kontakt"
                   className="inline-flex items-center gap-2 px-7 py-3 rounded-[var(--radius-button)] font-semibold text-sm transition-colors"
                   style={{
                     background: "var(--color-brand-primary)",
@@ -479,7 +485,7 @@ export default function DlaFirmPage() {
                 Porozmawiajmy o wdrożeniu
               </h2>
               <p className="text-base" style={{ color: "var(--color-text-secondary)" }}>
-                Wypełnij formularz, a wrócimy z ofertą w ciągu jednego dnia roboczego.
+                Wypełnij formularz, a wrócimy z ofertą {CZAS_ODPOWIEDZI_B2B}.
               </p>
             </div>
             <ContactB2BForm type="firma" />
@@ -505,11 +511,11 @@ export default function DlaFirmPage() {
               className="text-lg mb-8"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Napisz do nas, a wrócimy z ofertą w ciągu jednego dnia roboczego.
+              Napisz do nas, a wrócimy z ofertą {CZAS_ODPOWIEDZI_B2B}.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:b2b@e-kancelaria.app"
+                href="#kontakt"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-base transition-colors"
                 style={{
                   background: "var(--color-brand-gold-dark)",

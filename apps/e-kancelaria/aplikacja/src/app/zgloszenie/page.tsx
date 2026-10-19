@@ -1,6 +1,8 @@
 import Kreator from "./Kreator";
+import { PYTANIA } from "./pytania";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
-import { CZAS_ANALIZY, HASLO_CZASU_ANALIZY, KROTKO_CZAS_ANALIZY, OPIS_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { HASLO_CZASU_ANALIZY, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { NAJTANSZY_PAKIET, planPoId } from "@/data/plans";
 
 // Strona zamówienia analizy. Kreator jest komponentem klienckim; treść pod nim renderuje się po stronie serwera
 // (opis przebiegu i pytania przed zamówieniem), bo bez niej Googlebot widział 241 słów i żadnego nagłówka.
@@ -16,46 +18,13 @@ const KROKI = [
     numer: "02",
     tytul: "Wybierz pakiet",
     tresc:
-      "Od 149 zł netto za analizę sytuacji po 549 zł netto za komplet z pismem procesowym i mapą sprawy. Jedna opłata, bez abonamentu. Przykładowy wynik obejrzysz bezpłatnie na stronie „Przykład analizy”.",
+      `Od ${NAJTANSZY_PAKIET.price} zł netto za analizę sytuacji po ${planPoId("pakiet-sprawy").price} zł netto za komplet z pismem procesowym i mapą sprawy. Jedna opłata, bez abonamentu. Przykładowy wynik obejrzysz bezpłatnie na stronie „Przykład analizy”.`,
   },
   {
     numer: "03",
     tytul: "Odbierz wynik",
     tresc:
       `${HASLO_CZASU_ANALIZY} ${POCZATEK_LICZENIA}: dostajesz analizę z podstawami prawnymi, w wyższych pakietach także strategię działania, orzecznictwo i gotowe pismo w PDF.`,
-  },
-];
-
-const PYTANIA = [
-  {
-    pytanie: "Ile trwa przygotowanie analizy?",
-    odpowiedz:
-      `${OPIS_CZASU_ANALIZY} ${CZAS_ANALIZY.opoznienie}`,
-  },
-  {
-    pytanie: "Na jakiej podstawie przygotowywana jest analiza?",
-    odpowiedz:
-      "Analizę przygotowuje silnik analityczny platformy na bazie prawa Danaco LEX, z powołaniem na przepisy i orzecznictwo. Gdy w sprawie biegnie krótki termin, na przykład sądowy w ciągu 48 godzin, należy złożyć zgłoszenie niezwłocznie.",
-  },
-  {
-    pytanie: "Jakie dokumenty mam dołączyć?",
-    odpowiedz:
-      "To, co dotyczy sprawy: pismo z sądu, nakaz zapłaty, umowę, wezwanie, korespondencję. Im więcej materiału, tym konkretniejsza analiza. Jeden plik może mieć do 20 MB, a liczba plików nie jest ograniczona.",
-  },
-  {
-    pytanie: "Jak mogę zapłacić?",
-    odpowiedz:
-      "Kartą, BLIK-iem, Google Pay lub Apple Pay. Płatność obsługuje Stripe. To jedna opłata — bez abonamentu i bez ukrytych kosztów.",
-  },
-  {
-    pytanie: "Co dostaję w wyniku?",
-    odpowiedz:
-      "Pełną analizę sytuacji z podstawami prawnymi i orzecznictwem, ocenę ryzyk, terminy procesowe i strategię działania. W pakietach wyższych dodatkowo gotowe pismo procesowe w formacie PDF.",
-  },
-  {
-    pytanie: "Czy moje dane są bezpieczne?",
-    odpowiedz:
-      "Połączenie jest szyfrowane (TLS 1.3), a dane w usługach Cloudflare — w spoczynku (AES-256). Aplikacja działa na serwerach w UE, a treść zgłoszenia trafia do zaufanego dostawcy przetwarzania w USA na podstawie standardowych klauzul umownych, wyłącznie na potrzeby analizy. Danych nie sprzedajemy. Kopię danych i usunięcie konta obsługujesz sam w panelu.",
   },
 ];
 

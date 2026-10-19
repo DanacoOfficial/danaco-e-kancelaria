@@ -15,6 +15,24 @@ export const CZAS_KONSULTACJI = {
   odpowiedz: "w ciągu 24 godzin od kompletu materiałów",
 } as const;
 
+/**
+ * Konsultacja ekspercka: okres na dodatkowe pytania zgodny z Workerem (zamowienia.ts, DOSTEP_EKSPERTA_MS = 7 dni).
+ * Nie obiecujemy godziny potwierdzenia dostępności, bo nie ma jej w katalogu pakietów ani w Workerze.
+ */
+export const KONSULTACJA = {
+  okresPytanDni: 7,
+  potwierdzenie: "Ustalony termin rozmowy potwierdzimy e-mailem.",
+} as const;
+
+export const OKRES_PYTAN_KONSULTACJI = `${KONSULTACJA.okresPytanDni} dni`;
+
+/** Formy konsultacji przyjmowane przez Workera (zamowienia.ts, FORMY). */
+export const FORMY_KONSULTACJI = [
+  { id: "pisemna", nazwa: "Pisemna" },
+  { id: "telefon", nazwa: "Telefoniczna" },
+  { id: "wideo", nazwa: "Wideorozmowa" },
+] as const;
+
 export const HASLO_CZASU_ANALIZY = `Wynik ${CZAS_ANALIZY.limit}`;
 
 export const OPIS_CZASU_ANALIZY = `${HASLO_CZASU_ANALIZY} ${POCZATEK_LICZENIA}.`;

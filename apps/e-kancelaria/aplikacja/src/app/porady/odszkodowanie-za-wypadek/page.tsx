@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
@@ -20,13 +22,13 @@ import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Odszkodowanie za wypadek — wysokość i dochodzenie",
+  title: { absolute: tytulZMarka("Odszkodowanie za wypadek — wysokość i dochodzenie") },
   description:
     "Ubezpieczyciel zaniża odszkodowanie? Sprawdź, co Ci się należy po wypadku. Odszkodowanie, zadośćuczynienie, renta — krok po kroku jak odwołać się od decyzji.",
   keywords: [
@@ -83,15 +85,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/odszkodowanie-za-wypadek",
@@ -845,7 +839,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -946,7 +940,7 @@ export default function OdszkodowanieZaWypadekPage() {
                     >
                       Opisz sprawę, wgraj decyzję ubezpieczyciela.
                       Odwołanie z pełnym uzasadnieniem prawnym
-                      w ~{MINUT_ANALIZY}. Od 149 zł netto.
+                      w ~{MINUT_ANALIZY}. Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie"

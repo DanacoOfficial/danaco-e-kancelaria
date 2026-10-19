@@ -1,4 +1,5 @@
 import { Env } from "../index";
+import type { KontekstWykonania } from "../lib/ctx";
 import { analyzeCase } from "./analyze";
 import { createMagicToken } from "../lib/auth";
 import { wyslijPoczte } from "../lib/resend";
@@ -6,6 +7,7 @@ import {
   templateSignupVerify,
   templateNewsletterWelcome,
   templatePotwierdzenieZamowienia,
+  templatePlatnoscDoWyjasnienia,
 } from "../lib/email-templates";
 import { markRecovered } from "./abandonment";
 import { alertOperatora } from "../lib/alert-operatora";
@@ -134,7 +136,7 @@ async function zwolnijZdarzenie(env: Env, id: string): Promise<void> {
   await env.DB.prepare("DELETE FROM stripe_zdarzenia WHERE id = ? AND typ LIKE 'w_toku:%'").bind(id).run();
 }
 
-export async function handleWebhook(request: Request, env: Env): Promise<Response> {
+export async function handleWebhook(request: Request, env: Env, ctx: KontekstWykonania): Promise<Response> {
   const rawBody = await request.text();
   if (!await verifyWorkerSignature(request, rawBody, env)) {
     return new Response("Nieautoryzowany dostęp", { status: 401 });
@@ -165,7 +167,7 @@ export async function handleWebhook(request: Request, env: Env): Promise<Respons
 
   let wynik: { odpowiedz: Response; sprawaId: string | null };
   try {
-    wynik = await obsluzZdarzenie(typ, obiekt, idZdarzenia, env);
+    wynik = await obsluzZdarzenie(typ, obiekt, idZdarzenia, env, ctx);
   } catch (err) {
     if (idZdarzenia) await zwolnijZdarzenie(env, idZdarzenia);
     throw err;
@@ -191,7 +193,7 @@ const OBSLUGIWANE = new Set([
 ]);
 
 async function obsluzZdarzenie(
-  typ: string, obiekt: Obiekt, idZdarzenia: string | null, env: Env,
+  typ: string, obiekt: Obiekt, idZdarzenia: string | null, env: Env, ctx: KontekstWykonania,
 ): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
   let odpowiedz: Response;
   let sprawaId: string | null = null;
@@ -201,8 +203,8 @@ async function obsluzZdarzenie(
       const sesja = obiekt as unknown as SesjaCheckout;
       // Zamówienie produktu spoza kreatora (abonament, LexArena, VIP) niesie zamowienieId zamiast caseId.
       return sesja.metadata?.zamowienieId
-        ? await obsluzSesjeProduktu(sesja, env)
-        : await obsluzSesje(sesja, env);
+        ? await obsluzSesjeProduktu(sesja, env, ctx)
+        : await obsluzSesje(sesja, env, ctx);
     }
     case "checkout.session.async_payment_failed": {
       const sesja = obiekt as unknown as SesjaCheckout;
@@ -277,9 +279,37 @@ async function obsluzZdarzenie(
   return { odpowiedz, sprawaId };
 }
 
+/**
+ * Płatność niezgodna z cennikiem (SPRZ-6): sprawa dostaje platnosc = 'do_wyjasnienia' (status i analiza bez zmian),
+ * a klient jedną wiadomością dowiaduje się, że płatność sprawdzamy ręcznie. Warunek na platnosc robi z tego
+ * przejście jednorazowe: kolejna dostawa albo druga sesja nie wysyła drugiej wiadomości.
+ */
+async function oznaczDoWyjasnienia(env: Env, sesja: SesjaCheckout, caseId: string): Promise<void> {
+  try {
+    const now = Date.now();
+    const zmiana = await env.DB.prepare(
+      `UPDATE cases SET platnosc = 'do_wyjasnienia', stripe_session_id = COALESCE(stripe_session_id, ?),
+              platnosc_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'pending' AND COALESCE(platnosc, '') <> 'do_wyjasnienia'`
+    ).bind(sesja.id, now, now, caseId).run();
+    if ((zmiana.meta?.changes ?? 0) === 0) return;
+    let email = (sesja.customer_details?.email ?? sesja.customer_email ?? "").trim().toLowerCase();
+    if (!email) {
+      const w = await env.DB.prepare("SELECT email FROM cases WHERE id = ?").bind(caseId).first<{ email: string | null }>();
+      email = (w?.email ?? "").trim().toLowerCase();
+    }
+    if (!email) return;
+    const tpl = templatePlatnoscDoWyjasnienia(email, { sprawaId: caseId, kwotaGr: sesja.amount_total ?? null });
+    await wyslijPoczte(env, "platnosc-do-wyjasnienia", { to: email, subject: tpl.subject, html: tpl.html });
+  } catch (err) {
+    await bladDziennika(env, "platnosc_do_wyjasnienia", err, { sprawa: caseId });
+  }
+}
+
 async function obsluzSesje(
   sesja: SesjaCheckout,
   env: Env,
+  ctx: KontekstWykonania,
 ): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
   const caseId = sesja.metadata?.caseId;
   if (!caseId) return { odpowiedz: new Response("Brak caseId w metadata", { status: 400 }), sprawaId: null };
@@ -300,6 +330,7 @@ async function obsluzSesje(
         sprawa: caseId, sesja: sesja.id, plan_platnosci: planId, plan_sprawy: zapisana?.plan ?? "brak sprawy",
         kwota_gr: sesja.amount_total ?? "",
       });
+      await oznaczDoWyjasnienia(env, sesja, caseId);
       return { odpowiedz: json({ ok: true, pominiete: true, powod: "plan_niezgodny" }), sprawaId: caseId };
     }
   }
@@ -320,6 +351,7 @@ async function obsluzSesje(
       zaplacono_gr: sesja.amount_total ?? "", waluta_sesji: sesja.currency ?? "",
       oczekiwano_gr: oczekiwanaKwota ?? "", oczekiwana_waluta: "pln",
     });
+    await oznaczDoWyjasnienia(env, sesja, caseId);
     return { odpowiedz: json({ ok: true, pominiete: true, powod: "kwota_niezgodna" }), sprawaId: caseId };
   }
   const now = Date.now();
@@ -417,16 +449,90 @@ async function obsluzSesje(
   await zapiszZdarzenie(env, "platnosc.oplacona", {
     sprawa: caseId, plan: planId, kwota_gr: sesja.amount_total ?? null, dodatki: dodatki.length, nowy_klient: isNewUser,
   });
-  env.ctx.waitUntil(analyzeCase(caseId, env));
+  ctx.waitUntil(analyzeCase(caseId, env));
   // Konsultacja ekspercka: obok analizy w zakresie Pakietu Sprawy zapis w D1,
   // powiadomienie obsługi i link do umówienia terminu dla klienta.
   if (planId === PAKIET_KONSULTACJI) {
-    env.ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => bladDziennika(env, "konsultacja", e, { sprawa: caseId })));
+    ctx.waitUntil(przyjmijKonsultacje(env, caseId).catch((e) => bladDziennika(env, "konsultacja", e, { sprawa: caseId })));
   }
-  env.ctx.waitUntil(wyslijPoZakupie(env, {
+  ctx.waitUntil(wyslijPoZakupie(env, {
     caseId, email, userId, isNewUser, newsletterOptIn, planId, dodatki, kwotaGr: sesja.amount_total ?? null, kwotaNettoGr: nettoGr, now,
   }));
   return { odpowiedz: json({ ok: true }), sprawaId: caseId };
+}
+
+const MAKS_PROB_POTWIERDZENIA = 5;
+
+/**
+ * Potwierdzenie zamówienia (umowa na trwałym nośniku) dla sprawy. Zwraca wynik wysyłki; zapis stanu
+ * (potwierdzenie_mail) robi wywołujący. Kwoty podane z webhooka są dokładne, przy ponowieniu z crona
+ * liczone z cennika.
+ */
+async function wyslijPotwierdzenieSprawy(
+  env: Env, caseId: string, opcje: { email?: string; planId?: string; dodatki?: string[]; kwotaGr?: number | null; kwotaNettoGr?: number | null } = {},
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const sprawa = await env.DB
+    .prepare("SELECT email, plan, addons, access_token, zgody_at, zgody_wersja FROM cases WHERE id = ?")
+    .bind(caseId)
+    .first<{ email: string; plan: string | null; addons: string | null; access_token: string | null; zgody_at: number | null; zgody_wersja: string | null }>();
+  if (!sprawa) return { ok: false, error: "brak sprawy" };
+  const email = opcje.email || sprawa.email;
+  const planId = opcje.planId ?? sprawa.plan ?? "";
+  let dodatki = opcje.dodatki;
+  if (!dodatki) {
+    try { dodatki = dozwoloneDodatki(planId, dodatkiZMetadanych(sprawa.addons ?? "")); } catch { dodatki = []; }
+  }
+  let nettoGr = opcje.kwotaNettoGr;
+  if (nettoGr === undefined) nettoGr = produktDokupienia(planId) ? kwotaDokupienia(planId) : kwotaZamowienia(planId, dodatki);
+  const kwotaGr = opcje.kwotaGr !== undefined ? opcje.kwotaGr : nettoGr !== null ? bruttoZNetto(nettoGr) : null;
+  const linkWyniku = `${FRONTEND}/wynik/${caseId}${sprawa.access_token ? `?token=${encodeURIComponent(sprawa.access_token)}` : ""}`;
+  const tpl = templatePotwierdzenieZamowienia(email, {
+    sprawaId: caseId,
+    plan: nazwaZamowienia(planId, dodatki),
+    kwotaGr,
+    kwotaNettoGr: nettoGr,
+    zgodyAt: sprawa.zgody_at ?? null,
+    wersjaDokumentow: sprawa.zgody_wersja ?? null,
+    linkWyniku,
+  });
+  const wynik = await wyslijPoczte(env, "potwierdzenie-zamowienia", { to: email, subject: tpl.subject, html: tpl.html });
+  return wynik.ok ? { ok: true } : { ok: false, error: wynik.error };
+}
+
+/**
+ * Cron: ponawia potwierdzenia zamówień, których wysyłka się nie udała (SPRZ-4), na wzór ponowPowiadomieniaOWyniku.
+ * Zajęcie próby warunkiem na liczniku nie pozwala dwóm przebiegom wysłać tej samej wiadomości.
+ */
+export async function ponowPotwierdzeniaZamowien(env: Env): Promise<number> {
+  const czekajace = await env.DB.prepare(
+    `SELECT id, potwierdzenie_mail_proby AS proby FROM cases
+     WHERE platnosc = 'oplacona' AND potwierdzenie_mail = 'oczekuje' AND updated_at < ?
+     ORDER BY updated_at LIMIT 10`
+  ).bind(Date.now() - 5 * 60 * 1000).all<{ id: string; proby: number | null }>();
+  let wyslane = 0;
+  for (const { id, proby: p } of czekajace.results ?? []) {
+    try {
+      const proby = Number(p || 0);
+      const zajecie = await env.DB.prepare(
+        "UPDATE cases SET potwierdzenie_mail_proby = ? WHERE id = ? AND potwierdzenie_mail = 'oczekuje' AND potwierdzenie_mail_proby = ?"
+      ).bind(proby + 1, id, proby).run();
+      if (!zajecie.meta?.changes) continue;
+      const wynik = await wyslijPotwierdzenieSprawy(env, id);
+      if (wynik.ok) {
+        await env.DB.prepare("UPDATE cases SET potwierdzenie_mail = 'wyslane' WHERE id = ?").bind(id).run();
+        wyslane++;
+      } else if (proby + 1 >= MAKS_PROB_POTWIERDZENIA) {
+        await env.DB.prepare("UPDATE cases SET potwierdzenie_mail = 'nieudane' WHERE id = ?").bind(id).run();
+        await alertOperatora(env, "Klient nie dostał potwierdzenia zamówienia", {
+          sprawa: id, prob: proby + 1, "ostatni błąd": wynik.error.slice(0, 200),
+          "co zrobić": "wyślij klientowi potwierdzenie zamówienia ręcznie (adres w sprawie)",
+        });
+      }
+    } catch (err) {
+      await bladDziennika(env, "ponowienie_potwierdzenia", err, { sprawa: id });
+    }
+  }
+  return wyslane;
 }
 
 async function wyslijPoZakupie(env: Env, d: {
@@ -435,23 +541,24 @@ async function wyslijPoZakupie(env: Env, d: {
 }): Promise<void> {
   if (!d.email) return;
   try {
-    const sprawa = await env.DB
-      .prepare("SELECT access_token, zgody_at, zgody_wersja FROM cases WHERE id = ?")
-      .bind(d.caseId)
-      .first<{ access_token: string | null; zgody_at: number | null; zgody_wersja: string | null }>();
-    const linkWyniku = `${FRONTEND}/wynik/${d.caseId}${sprawa?.access_token ? `?token=${encodeURIComponent(sprawa.access_token)}` : ""}`;
-    const tpl = templatePotwierdzenieZamowienia(d.email, {
-      sprawaId: d.caseId,
-      plan: nazwaZamowienia(d.planId, d.dodatki),
-      kwotaGr: d.kwotaGr,
-      kwotaNettoGr: d.kwotaNettoGr,
-      zgodyAt: sprawa?.zgody_at ?? null,
-      wersjaDokumentow: sprawa?.zgody_wersja ?? null,
-      linkWyniku,
+    const wynik = await wyslijPotwierdzenieSprawy(env, d.caseId, {
+      email: d.email, planId: d.planId, dodatki: d.dodatki, kwotaGr: d.kwotaGr, kwotaNettoGr: d.kwotaNettoGr,
     });
-    await wyslijPoczte(env, "potwierdzenie-zamowienia", { to: d.email, subject: tpl.subject, html: tpl.html });
+    try {
+      // Brak kolumn (migracja jeszcze niewykonana) nie może przerwać reszty wiadomości po zakupie.
+      await env.DB.prepare(
+        "UPDATE cases SET potwierdzenie_mail = ?, potwierdzenie_mail_proby = potwierdzenie_mail_proby + 1 WHERE id = ?"
+      ).bind(wynik.ok ? "wyslane" : "oczekuje", d.caseId).run();
+    } catch (err) {
+      await bladDziennika(env, "potwierdzenie_zamowienia_stan", err, { sprawa: d.caseId });
+    }
   } catch (err) {
     await bladDziennika(env, "potwierdzenie_zamowienia", err, { sprawa: d.caseId });
+    try {
+      await env.DB.prepare(
+        "UPDATE cases SET potwierdzenie_mail = 'oczekuje', potwierdzenie_mail_proby = potwierdzenie_mail_proby + 1 WHERE id = ?"
+      ).bind(d.caseId).run();
+    } catch { /* brak kolumn przed migracją */ }
   }
 
   if (d.isNewUser && d.userId) {

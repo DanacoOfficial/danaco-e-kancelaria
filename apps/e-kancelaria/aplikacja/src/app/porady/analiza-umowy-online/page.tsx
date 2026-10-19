@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -17,7 +19,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
@@ -27,9 +29,9 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Analiza umowy przed podpisaniem — klauzule do weryfikacji",
+  title: { absolute: tytulZMarka("Analiza umowy przed podpisaniem — klauzule do weryfikacji") },
   description:
-    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł netto w ~${MINUT_ANALIZY}.`,
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od ${NAJTANSZY_PAKIET.price} zł netto w ~${MINUT_ANALIZY}.`,
   keywords: [
     "analiza umowy online",
     "analiza umowy",
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Analiza umowy online — na co uważać",
     description:
-      `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od 149 zł netto w ~${MINUT_ANALIZY}.`,
+      `Jak analizować umowę przed podpisaniem? Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza od ${NAJTANSZY_PAKIET.price} zł netto w ~${MINUT_ANALIZY}.`,
     url: "https://e-kancelaria.app/porady/analiza-umowy-online",
     siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
@@ -64,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Analiza umowy online — na co uważać",
     description:
-      "Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy od 149 zł netto.",
+      `Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy od ${NAJTANSZY_PAKIET.price} zł netto.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -76,7 +78,7 @@ const articleSchema = {
   "@type": "Article",
   headline: "Analiza umowy online — na co uważać",
   description:
-    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od 149 zł netto w ~${MINUT_ANALIZY}.`,
+    `Dowiedz się, jak analizować umowę przed podpisaniem. Klauzule niedozwolone, czerwone flagi, prawa konsumenta. Analiza umowy online od ${NAJTANSZY_PAKIET.price} zł netto w ~${MINUT_ANALIZY}.`,
   datePublished: "2026-04-16T00:00:00+02:00",
   dateModified: dataStrony("/porady/analiza-umowy-online"),
   author: {
@@ -84,15 +86,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/analiza-umowy-online",
@@ -135,7 +129,7 @@ const faqSchema = {
       name: "Ile kosztuje analiza umowy online?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: `Na platformie e-kancelaria.app od 149 zł netto za analizę z rekomendacjami. Wynik w ~${MINUT_ANALIZY}.`,
+        text: `Na platformie e-kancelaria.app od ${NAJTANSZY_PAKIET.price} zł netto za analizę z rekomendacjami. Wynik w ~${MINUT_ANALIZY}.`,
       },
     },
   ],
@@ -1041,7 +1035,7 @@ export default function AnalizaUmowyOnlinePage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza umowy od 149 zł netto · Wynik w ~{MINUT_ANALIZY} · Bez rejestracji
+                    Analiza umowy od {NAJTANSZY_PAKIET.price} zł netto · Wynik w ~{MINUT_ANALIZY} · Bez rejestracji
                   </p>
                 </section>
 
@@ -1069,7 +1063,7 @@ export default function AnalizaUmowyOnlinePage() {
                       },
                       {
                         q: "Ile kosztuje analiza umowy online?",
-                        a: `Na platformie e-kancelaria.app analiza umowy kosztuje od 149 zł netto i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~${MINUT_ANALIZY} od przesłania dokumentu.`,
+                        a: `Na platformie e-kancelaria.app analiza umowy kosztuje od ${NAJTANSZY_PAKIET.price} zł netto i obejmuje identyfikację klauzul niedozwolonych, ukrytych kosztów oraz konkretne rekomendacje. Wynik otrzymasz w ~${MINUT_ANALIZY} od przesłania dokumentu.`,
                       },
                     ].map((item, i) => (
                       <div
@@ -1139,7 +1133,7 @@ export default function AnalizaUmowyOnlinePage() {
                     >
                       Wgraj umowę, otrzymaj raport z klauzulami
                       niedozwolonymi i rekomendacjami. Wynik w ~{MINUT_ANALIZY}.
-                      Od 149 zł netto.
+                      Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=umowa-podpis"

@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -28,7 +30,7 @@ import { animacje, filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Pozew o rozwód — procedura krok po kroku",
+  title: { absolute: tytulZMarka("Pozew o rozwód — procedura krok po kroku") },
   description:
     "Rozwód krok po kroku: kiedy można wnieść pozew, z winy czy bez, opłata 600 zł, opieka nad dziećmi i alimenty. Przewodnik po polskim prawie rodzinnym.",
   keywords: [
@@ -86,15 +88,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/rozwod-krok-po-kroku",
@@ -1009,7 +1003,7 @@ export default function RozwodKrokPoKrokuPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1054,7 +1048,7 @@ export default function RozwodKrokPoKrokuPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sytuację rodzinną, wgraj dokumenty. Kompletny pozew
-                      z petitum i uzasadnieniem — od 149 zł netto.
+                      z petitum i uzasadnieniem — od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=rozwod"

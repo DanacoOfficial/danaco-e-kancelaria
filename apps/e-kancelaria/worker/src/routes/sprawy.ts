@@ -1,4 +1,5 @@
 import { Env } from "../index";
+import type { KontekstWykonania } from "../lib/ctx";
 import { sekretZgodny } from "../lib/auth";
 import { SQL_OPLACONA, sprawaOplacona } from "../lib/platnosc";
 import { analyzeCase } from "./analyze";
@@ -67,7 +68,7 @@ export async function handleSprawy(request: Request, env: Env): Promise<Response
  * {"wymus": true}: sekret proxy pozwalal policzyc cudza, nieoplacona sprawe tak samo
  * jak opłacona, bez sladu swiadomej decyzji.
  */
-export async function handlePonow(request: Request, env: Env): Promise<Response> {
+export async function handlePonow(request: Request, env: Env, ctx: KontekstWykonania): Promise<Response> {
   if (!(await sekretZgodny(request, env.WORKER_SECRET))) {
     return json({ ok: false, kod: "brak_upowaznienia" }, 401);
   }
@@ -110,7 +111,7 @@ export async function handlePonow(request: Request, env: Env): Promise<Response>
   // Analiza rusza od razu, w tle. Ustawienie samego statusu nic by nie dalo:
   // monitor z zegara podejmuje wylacznie sprawy wiszace w 'analyzing', wiec
   // sprawa oznaczona jako oplacona czekalaby w nieskonczonosc.
-  env.ctx.waitUntil(analyzeCase(sprawa, env));
+  ctx.waitUntil(analyzeCase(sprawa, env));
 
   return json({ ok: true, sprawa, kod: "zlecone" });
 }

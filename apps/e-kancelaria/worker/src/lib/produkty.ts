@@ -148,7 +148,7 @@ export const PRODUKTY: Readonly<Record<string, Produkt>> = {
     nettoGr: 249_900, wczesnaNettoGr: 149_900, waluta: "pln",
     zakres: [
       "3 sesje symulacji (mix Solo / Live)", "Rewizja Twojego pisma procesowego (pozew / odpowiedź / apelacja)",
-      "Indywidualna konsultacja z doradcą (90 min)", "Priorytetowy raport w 4h od sesji",
+      "Indywidualna konsultacja z doradcą (90 min)", "Raport końcowy PDF do 4 godzin od sesji",
       "Dedykowana analiza sędziego z Legal Atlas", "Dostęp 365 dni",
     ],
     lexarena: { sesji: 3, rund: 30, dniDostepu: 365 },

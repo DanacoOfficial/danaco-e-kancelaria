@@ -16,17 +16,20 @@ export function legalPageMetadata(slug: string): Metadata {
   const entry = LEGAL_URLS_BY_SLUG[slug];
   if (!entry) return { title: "Nie znaleziono — e-kancelaria.app" };
   const url = `${SITE_URL}/${entry.url}`;
+  const jestKontakt = entry.url === "kontakt";
+  // Kontakt: tytuł z marką wpisany jawnie (absolute), bez podwójnego sufiksu z szablonu layoutu.
+  const tytul: Metadata["title"] = jestKontakt ? { absolute: "Kontakt – e-kancelaria.app" } : entry.title;
   return {
-    title: entry.title,
+    title: tytul,
     description: entry.description,
     alternates: { canonical: url },
     openGraph: {
-      title: entry.title,
+      title: jestKontakt ? "Kontakt – e-kancelaria.app" : entry.title,
       description: entry.description,
       url,
       siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
       locale: "pl_PL",
-      type: "article",
+      type: jestKontakt ? "website" : "article",
       images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: entry.title }],
     },
   };
@@ -61,7 +64,7 @@ export default function LegalDocPage({ slug }: { slug: string }) {
             { label: "Start", href: "/" },
             { label: entry.breadcrumbLabel },
           ]}
-          label="Dokument prawny"
+          label={entry.url === "kontakt" ? "Kontakt" : "Dokument prawny"}
           title={entry.title}
           description={entry.description}
         />

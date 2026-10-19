@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -28,6 +28,7 @@ import {
 import AuthNavLink from "./AuthNavLink";
 import { otworzDokumentPrawny } from "./legal-hub-zdarzenie";
 import { adresSerwisu } from "@/lib/strefa-klienta";
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 
 /* ─── ICON MAP ─────────────────────────────────────────────────────── */
 
@@ -136,6 +137,8 @@ function NavDropdown({
   align?: "center" | "right";
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -143,7 +146,10 @@ function NavDropdown({
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        buttonRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
@@ -156,8 +162,17 @@ function NavDropdown({
   const posClass = align === "right" ? "right-0" : "left-1/2 -translate-x-1/2";
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      onBlur={(e) => {
+        // Fokus wyszedł poza kontener (Tab/Shift+Tab): zamknij listę.
+        const cel = e.relatedTarget as Node | null;
+        if (isOpen && cel && !e.currentTarget.contains(cel)) onClose();
+      }}
+    >
       <button
+        ref={buttonRef}
         onClick={onToggle}
         className={`group relative flex items-center gap-1 text-[15px] font-medium transition-colors duration-200 whitespace-nowrap py-1 ${
           isActive || isOpen
@@ -165,6 +180,7 @@ function NavDropdown({
             : "text-[var(--color-text-light-secondary)] hover:text-[var(--color-text-light)]"
         }`}
         aria-expanded={isOpen}
+        aria-controls={panelId}
       >
         {label}
         <ChevronDown
@@ -180,8 +196,8 @@ function NavDropdown({
         />
       </button>
 
-      {isOpen && (
-        <div className={`absolute top-full ${posClass} pt-3 z-50 animate-fade-in`}>
+      {/* Lista zawsze w DOM (linki widoczne dla robotów), zamknięta ukryta atrybutem hidden. */}
+      <div id={panelId} hidden={!isOpen} className={`absolute top-full ${posClass} pt-3 z-50 ${isOpen ? "animate-fade-in" : ""}`}>
           <div
             className="rounded-2xl border shadow-2xl overflow-hidden"
             style={{
@@ -192,7 +208,6 @@ function NavDropdown({
             {children}
           </div>
         </div>
-      )}
     </div>
   );
 }
@@ -264,10 +279,12 @@ export default function Navbar() {
         return;
       }
       if (e.key !== "Tab") return;
-      const focusable = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable?.length) return;
+      const focusable = Array.from(
+        mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((el) => !el.closest("[hidden]"));
+      if (!focusable.length) return;
       const firstItem = focusable[0];
       const lastItem = focusable[focusable.length - 1];
       if (e.shiftKey && (document.activeElement === firstItem || !mobileMenuRef.current?.contains(document.activeElement))) {
@@ -585,11 +602,10 @@ export default function Navbar() {
 
               {/* Sprawy — accordion */}
               <div>
-                <button onClick={() => setMobileAccordion(mobileAccordion === "sprawy" ? null : "sprawy")} className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jakie-sprawy") || isActivePath("/pomoc") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
+                <button onClick={() => setMobileAccordion(mobileAccordion === "sprawy" ? null : "sprawy")} aria-expanded={mobileAccordion === "sprawy"} aria-controls="mobile-akordeon-sprawy" className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/jakie-sprawy") || isActivePath("/pomoc") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                   Sprawy <ChevronDown size={16} className={`transition-transform ${mobileAccordion === "sprawy" ? "rotate-180" : ""}`} />
                 </button>
-                {mobileAccordion === "sprawy" && (
-                  <div className="pl-4 space-y-1 mt-1 animate-fade-in">
+                <div id="mobile-akordeon-sprawy" hidden={mobileAccordion !== "sprawy"} className="pl-4 space-y-1 mt-1 animate-fade-in">
                     {SPRAWY_ITEMS.map((item) => { const Icon = iconMap[item.icon] || HelpCircle; return (
                       <Link key={item.label} href={item.href} className="flex items-center gap-3 py-2.5 px-4 rounded-xl text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] hover:bg-white/[0.03] transition-colors">
                         <Icon size={15} className="text-[var(--color-brand-400)] shrink-0" /> {item.label}
@@ -602,16 +618,14 @@ export default function Navbar() {
                       Wszystkie sprawy <ArrowRight size={13} />
                     </Link>
                   </div>
-                )}
               </div>
 
               {/* Porady — accordion */}
               <div>
-                <button onClick={() => setMobileAccordion(mobileAccordion === "porady" ? null : "porady")} className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/porady") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
+                <button onClick={() => setMobileAccordion(mobileAccordion === "porady" ? null : "porady")} aria-expanded={mobileAccordion === "porady"} aria-controls="mobile-akordeon-porady" className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/porady") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
                   Porady <ChevronDown size={16} className={`transition-transform ${mobileAccordion === "porady" ? "rotate-180" : ""}`} />
                 </button>
-                {mobileAccordion === "porady" && (
-                  <div className="pl-4 space-y-1 mt-1 animate-fade-in">
+                <div id="mobile-akordeon-porady" hidden={mobileAccordion !== "porady"} className="pl-4 space-y-1 mt-1 animate-fade-in">
                     {PORADY_ITEMS.map((item) => (
                       <Link key={item.href} href={item.href} className="flex items-center gap-3 py-2.5 px-4 rounded-xl text-sm text-[var(--color-text-light-muted)] hover:text-[var(--color-text-light)] hover:bg-white/[0.03] transition-colors">
                         <item.icon size={15} className="text-[var(--color-brand-gold)] shrink-0" />
@@ -622,7 +636,6 @@ export default function Navbar() {
                       Wszystkie porady <ArrowRight size={13} />
                     </Link>
                   </div>
-                )}
               </div>
 
               <Link href="/cennik" className={`block py-3 px-4 rounded-xl text-base font-medium transition-colors ${isActivePath("/cennik") ? "text-[var(--color-brand-gold)] bg-white/[0.04]" : "text-[var(--color-text-light-secondary)]"}`}>
@@ -647,11 +660,10 @@ export default function Navbar() {
 
               {/* LegalHub — accordion */}
               <div>
-                <button onClick={() => setMobileAccordion(mobileAccordion === "legalhub" ? null : "legalhub")} className="w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium text-[var(--color-text-light-secondary)] transition-colors">
+                <button onClick={() => setMobileAccordion(mobileAccordion === "legalhub" ? null : "legalhub")} aria-expanded={mobileAccordion === "legalhub"} aria-controls="mobile-akordeon-legalhub" className="w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium text-[var(--color-text-light-secondary)] transition-colors">
                   Legal Hub <ChevronDown size={16} className={`transition-transform ${mobileAccordion === "legalhub" ? "rotate-180" : ""}`} />
                 </button>
-                {mobileAccordion === "legalhub" && (
-                  <div className="pl-4 mt-1 animate-fade-in space-y-1">
+                <div id="mobile-akordeon-legalhub" hidden={mobileAccordion !== "legalhub"} className="pl-4 mt-1 animate-fade-in space-y-1">
                     {LEGALHUB_TABS.map((tab) => {
                       const isTabOpen = legalSubAccordion === tab.key;
                       const TabIcon = tab.icon;
@@ -660,6 +672,7 @@ export default function Navbar() {
                           <button
                             onClick={() => setLegalSubAccordion(isTabOpen ? null : tab.key)}
                             aria-expanded={isTabOpen}
+                            aria-controls={`mobile-akordeon-hub-${tab.key}`}
                             className={`w-full flex items-center justify-between py-3 px-4 rounded-xl text-base font-medium transition-colors ${
                               isTabOpen
                                 ? "text-[var(--color-brand-gold)] bg-white/[0.04]"
@@ -675,8 +688,7 @@ export default function Navbar() {
                               className={`transition-transform duration-300 ${isTabOpen ? "rotate-180" : ""}`}
                             />
                           </button>
-                          {isTabOpen && (
-                            <div className="pl-4 space-y-1 mt-1 animate-fade-in">
+                          <div id={`mobile-akordeon-hub-${tab.key}`} hidden={!isTabOpen} className="pl-4 space-y-1 mt-1">
                               {tab.items.map((item) => (
                                 <button
                                   key={item.panel}
@@ -688,12 +700,10 @@ export default function Navbar() {
                                 </button>
                               ))}
                             </div>
-                          )}
                         </div>
                       );
                     })}
                   </div>
-                )}
               </div>
 
               {/* Konto użytkownika */}
@@ -717,7 +727,7 @@ export default function Navbar() {
                   Rozpocznij analizę <ArrowRight size={16} />
                 </Link>
                 <div className="flex items-center justify-center gap-2 text-sm text-[var(--color-text-light-muted)]">
-                  Analiza od 149 zł netto
+                  Analiza od {NAJTANSZY_PAKIET.price} zł netto
                 </div>
               </div>
 

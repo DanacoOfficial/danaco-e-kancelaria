@@ -182,6 +182,18 @@ describe("Konsultacja ekspercka: odtwarzanie i przejścia stanów", () => {
     expect(maile(w).some((m) => m.cialo.includes("PRZYPOMNIENIE"))).toBe(true);
   });
 
+  it("forma pisemna nie wymaga terminu, telefon i wideo nadal tak (KONW-6)", async () => {
+    const db = bazaD1();
+    const id = dodajSprawe(db, { status: "completed", plan: "konsultacja-ekspercka" });
+    db.surowa.prepare("INSERT INTO konsultacje (case_id, email, status, created_at, updated_at) VALUES (?, 'k@example.com', 'potwierdzona', 1, 1)").run(id);
+    const w = mockFetch();
+    const termin = (cialo: unknown) => wywolaj(`/konsultacje/${id}/termin`, { method: "POST", body: JSON.stringify({ token: "token-dostepu", ...(cialo as object) }), headers: { "Content-Type": "application/json" } }, db);
+    expect((await termin({ forma: "wideo", terminy: [] })).status).toBe(400);
+    expect((await termin({ forma: "pisemna", terminy: [] })).status).toBe(200);
+    expect(wiersz<{ status: string; forma: string }>(db, "SELECT status, forma FROM konsultacje").forma).toBe("pisemna");
+    expect(maile(w).some((m) => m.cialo.includes("bez terminu"))).toBe(true);
+  });
+
   async function decyzja(db: BazaTestowa, id: string, cialo: unknown, sciezka = `/internal/konsultacje/${id}`) {
     return wywolaj(sciezka, { method: "POST", body: JSON.stringify(cialo), headers: { "X-Worker-Secret": SEKRET_WORKERA, "Content-Type": "application/json" } }, db);
   }

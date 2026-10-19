@@ -1,10 +1,10 @@
 # e-kancelaria.app
 
-Platforma analizy prawnej online — silnik Danaco Core LexAI. Analiza spraw i generowanie pism procesowych w 15 minut. Od 99 zł.
+Platforma analizy prawnej online: analiza spraw i generowanie pism procesowych. Aktualny cennik jest na stronie `/cennik`.
 
 **Production:** https://e-kancelaria.app
 **Operator:** Danaco Holding Group
-**Stack:** Next.js 16 (App Router, Turbopack) · React · TypeScript · Tailwind · Cloudflare Worker · D1 · R2 · Vectorize · Stripe · Resend · Vercel
+**Stack:** Next.js 16 (App Router, Turbopack) · React · TypeScript · Tailwind · Cloudflare Worker · D1 · R2 · Vectorize · Stripe · Resend
 
 ---
 
@@ -17,11 +17,11 @@ e-kancelaria/
 │   │   ├── [topic]/      # Dynamiczne strony topic × miasto (SEO)
 │   │   ├── api/          # API routes (kontakt, waitlist, stripe, analyze…)
 │   │   ├── panel/        # Interfejs konta: analizy i zamówienia, pliki, zlecenie analizy, baza LEX, plan i kredyty
-│   │   ├── porady/       # 14 poradników prawnych
+│   │   ├── porady/       # Poradniki prawne
 │   │   ├── precedensy/   # Biblioteka Precedensów (hub + [slug])
 │   │   ├── miasta/       # Huby miast
-│   │   ├── lexarena/     # LexArena — Symulator Rozprawy AI (coming soon Q3 2026)
-│   │   ├── pro-bono/     # Pro Bono Layer (coming soon Q2 2026)
+│   │   ├── lexarena/     # LexArena — Symulator rozprawy
+│   │   ├── pro-bono/     # Pro Bono Layer 
 │   │   ├── dla-firm/     # B2B — firmy i działy prawne
 │   │   ├── dla-kancelarii/
 │   │   ├── dla-mediow/   # Strefa prasowa
@@ -41,7 +41,7 @@ e-kancelaria/
 │   │   └── legal/        # Panele prawne (md → content.ts przez scripts/gen_legal_content.py)
 │   ├── hooks/            # Custom React hooks
 │   ├── lib/              # Utilities: pricing, schema.org, seo helpers
-│   ├── middleware.ts     # www → non-www + security headers
+│   ├── middleware.ts     # www → non-www + nagłówki odpowiedzi
 │   ├── types/
 │   └── utils/
 ├── public/               # Statyki (hero-bg.jpg, subpage-bg.jpg, robots.txt)
@@ -96,31 +96,41 @@ NEXT_PUBLIC_CF_ANALYTICS_TOKEN=<optional>
 | `npm run build` | Production build |
 | `npm run start` | Production server lokalnie |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest (unit tests — pricing, schema) |
+| `npm test` | Vitest (testy jednostkowe) |
+| `npm run kontrola:tokeny` | Kontrola tokenów kolorów i typografii |
+| `npm run kontrola:dostepnosc` | Kontrola dostępności (pola, przyciski, obrazy) |
 | `python scripts/gen_legal_content.py` | Regeneracja `src/data/legal/content.ts` z markdown |
 
 ---
 
 ## Architektura
 
-**Frontend** (ten katalog) — Next.js 16 App Router na Vercel:
-- Server-rendered pages + API routes (node runtime)
-- Formularze → Resend przez `/api/kontakt-*` i `/api/lexarena-waitlist`
-- Checkout Stripe przez `/api/stripe/checkout` (proxuje do Worker dla loyalty discount)
-- Polling wyniku analizy przez `/api/result/[id]`
+To jest jedna z części monorepo `danaco-e-kancelaria`:
 
-**Backend** — Cloudflare Worker `lexai-worker` (`../lexai-worker/`):
-- D1: schema users / cases / magic_links
-- R2: storage plików sprawy
-- Vectorize: embeddings bge-m3 (do wyszukiwania semantycznego w bazie ustaw)
-- Claude Sonnet/Opus API: silnik analizy (Danaco Core LexAI)
-- Resend: emaile transakcyjne (magic links, loyalty, welcome)
-- Cron: cotygodniowy update bazy orzecznictwa
+| Katalog | Zawartość |
+|---|---|
+| `apps/e-kancelaria/aplikacja` | ta witryna (Next.js 16, App Router) |
+| `apps/e-kancelaria/worker` | Cloudflare Worker: D1, R2, Vectorize, płatności, konta |
+| `apps/e-kancelaria/statyczne` | zasoby serwowane przez Caddy |
+| `services/e-kancelaria/*` | usługi Pythona: proxy, generator PDF, engine analiz, LexArena |
+| `deploy/<program>` | przepisy wydań (`release.conf`, `steps/build`, `activate`, `check`) |
+| `tools/e-kancelaria` | monitoring, retencja, skrypty SEO i Search Console |
 
-**Host:**
-- Vercel project: `danaco-core/e-kancelaria`
-- Deploy przez CLI: `vercel --prod`
-- Alias produkcyjny: `e-kancelaria.app`, `www.e-kancelaria.app` → 301 → non-www
+**Witryna** (ten katalog):
+- Strony renderowane po stronie serwera i trasy API (runtime node).
+- Formularze B2B, mediów i LexArena → `/api/kontakt-*`, `/api/lexarena-waitlist`.
+- Checkout Stripe przez `/api/stripe/checkout` (stan sprawy i rabaty sprawdza Worker).
+- Stan i wynik analizy: witryna pyta Worker (`GET /cases/:id` z tokenem dostępu).
+
+**Worker** (`apps/e-kancelaria/worker`):
+- D1: użytkownicy, sprawy, płatności, produkty.
+- R2: pliki spraw.
+- Vectorize: wyszukiwanie semantyczne w bazie prawa.
+- Resend: wiadomości transakcyjne.
+- Cron: ponawianie powiadomień, retencja, aktualizacje bazy.
+
+**Wydania:** `danaco-managed-deploy` według `deploy/` (opis w `deploy/README.md`, procedura w `docs/PROCEDURA-WDROZENIA.md`).
+Te same kontrole co w wydaniu biegną w CI (`.github/workflows/kontrole.yml`).
 
 ---
 
@@ -129,20 +139,19 @@ NEXT_PUBLIC_CF_ANALYTICS_TOKEN=<optional>
 ### Produkcyjne
 - `/` — Landing
 - `/zgloszenie` — Wizard zgłoszenia sprawy
-- `/cennik` — 6 pakietów (Demo 0 zł → Pakiet Sprawy 449 zł + Konsultacja 1000 zł)
+- `/cennik` — pakiety i ceny
 - `/panel` — Konto użytkownika (magic-link auth)
-- `/porady/*` — 14 poradników prawnych (Article + FAQ schema)
+- `/porady/*` — poradniki prawne (Article + FAQ schema)
 - `/precedensy` + `/precedensy/[slug]` — Biblioteka Precedensów
 - `/miasta/[slug]` + `/[topic]/[city]` — SEO matrix lokalny
 - `/legal-atlas` — Publiczny dashboard ryzyk prawnych
 - `/dla-firm`, `/dla-kancelarii`, `/dla-mediow` — B2B + media
-- `/promocje` — Program lojalnościowy 1-for-5-for-10
 - `/mapa-strony` — Pełna mapa strony
 
-### Coming soon
-- `/lexarena` — Symulator Rozprawy AI (Q3 2026, beta Q2)
-- `/pro-bono` — Pro Bono Layer (Q2 2026)
-- `/wkrotce` — Roadmap
+### Zapowiedzi
+- `/lexarena` — symulator rozprawy
+- `/pro-bono` — Pro Bono Layer
+- `/wkrotce` — plan rozwoju
 
 ---
 

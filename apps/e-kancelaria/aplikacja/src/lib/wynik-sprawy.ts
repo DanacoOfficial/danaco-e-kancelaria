@@ -33,7 +33,11 @@ export async function pobierzWynikSprawy(req: NextRequest, id: string, token?: s
       return { ok: false, status: res.status, error: "Brak dostępu do wyniku tej sprawy" };
     }
     if (!res.ok) throw new Error(`Worker ${res.status}`);
-    const sprawa = (await res.json()) as { status?: string; result?: WynikSprawy; danePisma?: DanePisma | null };
+    const sprawa = (await res.json()) as { status?: string; result?: WynikSprawy; danePisma?: DanePisma | null; error?: string };
+    // Analiza zakończona błędem: wyniku nie będzie, więc 410 z komunikatem Workera zamiast mylącego „jeszcze nie gotowy”.
+    if (sprawa.status === "error") {
+      return { ok: false, status: 410, error: sprawa.error || "Analiza tej sprawy zakończyła się błędem" };
+    }
     if (sprawa.status !== "completed" || !sprawa.result) {
       return { ok: false, status: 409, error: "Wynik analizy nie jest jeszcze gotowy" };
     }

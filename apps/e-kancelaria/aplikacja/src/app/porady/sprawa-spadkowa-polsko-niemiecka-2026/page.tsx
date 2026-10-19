@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -17,7 +19,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
@@ -27,7 +29,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Polsko-niemiecka sprawa spadkowa 2026",
+  title: { absolute: tytulZMarka("Polsko-niemiecka sprawa spadkowa 2026") },
   description:
     "Zmarł krewny w Niemczech albo zostawił majątek po obu stronach Odry? Rozporządzenie UE 650/2012, Erbschein, podatek od spadku w Polsce i Niemczech. Przewodnik 2026.",
   keywords: [
@@ -87,15 +89,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id":
@@ -673,7 +667,7 @@ export default function SprawaSpadkowaPolskoNiemieckaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Analiza jurysdykcji + wniosek o stwierdzenie nabycia
-                      spadku + SD-Z2/SD-3. Od 399 zł netto, w {MINUT_ANALIZY}.
+                      spadku + SD-Z2/SD-3. Od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto, w {MINUT_ANALIZY}.
                     </p>
                   </div>
                   <Link

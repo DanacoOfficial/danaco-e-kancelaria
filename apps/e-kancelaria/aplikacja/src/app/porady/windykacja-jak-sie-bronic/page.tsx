@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -29,7 +31,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Wezwanie do zapłaty od windykatora — czy trzeba płacić",
+  title: { absolute: tytulZMarka("Wezwanie do zapłaty od windykatora — czy trzeba płacić") },
   description:
     "Wezwanie od KRUK, Ultimo, Intrum, BEST lub EOS? Sprawdź, czy dług nie jest przedawniony, czego zażądać w odpowiedzi i czego nie robić. Prawa dłużnika 2026.",
   keywords: [
@@ -65,7 +67,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Windykacja",
-    description: "Sprawdź przedawnienie roszczenia i odpowiedz na wezwanie krok po kroku. Pomoc od 149 zł netto.",
+    description: `Sprawdź przedawnienie roszczenia i odpowiedz na wezwanie krok po kroku. Pomoc od ${NAJTANSZY_PAKIET.price} zł netto.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -85,15 +87,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/windykacja-jak-sie-bronic",
@@ -648,7 +642,7 @@ export default function WindykacjaJakSieBronicPage() {
                   >
                     Firma pisze do Ciebie w jednej z dwóch ról. Albo działa
                     <strong> na zlecenie wierzyciela</strong> — wtedy jest tylko
-                    pośrednikiem i nie ma własnych uprawnień wobec Ciebie. Albo
+                    wykonawcą zlecenia i nie ma własnych uprawnień wobec Ciebie. Albo
                     <strong> kupiła wierzytelność</strong> na podstawie umowy przelewu
                     (art. 509 Kodeksu cywilnego) i wtedy sama jest wierzycielem, ale
                     w razie sporu musi to wykazać (art. 6 Kodeksu cywilnego). W obu przypadkach możesz zażądać dokumentów.
@@ -917,7 +911,7 @@ export default function WindykacjaJakSieBronicPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -962,7 +956,7 @@ export default function WindykacjaJakSieBronicPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Wgraj wezwanie do zapłaty, opisz sytuację. Analiza
-                      przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł netto.
+                      przedawnienia i gotowe pismo w ~{MINUT_ANALIZY}. Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=windykacja"

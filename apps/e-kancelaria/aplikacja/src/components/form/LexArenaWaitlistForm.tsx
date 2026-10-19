@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
 
 const ROLE_OPTIONS = [
@@ -50,6 +50,15 @@ export default function LexArenaWaitlistForm() {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const potwierdzenieRef = useRef<HTMLDivElement>(null);
+  const bladRef = useRef<HTMLDivElement>(null);
+
+  // Fokus przechodzi na potwierdzenie albo na błąd, żeby komunikat usłyszał też czytnik ekranu.
+  useEffect(() => {
+    if (status === "success") potwierdzenieRef.current?.focus();
+    if (status === "error") bladRef.current?.focus();
+  }, [status]);
 
   const handleChange =
     (field: keyof typeof formData) =>
@@ -105,7 +114,10 @@ export default function LexArenaWaitlistForm() {
   if (status === "success") {
     return (
       <div
-        className="p-8 rounded-2xl border-2 text-center"
+        ref={potwierdzenieRef}
+        role="status"
+        tabIndex={-1}
+        className="p-8 rounded-2xl border-2 text-center outline-none"
         style={{
           background: "rgba(174,138,56,0.06)",
           borderColor: "rgba(174,138,56,0.35)",
@@ -321,7 +333,10 @@ export default function LexArenaWaitlistForm() {
 
       {errorMsg && (
         <div
-          className="flex gap-3 p-4 rounded-xl border"
+          ref={bladRef}
+          role="alert"
+          tabIndex={-1}
+          className="flex gap-3 p-4 rounded-xl border outline-none"
           style={{
             background: "rgba(196,57,42,0.05)",
             borderColor: "rgba(196,57,42,0.2)",

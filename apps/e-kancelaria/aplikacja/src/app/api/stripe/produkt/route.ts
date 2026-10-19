@@ -23,7 +23,10 @@ const KOMUNIKATY_KONFLIKTU: Record<string, string> = {
   ma_abonament: "Dla tego adresu e-mail trwa już inny zakup abonamentu (albo planu konta) lub jest on aktywny. "
     + "Dokończ płatność w otwartej kasie albo spróbuj ponownie za 45 minut.",
   platnosc_w_toku: "Płatność za to zamówienie jest w trakcie rozliczenia. Stan znajdziesz na stronie zamówienia.",
+  rabat_niedostepny: "Rabat z listy oczekujących został już wykorzystany albo wygasł. Odśwież stronę, aby zobaczyć aktualną cenę.",
 };
+
+const KOMUNIKAT_KONFLIKTU_NEUTRALNY = "Nie można teraz otworzyć płatności za to zamówienie. Odśwież stronę.";
 
 /**
  * Przejście do płatności za zamówienie produktu. Kwota, waluta i nazwa pozycji idą z Workera
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
     );
     dane = (await res.json().catch(() => ({}))) as OdpowiedzWorkera;
     if (res.status === 409) {
-      return NextResponse.json({ error: KOMUNIKATY_KONFLIKTU[dane.kod ?? ""] ?? KOMUNIKATY_KONFLIKTU.juz_oplacone }, { status: 409 });
+      return NextResponse.json({ error: KOMUNIKATY_KONFLIKTU[dane.kod ?? ""] ?? KOMUNIKAT_KONFLIKTU_NEUTRALNY }, { status: 409 });
     }
     if (!res.ok || !dane.ok) return NextResponse.json({ error: "Nie znaleziono zamówienia." }, { status: 404 });
   } catch {

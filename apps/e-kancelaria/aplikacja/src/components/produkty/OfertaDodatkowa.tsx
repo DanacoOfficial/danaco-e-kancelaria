@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, Gavel, Users } from "lucide-react";
 import ZamowProdukt from "./ZamowProdukt";
+import { PREMIUM_PLAN } from "@/data/plans";
 
 function ZapytajOOferte() {
   return (
@@ -40,6 +41,11 @@ export default function OfertaDodatkowa() {
                 </li>
               ))}
             </ul>
+            <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+              Wynik analizy przesyłamy e-mailem. Szukasz pisemnej odpowiedzi eksperta? Zobacz{" "}
+              <Link href="/konsultacja" className="text-[var(--color-brand-primary)] underline hover:no-underline">{PREMIUM_PLAN.name}</Link>
+              : {PREMIUM_PLAN.tagline.toLowerCase()}.
+            </p>
             <ZamowProdukt produktId="analiza-vip" etykieta="Zamów analizę VIP — 1 000 zł netto" akcent="var(--color-brand-gold-dark)" zamiast={<ZapytajOOferte />} />
           </article>
 

@@ -242,7 +242,6 @@ export const precedensyBySlug: Record<string, PrecedensCase> = Object.fromEntrie
 
 export const precedensyMeta = {
   total: precedensy.length,
-  plannedTotal: 500,
   categories: Array.from(new Set(precedensy.map((p) => p.category))),
   dataVersion: "Q2 2026 · rev. 2026-04-22",
   disclaimer:

@@ -1,4 +1,5 @@
 import type { Env } from "../index";
+import type { KontekstWykonania } from "../lib/ctx";
 import { authenticate, createMagicToken, sha256Hex } from "../lib/auth";
 import { alertOperatora } from "../lib/alert-operatora";
 import { wyslijPoczte } from "../lib/resend";
@@ -427,6 +428,7 @@ async function wyslijWeryfikacjeKonta(env: Env, email: string, userId: string, n
 export async function obsluzSesjeProduktu(
   sesja: SesjaProduktu,
   env: Env,
+  ctx: KontekstWykonania,
 ): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
   const id = tekst(sesja.metadata?.zamowienieId);
   if (!id) return { odpowiedz: new Response("Brak zamowienieId w metadata", { status: 400 }), sprawaId: null };
@@ -506,7 +508,7 @@ export async function obsluzSesjeProduktu(
     // Ponowiona dostawa po błędzie w trakcie realizacji: płatność jest zapisana, realizacja nie (PŁ-02).
     // Realizacja dopisuje też kredyty, idempotentnie (unikalny indeks zamowienie_id + powod).
     if (zapisana?.status === "oplacone" && zapisana.stripe_session_id === sesja.id && !zapisana.realizacja_at) {
-      return zrealizujZamowienie(env, zapisana, p, sesja, now);
+      return zrealizujZamowienie(env, ctx, zapisana, p, sesja, now);
     }
     if (zapisana?.stripe_session_id !== sesja.id) {
       // Druga opłacona sesja tego samego zamówienia: płatność do zwrotu, a jej subskrypcję witryna anuluje (PŁ-01).
@@ -523,7 +525,7 @@ export async function obsluzSesjeProduktu(
     return { odpowiedz: json({ ok: true, pominiete: true }), sprawaId: id };
   }
   const oplacone = await wczytajZamowienie(env, id);
-  return zrealizujZamowienie(env, oplacone ?? z, p, sesja, now);
+  return zrealizujZamowienie(env, ctx, oplacone ?? z, p, sesja, now);
 }
 
 /** Druga opłacona sesja sprawy albo zamówienia: osobny rejestr płatności do zwrotu (PŁ-01, PŁ-09). */
@@ -545,7 +547,7 @@ export async function zapiszNadmiarowa(
  * cron dokańcza realizację przerwaną błędem; realizacja_at zamyka ją i blokuje drugie wiadomości (PŁ-02).
  */
 async function zrealizujZamowienie(
-  env: Env, z: Zamowienie, p: Produkt, sesja: Pick<SesjaProduktu, "id" | "customer" | "subscription" | "payment_intent">, now: number,
+  env: Env, ctx: KontekstWykonania, z: Zamowienie, p: Produkt, sesja: Pick<SesjaProduktu, "id" | "customer" | "subscription" | "payment_intent">, now: number,
 ): Promise<{ odpowiedz: Response; sprawaId: string | null }> {
   const id = z.id;
   // Plan konta i kredyty zamawia zalogowane konto: dostęp trafia do niego, nawet jeśli adres zmienił się przed płatnością.
@@ -617,7 +619,7 @@ async function zrealizujZamowienie(
               status = 'paid', platnosc = 'oplacona', platnosc_at = ?, updated_at = ?
        WHERE id = ? AND status = 'pending' AND (stripe_session_id IS NULL OR stripe_session_id = '' OR stripe_session_id = ?)`,
     ).bind(sesja.id, tekst(sesja.payment_intent ?? null), now, now, z.case_id, sesja.id).run();
-    if ((sprawa.meta?.changes ?? 0) > 0) env.ctx.waitUntil(analyzeCase(z.case_id, env));
+    if ((sprawa.meta?.changes ?? 0) > 0) ctx.waitUntil(analyzeCase(z.case_id, env));
   }
   const terminDo = p.obsluga?.terminH ? now + p.obsluga.terminH * GODZIN_MS : null;
   if (p.obsluga) {
@@ -631,13 +633,13 @@ async function zrealizujZamowienie(
     "UPDATE zamowienia_produktow SET realizacja_at = ? WHERE id = ? AND realizacja_at IS NULL",
   ).bind(now, id).run();
   if ((zamkniecie.meta?.changes ?? 0) > 0) {
-    env.ctx.waitUntil(wyslijPoZakupie(env, z, p, { userId, nowy, dostepDo, terminDo, now }));
+    ctx.waitUntil(wyslijPoZakupie(env, z, p, { userId, nowy, dostepDo, terminDo, now }));
   }
   return { odpowiedz: json({ ok: true }), sprawaId: id };
 }
 
 /** Cron co 15 min: opłacone zamówienia, których realizacja przerwała się błędem i nie wróciła z webhookiem (PŁ-02). */
-export async function wznowRealizacjeProduktow(env: Env): Promise<number> {
+export async function wznowRealizacjeProduktow(env: Env, ctx: KontekstWykonania): Promise<number> {
   const now = Date.now();
   const zalegle = await env.DB.prepare(
     `SELECT ${KOLUMNY_ZAMOWIENIA} FROM zamowienia_produktow
@@ -649,7 +651,7 @@ export async function wznowRealizacjeProduktow(env: Env): Promise<number> {
     const p = produkt(z.produkt_id);
     if (!p || !z.stripe_session_id) continue;
     await zapiszZdarzenie(env, "produkt.realizacja_wznowiona", { sprawa: z.id, produkt: z.produkt_id }, "warn");
-    await zrealizujZamowienie(env, z, p, {
+    await zrealizujZamowienie(env, ctx, z, p, {
       id: z.stripe_session_id, customer: z.stripe_customer_id, subscription: z.stripe_subscription_id,
       payment_intent: z.stripe_payment_intent,
     }, now);

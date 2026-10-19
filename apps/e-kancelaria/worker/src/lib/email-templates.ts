@@ -320,6 +320,29 @@ ${kwota}
   };
 }
 
+/** Płatność wpłynęła, ale kwota albo pakiet nie zgadzają się z cennikiem: klient wie, że sprawdzamy to ręcznie. */
+export function templatePlatnoscDoWyjasnienia(
+  email: string,
+  d: { sprawaId: string; kwotaGr: number | null },
+): { subject: string; html: string } {
+  const kwota = d.kwotaGr != null ? `${(d.kwotaGr / 100).toFixed(2).replace(".", ",")} zł` : "—";
+  return {
+    subject: `Twoja płatność wymaga weryfikacji ${d.sprawaId.slice(0, 8)} — e-kancelaria.app`,
+    html: layout({
+      preheader: "Płatność wpłynęła i wymaga ręcznej weryfikacji.",
+      title: "Płatność wymaga weryfikacji",
+      body: `<p>Twoja płatność wpłynęła i wymaga ręcznej weryfikacji. Odezwiemy się w ciągu 1 dnia roboczego.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:8px 0 16px;">
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Numer sprawy</td><td>${esc(d.sprawaId)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Kwota płatności</td><td>${esc(kwota)}</td></tr>
+<tr><td style="padding:2px 12px 2px 0;color:${TEXT_MUTED};">Adres</td><td>${esc(email)}</td></tr>
+</table>
+<p>Do czasu weryfikacji analiza nie została uruchomiona. W razie pytań napisz na <a href="mailto:support@e-kancelaria.app" style="color:${BRAND_PRIMARY};">support@e-kancelaria.app</a>.</p>`,
+      footerNote: "Wiadomość automatyczna. Zachowaj numer sprawy.",
+    }),
+  };
+}
+
 export function templateAlertOperatora(
   temat: string,
   szczegoly: Record<string, unknown>,

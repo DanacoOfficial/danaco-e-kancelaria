@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import PismoWPoradniku from "@/components/wzory/PismoWPoradniku";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -29,7 +31,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ───────────────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Pozew o alimenty — jak uzyskać i egzekwować",
+  title: { absolute: tytulZMarka("Pozew o alimenty — jak uzyskać i egzekwować") },
   description:
     "Kompleksowy przewodnik po alimentach: komu się należą, jak wyliczyć kwotę, jak złożyć pozew i egzekwować świadczenia. Fundusz Alimentacyjny i art. 209 KK.",
   keywords: [
@@ -87,15 +89,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/alimenty-jak-uzyskac",
@@ -1166,7 +1160,7 @@ export default function AlimentyJakUzyskacPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1211,7 +1205,7 @@ export default function AlimentyJakUzyskacPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz sytuację, wgraj dokumenty. Gotowy pozew z
-                      uzasadnieniem i wnioskiem o zabezpieczenie. Od 149 zł netto.
+                      uzasadnieniem i wnioskiem o zabezpieczenie. Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=rozwod&podtyp=alimenty"

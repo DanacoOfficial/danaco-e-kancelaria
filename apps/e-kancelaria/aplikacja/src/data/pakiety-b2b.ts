@@ -10,6 +10,9 @@ export interface PakietKredytowB2B {
   wyrozniony: boolean;
 }
 
+/** Czas odpowiedzi na zapytanie B2B: jedno sformułowanie dla obu stron i formularza. */
+export const CZAS_ODPOWIEDZI_B2B = "w ciągu 1 dnia roboczego";
+
 const ZAKRES = ["Analizy i pisma procesowe w panelu i przez REST API", "Wyszukiwarka z asystentem bazy LEX", "Wsparcie e-mail"];
 
 export const PAKIETY_B2B: readonly PakietKredytowB2B[] = [

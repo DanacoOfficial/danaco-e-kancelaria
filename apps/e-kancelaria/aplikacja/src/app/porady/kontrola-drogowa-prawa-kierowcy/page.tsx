@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET_Z_PISMEM } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -15,7 +17,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
@@ -24,7 +26,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Kontrola drogowa — prawa i obowiązki kierowcy",
+  title: { absolute: tytulZMarka("Kontrola drogowa — prawa i obowiązki kierowcy") },
   description:
     "Kontrola drogowa 2026 — co policjant musi, a co może? Jakie masz prawa, czy musisz dmuchać, kiedy możesz odmówić wyjaśnień. Kompletny przewodnik kierowcy.",
   keywords: [
@@ -79,15 +81,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/kontrola-drogowa-prawa-kierowcy",
@@ -487,13 +481,13 @@ export default function KontrolaDrogowaPage() {
               <p className="text-base mb-6 max-w-xl" style={{ color: "var(--color-text-light-secondary)" }}>
                 Kancelaria pomocy prawnej online (e-kancelaria.app) przygotuje kompletną analizę postępowania mandatowego
                 i gotowy wniosek/odpowiedź do sądu — z argumentacją prawną i orzecznictwem.
-                Od 399 zł netto, w ~{MINUT_ANALIZY}.
+                Od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto, w ~{MINUT_ANALIZY}.
               </p>
               <Link
                 href="/zgloszenie?category=inne"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
               >
-                Rozpocznij — od 399 zł netto
+                Rozpocznij — od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto
                 <ArrowRight size={16} />
               </Link>
             </div>

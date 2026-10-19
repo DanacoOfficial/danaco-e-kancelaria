@@ -135,7 +135,7 @@ describe("POST /webhook (zdarzenie Stripe przekazane przez Next z podpisem HMAC)
     expect(await odp.json()).toMatchObject({ pominiete: true, powod: "plan_niezgodny" });
     expect((db.surowa.prepare("SELECT status FROM cases WHERE id = ?").get(sprawa) as { status: string }).status).toBe("pending");
     expect(wywolania.filter((w) => w.adres === "https://proxy.test/engine/zlec")).toHaveLength(0);
-    expect(db.surowa.prepare("SELECT rodzaj FROM poczta_dziennik").all()).toEqual([{ rodzaj: "alert-operatora" }]);
+    expect(db.surowa.prepare("SELECT rodzaj FROM poczta_dziennik").all()).toEqual([{ rodzaj: "alert-operatora" }, { rodzaj: "platnosc-do-wyjasnienia" }]);
   });
 
   it("sprawa dokupienia opłacona swoim produktem rusza normalnie", async () => {

@@ -78,9 +78,11 @@ kontrola() { # NAZWA KATALOG POLECENIE…
 	printf -- '-- %s\n' "$nazwa"
 	if (cd "$kat" && CI=1 NEXT_TELEMETRY_DISABLED=1 VITE_CONFIG_NATIVE_IGNORE_WARNING=true "$@"); then WYNIKI+=("$nazwa:ok"); else WYNIKI+=("$nazwa:BLAD"); fi
 }
-kontrola eslint "$APL" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "${ESLINT_MAKS:-33}"
+kontrola eslint "$APL" "$NODE" node_modules/eslint/bin/eslint.js . --max-warnings "${ESLINT_MAKS:?brak ESLINT_MAX_WARNINGS w deploy/website/release.conf}"
 kontrola tsc "$APL" "$NODE" node_modules/typescript/bin/tsc --noEmit --incremental false
 kontrola vitest "$APL" "$NODE" node_modules/vitest/vitest.mjs run
+kontrola tokeny "$APL" "$NODE" narzedzia/kontrola-tokenow.mjs
+kontrola dostepnosc "$APL" "$NODE" narzedzia/kontrola-dostepnosci.mjs
 kontrola tsc-worker "$WRK" "$NODE" node_modules/typescript/bin/tsc --noEmit
 kontrola vitest-worker "$WRK" "$NODE" node_modules/vitest/vitest.mjs run
 kontrola proxy "$ZRODLO" "$PY" -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis-proxy -p 'test_*.py'

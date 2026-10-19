@@ -1,3 +1,4 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -35,7 +36,7 @@ import { KROTKO_CZAS_ANALIZY, MINUT_ANALIZY } from "@/data/czas-realizacji";
 export const metadata: Metadata = {
   title: "Porady prawne online",
   description:
-    "Bezpłatne porady prawne online. Jak napisać sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 149 zł netto.",
+    `Bezpłatne porady prawne online. Jak napisać sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od ${NAJTANSZY_PAKIET.price} zł netto.`,
   keywords: [
     "porady prawne online",
     "jak napisać sprzeciw od nakazu zapłaty",
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Porady prawne online",
     description:
-      "Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od 149 zł netto.",
+      `Bezpłatne porady prawne online. Sprzeciw od nakazu zapłaty, windykacja, prawo pracy, umowy. Analiza prawna od ${NAJTANSZY_PAKIET.price} zł netto.`,
     url: "https://e-kancelaria.app/porady",
     siteName: "e-kancelaria.app — Kancelaria pomocy prawnej online",
     locale: "pl_PL",
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Porady prawne online",
-    description: "Bezpłatne porady prawne online. Analiza prawna od 149 zł netto.",
+    description: `Bezpłatne porady prawne online. Analiza prawna od ${NAJTANSZY_PAKIET.price} zł netto.`,
     images: ["https://e-kancelaria.app/og-image.png"],
   },
 };
@@ -805,7 +806,7 @@ export default function PoradyPage() {
               className="flex flex-wrap justify-center gap-6 mt-12 text-sm"
               style={{ color: "var(--color-text-light-muted)" }}
             >
-              <span>Analiza od 149 zł netto</span>
+              <span>Analiza od {NAJTANSZY_PAKIET.price} zł netto</span>
               <span className="opacity-30">·</span>
               <span>Wynik w ~{MINUT_ANALIZY}</span>
               <span className="opacity-30">·</span>

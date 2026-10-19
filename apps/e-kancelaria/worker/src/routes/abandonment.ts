@@ -40,6 +40,18 @@ const CATEGORY_LABELS: Record<string, string> = {
 /**
  * POST /abandonment/register — UPSERT rekordu abandonment, tylko ze zgodą.
  */
+/** Adres powrotu do kreatora: kategoria, podtyp i pakiet (te parametry czyta Kreator). */
+export function adresWznowienia(
+  frontend: string,
+  row: { category?: string | null; subtype?: string | null; plan_id?: string | null },
+): string {
+  if (!row.category) return `${frontend}/zgloszenie`;
+  const q = new URLSearchParams({ topic: row.category });
+  if (row.subtype) q.set("podtyp", row.subtype);
+  if (row.plan_id) q.set("pakiet", row.plan_id);
+  return `${frontend}/zgloszenie?${q.toString()}`;
+}
+
 export async function handleAbandonmentRegister(request: Request, env: Env): Promise<Response> {
   try {
     const body = (await request.json()) as RegisterRequest;
@@ -144,9 +156,7 @@ export async function runAbandonmentFollowup(env: Env): Promise<{ reminded: numb
 
   for (const row of candidates.results ?? []) {
     try {
-      const resumeUrl = row.category
-        ? `${frontend}/zgloszenie?topic=${encodeURIComponent(row.category)}`
-        : `${frontend}/zgloszenie`;
+      const resumeUrl = adresWznowienia(frontend, row);
       const caseLabel = row.category ? CATEGORY_LABELS[row.category] : undefined;
       const wypiszUrl = await adresWypisu(env, row.email);
       const tpl = templateAbandonmentRecovery(row.email, resumeUrl, caseLabel, wypiszUrl);

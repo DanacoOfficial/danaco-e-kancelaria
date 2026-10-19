@@ -1,3 +1,4 @@
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import PoradnikZRejestru from "@/components/porady/PoradnikZRejestru";
 import { SPADEK_KROK_PO_KROKU as P } from "@/data/tresci/poradniki";
@@ -5,7 +6,7 @@ import { SPADEK_KROK_PO_KROKU as P } from "@/data/tresci/poradniki";
 const URL_STRONY = `https://e-kancelaria.app/porady/${P.slug}`;
 
 export const metadata: Metadata = {
-  title: P.title,
+  title: { absolute: tytulZMarka(P.title) },
   description: P.meta,
   alternates: { canonical: URL_STRONY },
   robots: { index: true, follow: true },

@@ -6,17 +6,17 @@ import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Już wkrótce",
+  title: "Co nowego",
   description:
-    "Cztery inicjatywy e-kancelaria.app: LexArena (symulator rozprawy), Legal Atlas (mapa ryzyk), pomoc pro bono (rozpatrywana indywidualnie), Biblioteka Precedensów.",
+    "Co nowego w e-kancelaria.app: dostępne teraz LexArena, Legal Atlas i wybrane precedensy oraz pomoc pro bono rozpatrywana indywidualnie.",
   alternates: { canonical: "https://e-kancelaria.app/wkrotce" },
   // Strona zapowiedzi bez własnej treści — poza indeksem i mapą witryny (07.10.2026).
   robots: { index: false, follow: true },
   openGraph: {
     images: [{ url: "https://e-kancelaria.app/og-image.png", width: 1200, height: 630 }],
-    title: "Już wkrótce — roadmap e-kancelaria.app",
+    title: "Co nowego w e-kancelaria.app",
     description:
-      "LexArena, Legal Atlas, pomoc pro bono, Biblioteka Precedensów — cztery inicjatywy, które zmienią pomoc prawną w Polsce.",
+      "LexArena, Legal Atlas, wybrane precedensy i pomoc pro bono — co jest dostępne teraz i co jest w przygotowaniu.",
     url: "https://e-kancelaria.app/wkrotce",
     siteName: "e-kancelaria.app",
     locale: "pl_PL",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 const breadcrumbs = breadcrumbSchema([
   { name: "Start", url: "/" },
-  { name: "Już wkrótce", url: "/wkrotce" },
+  { name: "Co nowego", url: "/wkrotce" },
 ]);
 
 type Initiative = {
@@ -104,21 +104,21 @@ const initiatives: Initiative[] = [
     id: "biblioteka-precedensow",
     icon: Library,
     kicker: "Dostępne teraz",
-    name: "Biblioteka Precedensów",
-    tagline: "Strukturyzowana baza wiedzy prawnej — każdy wpis z sygnaturą",
+    name: "Wybrane precedensy",
+    tagline: "Orzeczenia z sygnaturą — każdy wpis z praktycznym wnioskiem",
     description:
-      "Nie blog, nie porady — Biblioteka Precedensów. Każdy wpis: sygnatura akt → teza → stan faktyczny → uzasadnienie → praktyczne wnioski dla czytelnika. Baza tworzona z wyroków Sądu Najwyższego, sądów apelacyjnych i okręgowych, strukturalizowana przez Danaco Core. Cel: 1 000 precedensów w pierwszym roku, każdy z unikalnym, długoogonowym URL-em.",
+      "Nie blog, nie porady — wybrane orzeczenia. Każdy wpis: sygnatura akt → teza → stan faktyczny → uzasadnienie → praktyczne wnioski dla czytelnika. Zestaw powstaje z orzeczeń Sądu Najwyższego, sądów apelacyjnych i okręgowych, a każdy wpis ma własny adres.",
     bullets: [
       "Wpisy strukturyzowane: sygnatura → teza → faktyczność → uzasadnienie → wnioski",
       "Baza orzecznictwa SN, SA, SO — systematyzowana",
-      "Tysiąc wąskich zagadnień, każde z konkretem zamiast ogólnika",
+      "Wąskie zagadnienia, każde z konkretem zamiast ogólnika",
       "Cytowania w mediach i publikacjach naukowych",
       "API dla kancelarii B2B (na zapytanie)",
     ],
     why:
       "Każdy wpis prowadzi od sygnatury do praktycznego wniosku, więc zamiast streszczenia wyroku dostajesz odpowiedź, co z niego wynika dla sprawy takiej jak Twoja.",
     detailUrl: "/precedensy",
-    detailLabel: "Otwórz Bibliotekę Precedensów",
+    detailLabel: "Zobacz wybrane precedensy",
   },
 ];
 
@@ -151,16 +151,15 @@ export default function WkrotcePage() {
               </span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold font-display leading-[1.05] mb-6">
-              Już <span className="text-[var(--color-brand-gold-ink)]">wkrótce</span>
+              Co nowego w <span className="text-[var(--color-brand-gold-ink)]">e-kancelaria.app</span>
             </h1>
             <p className="text-xl text-[var(--color-text-secondary)] leading-relaxed mb-4">
-              Cztery inicjatywy, które zmienią sposób w jaki Polacy korzystają z pomocy prawnej.
-              Nie są to zapowiedzi marketingowe — każda z nich jest w aktywnej fazie rozwoju
-              na infrastrukturze Danaco Core.
+              Narzędzia, które już działają obok analizy sprawy i gotowego pisma, oraz to, co jest w przygotowaniu.
             </p>
           </div>
 
-          {/* Initiatives */}
+          {/* Dostępne teraz */}
+          <h2 className="text-2xl font-bold font-display mb-8">Dostępne teraz</h2>
           <div className="space-y-16">
             {initiatives.map((item, idx) => {
               const Icon = item.icon;
@@ -184,9 +183,9 @@ export default function WkrotcePage() {
                           </p>
                         </div>
                       </div>
-                      <h2 className="text-3xl md:text-4xl font-bold font-display mb-3">
+                      <h3 className="text-3xl md:text-4xl font-bold font-display mb-3">
                         {item.name}
-                      </h2>
+                      </h3>
                       <p className="text-lg text-[var(--color-brand-gold-ink)] font-semibold mb-5">
                         {item.tagline}
                       </p>
@@ -241,6 +240,14 @@ export default function WkrotcePage() {
               );
             })}
           </div>
+
+          {/* W przygotowaniu */}
+          <section className="mt-20" aria-labelledby="w-przygotowaniu">
+            <h2 id="w-przygotowaniu" className="text-2xl font-bold font-display mb-4">W przygotowaniu</h2>
+            <ul className="space-y-2 text-base text-[var(--color-text-secondary)] leading-relaxed list-disc pl-5">
+              <li>Kolejne wpisy w zestawie wybranych precedensów, każdy z sygnaturą i źródłem.</li>
+            </ul>
+          </section>
 
           {/* Bottom CTA */}
           <div

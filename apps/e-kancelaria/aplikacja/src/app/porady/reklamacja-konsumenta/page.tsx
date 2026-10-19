@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import { HASLO_CZASU_ANALIZY } from "@/data/czas-realizacji";
@@ -21,12 +23,12 @@ import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { animacje, filmyPoradnikow } from "@/data/media";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 
 /* ─── METADATA ──────────────────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Reklamacja towaru i zwrot — jak złożyć reklamację",
+  title: { absolute: tytulZMarka("Reklamacja towaru i zwrot — jak złożyć reklamację") },
   description:
     "Dowiedz się, jak skutecznie złożyć reklamację towaru. Rękojmia, gwarancja, prawa konsumenta, terminy i gotowe pismo reklamacyjne w kilka minut.",
   keywords: [
@@ -82,15 +84,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/reklamacja-konsumenta",
@@ -917,7 +911,7 @@ export default function ReklamacjaKonsumentaPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1014,7 +1008,7 @@ export default function ReklamacjaKonsumentaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz problem z towarem. Gotowe pismo reklamacyjne w kilka
-                      minut. Od 149 zł netto.
+                      minut. Od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?topic=konsument&podtyp=reklamacja"

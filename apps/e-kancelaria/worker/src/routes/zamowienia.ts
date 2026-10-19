@@ -159,21 +159,37 @@ export async function handleDokupienie(request: Request, env: Env): Promise<Resp
     return json({ error: "Zaznacz wymagane zgody i oświadczenia przed przejściem do płatności.", kod: "brak_zgod" }, 400);
   }
 
-  const id = crypto.randomUUID();
-  const bajty = new Uint8Array(32);
-  crypto.getRandomValues(bajty);
-  const accessToken = Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
   const now = Date.now();
   const odpowiedzi = opis ? { "Nowe okoliczności (rozbudowa analizy)": opis } : {};
   const ip = request.headers.get("cf-connecting-ip") || "";
   const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
+  const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
+
+  // Ponowne wejście w kasę dla tego samego dokupienia (SPRZ-15) wraca do nieopłaconej sprawy zamiast
+  // tworzyć kolejną: opis i zgody są aktualizowane, a w bazie zostaje jedna sprawa oczekująca.
+  const istniejaca = await env.DB.prepare(
+    `SELECT id, access_token FROM cases
+     WHERE parent_case_id = ? AND plan = ? AND status = 'pending' AND COALESCE(platnosc, '') NOT IN ('oplacona')
+     ORDER BY created_at DESC LIMIT 1`,
+  ).bind(rodzic.id, rodzaj).first<{ id: string; access_token: string | null }>();
+  if (istniejaca?.access_token) {
+    await env.DB.prepare(
+      "UPDATE cases SET answers = ?, zgody = ?, zgody_wersja = ?, zgody_at = ?, updated_at = ? WHERE id = ? AND status = 'pending'",
+    ).bind(JSON.stringify(odpowiedzi), zapisZgod, zgody.wersja, now, now, istniejaca.id).run();
+    return json({ caseId: istniejaca.id, accessToken: istniejaca.access_token, kategoria: rodzic.category, email: rodzic.email, kwota: kwotaDokupienia(rodzaj) });
+  }
+
+  const id = crypto.randomUUID();
+  const bajty = new Uint8Array(32);
+  crypto.getRandomValues(bajty);
+  const accessToken = Array.from(bajty).map((b) => b.toString(16).padStart(2, "0")).join("");
   // Klucze plików dopisuje wyłącznie /files (tokenem tej sprawy) — klient nie wskazuje obiektów R2.
   await env.DB.prepare(
     `INSERT INTO cases (id, access_token, email, category, subtype, answers, file_keys, plan, addons, status,
                         user_id, parent_case_id, zgody, zgody_wersja, zgody_at, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, '[]', ?, '[]', 'pending', ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, accessToken, rodzic.email, rodzic.category, rodzic.subtype, JSON.stringify(odpowiedzi),
-    rodzaj, rodzic.user_id, rodzic.id, JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now }), zgody.wersja,
+    rodzaj, rodzic.user_id, rodzic.id, zapisZgod, zgody.wersja,
     now, now, now).run();
   return json({ caseId: id, accessToken, kategoria: rodzic.category, email: rodzic.email, kwota: kwotaDokupienia(rodzaj) });
 }
@@ -263,7 +279,10 @@ export async function handleTerminKonsultacji(id: string, request: Request, env:
     .filter((t): t is string => typeof t === "string" && !Number.isNaN(Date.parse(t)) && Date.parse(t) > Date.now())
     .slice(0, 3);
   const forma = FORMY.includes(body.forma as typeof FORMY[number]) ? body.forma as string : "";
-  if (!terminy.length || !forma) return json({ error: "Podaj co najmniej jeden przyszły termin i formę konsultacji", kod: "brak_terminu" }, 400);
+  // Forma pisemna nie wymaga terminu: odpowiedź przychodzi e-mailem (KONW-6).
+  if (!forma || (!terminy.length && forma !== "pisemna")) {
+    return json({ error: "Podaj co najmniej jeden przyszły termin i formę konsultacji", kod: "brak_terminu" }, 400);
+  }
   const telefon = String(body.telefon || "").replace(/[^0-9+ ]/g, "").slice(0, 20);
   if (forma === "telefon" && telefon.replace(/\D/g, "").length < 9) {
     return json({ error: "Podaj numer telefonu do konsultacji telefonicznej", kod: "brak_telefonu" }, 400);
@@ -276,7 +295,7 @@ export async function handleTerminKonsultacji(id: string, request: Request, env:
   if ((zmiana.meta?.changes ?? 0) === 0) return json({ error: "Termin tej konsultacji jest już ustalony", kod: "termin_ustalony" }, 409);
   const operator = templateKonsultacjaOperator({
     sprawa: id, email: sprawa.email, kategoria: sprawa.category,
-    zdarzenie: `Klient proponuje termin konsultacji (${forma}): ${terminy.join(", ")}${telefon ? `; telefon ${telefon}` : ""}${uwagi ? `; uwagi: ${uwagi}` : ""}`,
+    zdarzenie: `Klient proponuje termin konsultacji (${forma}): ${terminy.length ? terminy.join(", ") : "bez terminu"}${telefon ? `; telefon ${telefon}` : ""}${uwagi ? `; uwagi: ${uwagi}` : ""}`,
   });
   await wyslijPoczte(env, "konsultacja-operator", { to: adresOperatora(env), subject: operator.subject, html: operator.html, replyTo: sprawa.email });
   return json({ ok: true, status: "termin_zaproponowany" });

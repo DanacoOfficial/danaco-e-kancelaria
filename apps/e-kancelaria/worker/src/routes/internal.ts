@@ -45,10 +45,10 @@ export async function handleWeryfikacjaSprawyDoKasy(request: Request, env: Env):
   }
 
   const row = await env.DB.prepare(
-    "SELECT access_token, email, status, parent_case_id, plan FROM cases WHERE id = ?",
+    "SELECT access_token, email, status, parent_case_id, plan, platnosc FROM cases WHERE id = ?",
   ).bind(caseId).first<{
     access_token: string | null; email: string; status: string;
-    parent_case_id: string | null; plan: string | null;
+    parent_case_id: string | null; plan: string | null; platnosc: string | null;
   }>();
   if (!row || !row.access_token || row.email.trim().toLowerCase() !== email
     || !(await rowneStalyCzas(accessToken, row.access_token))) {
@@ -58,6 +58,8 @@ export async function handleWeryfikacjaSprawyDoKasy(request: Request, env: Env):
     ok: true,
     status: row.status,
     dokupienie: row.parent_case_id ? row.plan : null,
+    platnosc: row.platnosc ?? null,
+    rodzic: row.parent_case_id ?? null,
   });
 }
 
@@ -80,12 +82,15 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     env.DB.prepare("SELECT plan, COUNT(*) AS n FROM cases GROUP BY plan").all<{ plan: string; n: number }>(),
     env.DB.prepare(
       `SELECT COUNT(*) AS spraw,
-              SUM(CASE WHEN stripe_session_id IS NOT NULL AND stripe_session_id != '' THEN 1 ELSE 0 END) AS oplaconych
+              SUM(CASE WHEN platnosc = 'oplacona' THEN 1 ELSE 0 END) AS oplaconych,
+              SUM(CASE WHEN platnosc = 'oczekuje' THEN 1 ELSE 0 END) AS oczekujacych,
+              SUM(CASE WHEN platnosc LIKE 'zwrocona%' THEN 1 ELSE 0 END) AS zwroconych,
+              SUM(CASE WHEN platnosc = 'do_wyjasnienia' THEN 1 ELSE 0 END) AS do_wyjasnienia
        FROM cases`,
-    ).first<{ spraw: number; oplaconych: number }>(),
+    ).first<{ spraw: number; oplaconych: number | null; oczekujacych: number | null; zwroconych: number | null; do_wyjasnienia: number | null }>(),
     env.DB.prepare(
       `SELECT id, status, plan, category, created_at,
-              (stripe_session_id IS NOT NULL AND stripe_session_id != '') AS oplacona
+              (platnosc = 'oplacona') AS oplacona
        FROM cases ORDER BY created_at DESC LIMIT 15`,
     ).all<{ id: string; status: string; plan: string; category: string; created_at: number; oplacona: number }>(),
     env.DB.prepare("SELECT COUNT(*) AS n FROM abandonment WHERE status != 'recovered'").first<{ n: number }>(),
@@ -172,6 +177,9 @@ export async function handleStatystyki(request: Request, env: Env): Promise<Resp
     wgStatusu: naMape(wgStatusu, "status"),
     wgPakietu: naMape(wgPakietu, "plan"),
     oplaconych,
+    oczekujacych: Number(ogolem?.oczekujacych ?? 0),
+    zwroconych: Number(ogolem?.zwroconych ?? 0),
+    doWyjasnienia: Number(ogolem?.do_wyjasnienia ?? 0),
     bezPlatnosci: spraw - oplaconych,
     porzucone: porzucone?.n ?? 0,
     porzuceniaWgKroku: (wgKroku.results ?? []).map((r) => ({

@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS cases (
   zgody_wersja TEXT,                  -- wersje dokumentów, nazwa:RRRR-MM-DD;…
   zgody_at INTEGER,
   stripe_payment_intent TEXT,
-  platnosc TEXT,                      -- oczekuje | oplacona | nieudana | zwrocona | zwrocona_czesciowo | spor | spor_wygrany | spor_przegrany
+  platnosc TEXT,                      -- oczekuje | oplacona | nieudana | zwrocona | zwrocona_czesciowo | spor | spor_wygrany | spor_przegrany | do_wyjasnienia (kwota albo pakiet niezgodne z cennikiem: ręczna weryfikacja, analiza nie rusza)
   platnosc_at INTEGER,
   parent_case_id TEXT,                -- sprawa macierzysta zamówienia dokupionego po wyniku
   dane_pisma TEXT,                    -- JSON: dane stron do komparycji pisma (z PESEL); usuwa retencja razem z treścią
@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS cases (
   proba_cli TEXT,                       -- identyfikator aktywnej próby biegu engine (proxy odsyła go w oddzwonieniu)
   wynik_mail TEXT,                      -- oczekuje | wyslane | nieudane — wiadomość „wynik gotowy”, ponawiana przez cron
   wynik_mail_proby INTEGER NOT NULL DEFAULT 0,
+  potwierdzenie_mail TEXT,              -- oczekuje | wyslane | nieudane — potwierdzenie zamówienia, ponawiane przez cron
+  potwierdzenie_mail_proby INTEGER NOT NULL DEFAULT 0,
   konto_zachowane_at INTEGER,           -- analiza zachowana w przestrzeni konta: retencja treści jej nie usuwa
   konto_bajty INTEGER NOT NULL DEFAULT 0, -- rozmiar treści zachowanej analizy liczony do limitu przestrzeni konta
   konto_zwolniona_at INTEGER            -- użytkownik zwolnił analizę z przestrzeni: retencja nie zachowuje jej ponownie

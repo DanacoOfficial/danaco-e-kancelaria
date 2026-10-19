@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import FilmPoradnika from "@/components/media/FilmPoradnika";
 import { filmyPoradnikow } from "@/data/media";
@@ -26,7 +28,7 @@ import { filmyPoradnikow } from "@/data/media";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Upadłość konsumencka — przesłanki i przebieg",
+  title: { absolute: tytulZMarka("Upadłość konsumencka — przesłanki i przebieg") },
   description:
     "Upadłość konsumencka krok po kroku: przesłanki, wniosek (opłata sądowa 30 zł), rola syndyka, plan spłaty do 3 lat, długi niepodlegające umorzeniu. Przewodnik.",
   keywords: [
@@ -84,15 +86,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/upadlosc-konsumencka",
@@ -698,7 +692,7 @@ export default function UpadloscKonsumenckaPage() {
                     >
                       Przygotujemy kompletny wniosek
                     </Link>
-                    {" "}ze spisem wierzycieli i spisem majątku — od 149 zł netto.
+                    {" "}ze spisem wierzycieli i spisem majątku — od {NAJTANSZY_PAKIET.price} zł netto.
                   </p>
                 </section>
 
@@ -1513,7 +1507,7 @@ export default function UpadloscKonsumenckaPage() {
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white transition-colors shadow-md text-sm"
                     style={{ background: "var(--color-brand-primary)" }}
                   >
-                    Przygotuj wniosek o upadłość od 149 zł netto
+                    Przygotuj wniosek o upadłość od {NAJTANSZY_PAKIET.price} zł netto
                     <ArrowRight size={16} />
                   </Link>
                   <p
@@ -1564,7 +1558,7 @@ export default function UpadloscKonsumenckaPage() {
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
                       Opisz swoje długi, wgraj dokumenty. Kompletny wniosek
-                      gotowy do złożenia w KRZ — od 149 zł netto.
+                      gotowy do złożenia w KRZ — od {NAJTANSZY_PAKIET.price} zł netto.
                     </p>
                     <Link
                       href="/zgloszenie?category=inne"
@@ -1687,7 +1681,7 @@ export default function UpadloscKonsumenckaPage() {
               className="inline-flex items-center gap-2 px-8 py-4 rounded-[var(--radius-button)] font-semibold text-white text-base transition-all shadow-md hover:scale-[1.02]"
               style={{ background: "var(--color-brand-gold-dark)" }}
             >
-              Przygotuj wniosek od 149 zł netto
+              Przygotuj wniosek od {NAJTANSZY_PAKIET.price} zł netto
               <ArrowRight size={18} />
             </Link>
           </div>

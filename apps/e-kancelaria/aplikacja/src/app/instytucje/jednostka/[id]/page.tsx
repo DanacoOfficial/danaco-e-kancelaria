@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { cache, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { pobierzJednostke, czytelnyZakres, czytelnaFunkcja } from "@/lib/instytucje";
@@ -18,12 +17,22 @@ function idZ(params: { id: string }): number | null {
   return Number.isInteger(n) && n > 0 && n < 10_000_000 ? n : null;
 }
 
+/**
+ * Jedno pobranie na żądanie, współdzielone przez generateMetadata i stronę.
+ * Brak rekordu daje notFound(); awaria repozytorium rzuca błąd, żeby ISR zachowało poprzednią
+ * wersję strony zamiast zapisać w pamięci podręcznej odpowiedź 200 z komunikatem awarii.
+ */
+const jednostkaLubBlad = cache(async (id: number) => {
+  const { dane, blad } = await pobierzJednostke(id);
+  if (dane) return dane;
+  if (blad === "nie_znaleziono") notFound();
+  throw new Error(`Repozytorium instytucji niedostępne dla jednostki ${id}: ${blad ?? "brak danych"}`);
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = idZ(await params);
   if (!id) return { title: "Jednostka nie znaleziona", robots: { index: false, follow: true } };
-  const { dane } = await pobierzJednostke(id);
-  // Awaria repozytorium daje stronę 200 bez treści — bez noindex Google brał ją za soft 404.
-  if (!dane) return { title: "Jednostka nie znaleziona", robots: { index: false, follow: true } };
+  const dane = await jednostkaLubBlad(id);
   const opis = `${dane.nazwa} — dane teleadresowe, wydziały, obszar właściwości. Repozytorium instytucji e-kancelaria.app.`;
   const adres = `https://e-kancelaria.app/instytucje/jednostka/${id}`;
   return {
@@ -61,26 +70,7 @@ function Wiersz({ dt, dd }: { dt: string; dd: ReactNode }) {
 export default async function StronaJednostki({ params }: Props) {
   const id = idZ(await params);
   if (!id) notFound();
-  const { dane: j, blad } = await pobierzJednostke(id);
-  if (!j && blad === "nie_znaleziono") notFound();
-
-  if (!j) {
-    return (
-      <>
-        <Navbar />
-        <main id="main-content" className="min-h-dvh bg-[var(--color-bg-page)] px-4 pt-28 pb-20">
-          <div className="max-w-3xl mx-auto">
-            <Link href="/instytucje" className="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-brand-primary)] mb-6"><ArrowLeft size={14} aria-hidden="true" /> Repozytorium instytucji</Link>
-            <h1 className="text-2xl font-bold">Repozytorium chwilowo niedostępne</h1>
-            <p className="mt-3 text-[var(--color-text-secondary)]">
-              {blad && /\s/.test(blad) && !/^kod \d+$/.test(blad) ? blad : "Dane tej jednostki nie zostały odczytane. Odśwież stronę za chwilę."}
-            </p>
-          </div>
-        </main>
-        <Footer />
-      </>
-    );
-  }
+  const j = await jednostkaLubBlad(id);
 
   const zakres = czytelnyZakres(j.zakres_spraw?.zakres_spraw);
   const obsz = j.rewir ?? j.wlasciwosc_miejscowa;

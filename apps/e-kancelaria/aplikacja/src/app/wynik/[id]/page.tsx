@@ -16,7 +16,11 @@ import type { DanePisma as DanePismaKlienta } from "@/lib/dane-pisma";
 import type { AnalysisResult, Pismo } from "@/types";
 import Przycisk from "@/components/ui/Przycisk";
 import { przekazStanSprawy } from "@/lib/google-ads";
-import { komunikatStanuKoncowego } from "./stan-sprawy";
+import {
+  adresPonowieniaPlatnosci, adresTerminuKonsultacji, komunikatPlatnosci, komunikatStanuKoncowego,
+  ODSTEP_ROZLICZANIA_MS, PROG_BRAKU_PLATNOSCI_MS, type KomunikatPlatnosci,
+} from "./stan-sprawy";
+import { PREMIUM_PLAN } from "@/data/plans";
 import { kluczPakietuSprawy, pakietMaPismo, zakonczSzkic } from "@/app/zgloszenie/szkic-sprawy";
 import { brakiZakresu, opisBrakow } from "./braki-zakresu";
 import { adresStrefy } from "@/lib/strefa-klienta";
@@ -57,6 +61,8 @@ interface WorkerResponse {
   result?: WorkerResult;
   /** Pakiet sprawy, jeśli Worker go podaje; inaczej strona bierze go z sessionStorage kreatora. */
   plan?: string | null;
+  /** Stan płatności: oczekuje | nieudana | do_wyjasnienia (brak pola: nie dotyczy). */
+  platnosc?: string | null;
   /** Dane stron podane przez klienta (z PESEL) — tylko właściciel wyniku je dostaje. */
   danePisma?: DanePismaKlienta | null;
   error?: string;
@@ -275,6 +281,8 @@ export default function WynikPage() {
   // Krok „Generuję pismo procesowe” tylko w pakietach z pismem; pakiet nieznany — pełna lista kroków.
   const planZPamieci = useSyncExternalStore(bezSubskrypcji, () => pakietZPamieci(sessionId), () => null);
   const zPismem = pakietMaPismo(planWorkera ?? planZPamieci) ?? true;
+  const [komunikatPlatnosciSprawy, setKomunikatPlatnosciSprawy] = useState<KomunikatPlatnosci | null>(null);
+  const [tokenWidoczny, setTokenWidoczny] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // „logowanie”: wynik gotowy, ale ta przeglądarka nie ma tokenu ani sesji właściciela.
   const [rodzajBledu, setRodzajBledu] = useState<"ogolny" | "logowanie">("ogolny");
@@ -340,6 +348,7 @@ export default function WynikPage() {
           }
         } catch { /* ignore */ }
 
+        setTokenWidoczny(token);
         const url = `${WORKER_URL}/cases/${sessionId}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
         // Bez tokenu w tej przegladarce liczy sie sesja wlasciciela — Worker
         // uznaje ja od 02.09.2026, wiec wynik otwiera sie takze na innym urzadzeniu.
@@ -417,6 +426,19 @@ export default function WynikPage() {
           return;
         }
 
+        // Płatność: rozliczana (czekamy bez limitu), nieudana / niepotwierdzona (stop z komunikatem).
+        const platnosc = komunikatPlatnosci(data.status, data.platnosc, elapsed > PROG_BRAKU_PLATNOSCI_MS);
+        setKomunikatPlatnosciSprawy(platnosc);
+        if (platnosc?.rodzaj === "czeka") {
+          setStatus("analyzing");
+          timer = setTimeout(() => void odpytaj(), ODSTEP_ROZLICZANIA_MS);
+          return;
+        }
+        if (platnosc) {
+          setStatus("analyzing"); // bez dalszego odpytywania: spinner zastępuje komunikat
+          return;
+        }
+
         // Błąd z Workera
         if (data.status === "error") {
           setRodzajBledu("ogolny");
@@ -458,6 +480,7 @@ export default function WynikPage() {
     setAnimDone(true);
   }, []);
 
+  const terminKonsultacji = adresTerminuKonsultacji(planWorkera ?? planZPamieci, sessionId, tokenWidoczny, PREMIUM_PLAN.id);
   const showResults = status === "completed" && animDone;
 
   return (
@@ -485,6 +508,7 @@ export default function WynikPage() {
                 <p className="text-sm text-[var(--color-text-secondary)] mb-6">
                   Otwórz odsyłacz z wiadomości „Twoja analiza jest gotowa” albo zaloguj się adresem
                   e-mail podanym przy zamówieniu — wynik jest też w sekcji „Moje sprawy”.
+                  {" "}Otwórz link z e-maila z potwierdzeniem zamówienia – działa w każdej przeglądarce.
                 </p>
               ) : (
                 <p className="text-sm text-[var(--color-text-secondary)] mb-6">
@@ -515,6 +539,29 @@ export default function WynikPage() {
                 </a>
               </div>
             </div>
+          ) : komunikatPlatnosciSprawy && komunikatPlatnosciSprawy.rodzaj !== "czeka" ? (
+            <div className="max-w-md mx-auto py-16 text-center">
+              <h1 className="text-2xl font-bold mb-4 font-display">Płatność za zgłoszenie</h1>
+              <p role="alert" className="text-[var(--color-text-primary)] font-medium mb-6">
+                {komunikatPlatnosciSprawy.tekst}
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                {komunikatPlatnosciSprawy.rodzaj === "ponow" && (
+                  <Link
+                    href={adresPonowieniaPlatnosci(planWorkera ?? planZPamieci)}
+                    className="px-6 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium"
+                  >
+                    {komunikatPlatnosciSprawy.przycisk}
+                  </Link>
+                )}
+                <a
+                  href="mailto:support@e-kancelaria.app"
+                  className="px-6 py-2.5 rounded-[var(--radius-button)] border border-[var(--color-border-default)] text-sm font-medium hover:bg-[var(--color-bg-surface-2)] transition-colors"
+                >
+                  Napisz do nas
+                </a>
+              </div>
+            </div>
           ) : !showResults ? (
             // Bez aria-atomic na całym bloku: licznik sekund w środku powodował odczyt co sekundę.
             <div className="max-w-md mx-auto py-16" aria-busy={status !== "completed"}>
@@ -524,6 +571,22 @@ export default function WynikPage() {
                   Analizujemy Twoją sprawę...
                 </h1>
               </div>
+              {komunikatPlatnosciSprawy?.rodzaj === "czeka" && (
+                <p role="status" className="mb-6 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface-2)] px-4 py-3 text-sm">
+                  {komunikatPlatnosciSprawy.tekst}
+                </p>
+              )}
+              {terminKonsultacji && (
+                <div className="mb-6 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4">
+                  <p className="text-sm font-semibold mb-1">Wybierz termin konsultacji</p>
+                  <p className="text-sm text-[var(--color-text-secondary)] mb-3">
+                    Zaproponuj terminy rozmowy z ekspertem – nie musisz czekać na koniec analizy.
+                  </p>
+                  <Link href={terminKonsultacji} className="inline-block px-5 py-2 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white text-sm font-medium">
+                    Wybierz termin konsultacji
+                  </Link>
+                </div>
+              )}
               <DiagnosticProgress
                 onComplete={handleProgressComplete}
                 isCompleted={status === "completed"}

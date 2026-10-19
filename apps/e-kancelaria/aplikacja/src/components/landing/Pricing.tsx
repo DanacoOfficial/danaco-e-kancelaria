@@ -140,7 +140,7 @@ export default function Pricing() {
                         {pkg.name}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[var(--color-text-muted)] blur-[2px] select-none truncate">
+                    <p className="text-xs text-[var(--color-text-muted)] blur-[2px] select-none truncate">
                       {pkg.hint}
                     </p>
                   </div>
@@ -153,7 +153,7 @@ export default function Pricing() {
                   <p className="text-[12px] font-bold text-[var(--color-brand-primary)] whitespace-nowrap">
                     Zobacz wszystkie pakiety
                   </p>
-                  <p className="text-[11px] text-[var(--color-text-muted)] whitespace-nowrap">
+                  <p className="text-xs text-[var(--color-text-muted)] whitespace-nowrap">
                     + pakiety VIP i B2B
                   </p>
                 </div>

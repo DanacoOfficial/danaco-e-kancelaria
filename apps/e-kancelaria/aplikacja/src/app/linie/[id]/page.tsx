@@ -71,7 +71,7 @@ export default async function StronaLinii({ params }: Props) {
                   <li key={`${o.sygnatura}-${o.id ?? "brak"}`} className="py-4">
                     <p className="font-medium">
                       {o.id ? (
-                        <Link href={`/orzeczenia/${o.id}`} className="hover:text-[var(--color-brand-gold)]">
+                        <Link href={`/orzeczenia/${o.id}`} className="underline underline-offset-2 hover:text-[var(--color-brand-gold-ink)]">
                           {o.sygnatura}
                         </Link>
                       ) : (

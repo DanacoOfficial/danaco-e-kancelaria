@@ -19,7 +19,6 @@ import { AKTY_PRZEPISOW, adresArtykulu, numerCzytelny } from "@/data/przepisy";
 import type { City } from "@/data/cities";
 import {
   breadcrumbSchema,
-  localBusinessSchema,
   articleSchema,
   serviceOfferSchema,
 } from "@/lib/schema";
@@ -28,13 +27,13 @@ import AnimacjaMarki from "@/components/media/AnimacjaMarki";
 import { animacjaTematu } from "@/data/media";
 import { sadyTematu, odpowiedzOSadzie, kartaSadu, ZRODLO_SADOW, POBRANO_SADY, type SadyTematu } from "@/lib/sady-tematu";
 import { MINUT_ANALIZY } from "@/data/czas-realizacji";
+import { NAJTANSZY_PAKIET, NAJTANSZY_PAKIET_Z_PISMEM, planPoId } from "@/data/plans";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Route segment config
    ─────────────────────────────────────────────────────────────────────── */
 
-// Build all 15 combinations at build time (Faza A: 5 cities × 3 topics).
-// Any other combination returns 404.
+// Wszystkie kombinacje temat × miasto budują się przy kompilacji; każda inna zwraca 404.
 export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<
@@ -202,17 +201,6 @@ export default async function CityTopicPage({ params }: PageProps) {
     { name: city.name, url: `/miasta/${city.slug}` },
     { name: topic.name, url: `/${topic.slug}/${city.slug}` },
   ]);
-  const local = localBusinessSchema({
-    cityName: city.name,
-    cityLocative: city.nameLocative,
-    cityUrl: `/${topic.slug}/${city.slug}`,
-    serviceType: topic.name,
-    description,
-    courtName: court.name,
-    courtAddress: `${court.address}, ${court.postalCode}`,
-    latitude: city.latitude,
-    longitude: city.longitude,
-  });
   // HowTo zdjete 04.09.2026: Google nie pokazuje wynikow rozszerzonych HowTo od 2023 r.,
   // a kroki sa widoczne w tresci strony — schemat tylko powiekszal HTML o ~1,5 kB.
   const article = articleSchema({
@@ -227,7 +215,7 @@ export default async function CityTopicPage({ params }: PageProps) {
     description,
     url,
     cityName: city.name,
-    price: 399,
+    price: NAJTANSZY_PAKIET_Z_PISMEM.price,
     filingFeePln: topic.filingFeePln,
     latitude: city.latitude,
     longitude: city.longitude,
@@ -247,10 +235,6 @@ export default async function CityTopicPage({ params }: PageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(local) }}
       />
       <script
         type="application/ld+json"
@@ -304,7 +288,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)] mb-1">
                     Koszt platformy
                   </p>
-                  <p className="text-sm font-semibold">Od 399 zł netto</p>
+                  <p className="text-sm font-semibold">Od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto</p>
                 </div>
                 <div className="rounded-[var(--radius-button)] border border-[var(--color-border-subtle)] p-4">
                   <Scale size={16} className="text-[var(--color-brand-primary)] mb-2" />
@@ -413,26 +397,26 @@ export default async function CityTopicPage({ params }: PageProps) {
                       <td className="px-5 py-3">
                         Analiza prawna (e-kancelaria.app)
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 149 zł netto</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od {NAJTANSZY_PAKIET.price} zł netto</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Analiza + gotowe pismo procesowe
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od 399 zł netto</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto</td>
                     </tr>
                     <tr>
                       <td className="px-5 py-3">
                         Kompleksowa pomoc — analiza, strategia, pismo i orzecznictwo SN/SA
                       </td>
-                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">549 zł netto</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">{planPoId("pakiet-sprawy").price} zł netto</td>
                     </tr>
                     <tr className="bg-[var(--color-bg-card)]">
                       <td className="px-5 py-3 font-semibold">
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-bold text-[var(--color-brand-primary)]">
-                        {topic.filingFeePln === 0 ? "399 zł netto" : `${399 + topic.filingFeePln} zł (399 zł netto + opłata sądowa)`}
+                        {topic.filingFeePln === 0 ? `${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto` : `${NAJTANSZY_PAKIET_Z_PISMEM.price + topic.filingFeePln} zł (${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto + opłata sądowa)`}
                       </td>
                     </tr>
                   </tbody>
@@ -577,7 +561,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                   href={adresZgloszeniaTematu(topic.slug)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
                 >
-                  Rozpocznij — od 399 zł netto
+                  Rozpocznij — od {NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto
                   <ArrowRight size={16} />
                 </Link>
               </div>

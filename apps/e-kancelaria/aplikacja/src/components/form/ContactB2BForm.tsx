@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { trackFunnel } from "@/lib/analytics";
+import { CZAS_ODPOWIEDZI_B2B } from "@/data/pakiety-b2b";
 
 // Lejek formularza B2B po zgodzie analitycznej: tylko rodzaj formularza i kod błędu, bez treści pól (SALES-05).
 
@@ -22,6 +23,14 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const rozpoczety = useRef(false);
+  const potwierdzenieRef = useRef<HTMLDivElement>(null);
+  const bladRef = useRef<HTMLDivElement>(null);
+
+  // Czytnik ekranu i klawiatura dostają komunikat: fokus przechodzi na potwierdzenie albo na błąd.
+  useEffect(() => {
+    if (status === "success") potwierdzenieRef.current?.focus();
+    if (status === "error") bladRef.current?.focus();
+  }, [status]);
 
   const handleChange = (field: keyof typeof formData) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -65,7 +74,11 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
   if (status === "success") {
     return (
       <div
-        className="p-8 rounded-2xl border-2 text-center"
+        id="kontakt"
+        ref={potwierdzenieRef}
+        role="status"
+        tabIndex={-1}
+        className="scroll-mt-28 p-8 rounded-2xl border-2 text-center outline-none"
         style={{
           background: "rgba(45,107,72,0.05)",
           borderColor: "rgba(45,107,72,0.3)",
@@ -83,7 +96,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
           Dziękujemy!
         </h3>
         <p className="text-base mb-2" style={{ color: "var(--color-text-secondary)" }}>
-          Wiadomość została wysłana. Skontaktujemy się z Tobą w ciągu 24h roboczych.
+          Wiadomość została wysłana. Skontaktujemy się z Tobą {CZAS_ODPOWIEDZI_B2B}.
         </p>
         <p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
           W pilnej sprawie:{" "}
@@ -100,6 +113,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
   }
 
   return (
+    <div id="kontakt" className="scroll-mt-28">
     <form
       onSubmit={handleSubmit}
       className="p-6 md:p-8 rounded-2xl border space-y-4"
@@ -122,7 +136,7 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
           {ctaLabel}
         </h3>
         <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-          Odpowiemy w ciągu 24h roboczych. Bez zobowiązań.
+          Odpowiemy {CZAS_ODPOWIEDZI_B2B}. Bez zobowiązań.
         </p>
       </div>
 
@@ -229,7 +243,10 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
 
       {errorMsg && (
         <div
-          className="flex gap-3 p-4 rounded-xl border"
+          ref={bladRef}
+          role="alert"
+          tabIndex={-1}
+          className="flex gap-3 p-4 rounded-xl border outline-none"
           style={{
             background: "rgba(196,57,42,0.05)",
             borderColor: "rgba(196,57,42,0.2)",
@@ -262,5 +279,6 @@ export default function ContactB2BForm({ type }: ContactB2BFormProps) {
         Wysyłając formularz wyrażasz zgodę na kontakt w celu przedstawienia oferty. Dane przechowywane zgodnie z RODO.
       </p>
     </form>
+    </div>
   );
 }

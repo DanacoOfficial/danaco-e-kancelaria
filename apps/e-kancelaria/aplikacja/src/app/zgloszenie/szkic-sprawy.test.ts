@@ -38,6 +38,23 @@ describe("szkic sprawy w kreatorze (UI02)", () => {
     expect(trescBezZmian(zKonta, odciskZPlikamiSprawy(odciskTresci({ ...baza, pliki: [], plikiKonta: ["k1"] }), zKonta))).toBe(true);
   });
 
+  it("zmiana pakietu albo dodatków zmienia odcisk, kolejność dodatków nie", () => {
+    const zapis = odciskTresci({ ...baza, plan: "basic", dodatki: ["lex-boost", "x"] });
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, plan: "pro", dodatki: ["lex-boost", "x"] }))).toBe(false);
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, plan: "basic", dodatki: ["lex-boost"] }))).toBe(false);
+    expect(trescBezZmian(zapis, odciskTresci({ ...baza, plan: "basic", dodatki: ["x", "lex-boost"] }))).toBe(true);
+  });
+
+  it("odcisk z plikami konta jest stabilny po przeładowaniu (pliki konta przenoszone z zapisanej sprawy)", () => {
+    const zapis = odciskTresci({ ...baza, pliki: [], plikiKonta: ["k1", "k2"], plan: "pro", dodatki: [] });
+    const poPrzeladowaniu = odciskTresci({ ...baza, pliki: [], plikiKonta: [], plan: "pro", dodatki: [] });
+    expect(trescBezZmian(zapis, poPrzeladowaniu)).toBe(false);
+    expect(trescBezZmian(zapis, odciskZPlikamiSprawy(poPrzeladowaniu, zapis))).toBe(true);
+    // zmiana pakietu po przeładowaniu nadal zakłada nową sprawę
+    const innyPlan = odciskTresci({ ...baza, pliki: [], plikiKonta: [], plan: "basic", dodatki: [] });
+    expect(trescBezZmian(zapis, odciskZPlikamiSprawy(innyPlan, zapis))).toBe(false);
+  });
+
   it("odcisk z plikami sprawy nie maskuje innych zmian ani braku zapisanej sprawy", () => {
     const zapis = odciskTresci(baza);
     const zmieniony = odciskTresci({ ...baza, pliki: [], answers: { a: "inny opis" } });

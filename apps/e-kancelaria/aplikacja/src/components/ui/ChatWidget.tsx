@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import styles from "./ChatWidget.module.css";
 import { useCaseContext } from "@/context/CaseContext";
-import { BASE_PLANS, ADDONS } from "@/data/plans";
+import { BASE_PLANS, ADDONS, planPoId } from "@/data/plans";
 import { trackFunnel } from "@/lib/analytics";
 import { czyNachodzi, prostokatyChronionych } from "@/lib/omijanie-przyciskow";
 import { opisMetodPlatnosci } from "@/data/metody-platnosci";
@@ -39,6 +39,16 @@ interface Message {
 }
 type Tab = "chat" | "case";
 
+// Ceny w odpowiedziach asystenta pochodzą z katalogu pakietów (jedno źródło cen witryny i Workera).
+const CENY = {
+  basic: planPoId("basic").price,
+  standard: planPoId("standard").price,
+  pro: planPoId("pro").price,
+  enterprise: planPoId("enterprise").price,
+  pakiet: planPoId("pakiet-sprawy").price,
+  konsultacja: planPoId("konsultacja-ekspercka").price,
+};
+
 const ADDON_ICON = { zap: Zap, sparkles: Sparkles, user: User } as const;
 const PONOW = "Spróbuj ponownie";
 const ADRES_POMOCY = "support@e-kancelaria.app";
@@ -54,7 +64,7 @@ function getPageGreeting(path: string): Message {
     return { role: "assistant", content: "Cześć! 👋 Widzę, że wypełniasz zgłoszenie. Jeśli masz pytania — jestem tu. Mogę pomóc ocenić sprawę, dobrać pakiet i przeprowadzić Cię przez formularz." + trust, suggestions: ["Jakie dokumenty wgrać?", "Jak opisać sprawę?", "Ile to będzie kosztować?"] };
   if (path.startsWith("/dla-kancelarii"))
     return { role: "assistant", content: "Cześć! 👋 Interesujesz się ofertą dla kancelarii? Chętnie opowiem o integracji przez REST API i pakietach kredytów dla kancelarii.", suggestions: ["Jak działa integracja API?", "Ile kosztuje licencja B2B?", "Porozmawiaj z nami"] };
-  return { role: "assistant", content: "Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od 149 zł netto, wynik do 15 minut." + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
+  return { role: "assistant", content: `Cześć! 👋 Masz sprawę prawną? Opisz mi w kilku słowach co się dzieje — powiem który pakiet będzie odpowiedni. Analiza od ${CENY.basic} zł netto, wynik do 15 minut.` + trust, suggestions: ["Który pakiet wybrać?", "Ile kosztuje analiza?", "Ile kosztuje adwokat?"] };
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -106,7 +116,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Savings calculator
   if (has("oszczędzę") || has("oszczędze") || has("vs adwokat") || has("ile zaoszczędze") || has("porównanie") || has("kosztuje adwokat"))
-    return { text: "💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: 399 zł netto\n• Czas: do 15 minut\n\nPrzygotowujemy analizę i projekt pisma.", suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
+    return { text: `💰 Orientacyjne porównanie kosztów (stawki kancelarii różnią się zależnie od sprawy i miasta):\n\n🏛️ Tradycyjna obsługa prawna:\n• Konsultacja: ~200-400 zł\n• Pismo procesowe: ~800-1500 zł\n• Prowadzenie sprawy: ~2000-5000 zł\n\n⚡ e-kancelaria.app:\n• Analiza + pismo: ${CENY.pro} zł netto\n• Czas: do 15 minut\n\nPrzygotowujemy analizę i projekt pisma.`, suggestions: ["Który pakiet wybrać?", "Wypełnij formularz"] };
 
   // Dokumenty — SPECYFICZNE pytania PRZED ogólnym matcherem "dokument"
   if (has("nie mam dokumentów") || has("bez dokumentów") || has("nie mam dokument"))
@@ -124,25 +134,25 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Pakiety — SPECYFICZNE przed OGÓLNYMI
   if (has("pakiet sprawy") || has("co zawiera pakiet"))
-    return { text: "Kompleksowa pomoc (549 zł netto) to kompletna obsługa:\n\n✓ Pełna analiza prawna\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.", suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
+    return { text: `Kompleksowa pomoc (${CENY.pakiet} zł netto) to kompletna obsługa:\n\n✓ Pełna analiza prawna\n✓ Strategia A/B/C\n✓ Gotowe pismo procesowe PDF\n✓ Orzecznictwo SN i SA z sygnaturami\n✓ Mapa sprawy — 21 sekcji\n✓ Wynik do 15 minut\n\nNajlepsza opcja jeśli sprawa jest poważna i zależy Ci na kompletności.`, suggestions: ["Czy mogę zmienić pakiet później?", "Zapłać i uzyskaj analizę"] };
   if (has("zmienić pakiet") || has("zmienic pakiet"))
     return { text: "Tak — przed płatnością możesz zmienić pakiet w dowolnym momencie. Wróć do kroku „Pakiet” i wybierz inny. Po płatności zmiana nie jest możliwa.", suggestions: ["Który pakiet wybrać?"] };
   if (has("który pakiet") || has("jaki pakiet") || (has("pakiet") && has("wybr")))
-    return { text: "Zależy od Twojej sprawy:\n\n• **Sprawdź sytuację (149 zł netto)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (299 zł netto)** — chcesz wiedzieć CO robić\n• **Gotowe pismo (399 zł netto)** — potrzebujesz gotowego pisma do sądu\n• **Kompleksowa pomoc (549 zł netto)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nKwotę VAT i cenę brutto zobaczysz w koszyku.\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.", suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
+    return { text: `Zależy od Twojej sprawy:\n\n• **Sprawdź sytuację (${CENY.basic} zł netto)** — chcesz wiedzieć na czym stoisz\n• **Analiza + Strategia (${CENY.standard} zł netto)** — chcesz wiedzieć CO robić\n• **Gotowe pismo (${CENY.pro} zł netto)** — potrzebujesz gotowego pisma do sądu\n• **Kompleksowa pomoc (${CENY.pakiet} zł netto)** — pełna obsługa: analiza, strategia, pismo, orzecznictwo\n\nKwotę VAT i cenę brutto zobaczysz w koszyku.\n\nJeśli nie wiesz — opisz sprawę, a podpowiem.`, suggestions: ["Mam nakaz zapłaty", "Sprawa pracownicza", "Umowa do sprawdzenia"] };
 
   // Cena / koszt
   if (has("nakaz zapłaty") || has("nakaz zaplaty"))
-    return { text: "Do sprzeciwu od nakazu zapłaty polecam pakiet **Gotowe pismo (399 zł netto)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!", suggestions: ["Wybierz Gotowe pismo w Twojej sprawie", "Ile mam czasu na sprzeciw?"] };
+    return { text: `Do sprzeciwu od nakazu zapłaty polecam pakiet **Gotowe pismo (${CENY.pro} zł netto)** — zawiera gotowe pismo procesowe z petitum i uzasadnieniem, gotowe do złożenia w sądzie. Pamiętaj: masz 14 dni od doręczenia nakazu na złożenie sprzeciwu!`, suggestions: ["Wybierz Gotowe pismo w Twojej sprawie", "Ile mam czasu na sprzeciw?"] };
   if (has("pracownic") || has("zwolni") || has("wypowiedz"))
-    return { text: "Sprawy pracownicze — **Analiza + Strategia (299 zł netto)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Gotowe pismo (399 zł netto)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!", suggestions: ["Wybierz Analiza + Strategia w Twojej sprawie", "Wybierz Gotowe pismo w Twojej sprawie"] };
+    return { text: `Sprawy pracownicze — **Analiza + Strategia (${CENY.standard} zł netto)** jako minimum. Jeśli chcesz gotowe odwołanie do sądu pracy, weź **Gotowe pismo (${CENY.pro} zł netto)**. Pamiętaj: na odwołanie od wypowiedzenia masz 21 dni!`, suggestions: ["Wybierz Analiza + Strategia w Twojej sprawie", "Wybierz Gotowe pismo w Twojej sprawie"] };
   if (has("umow") || has("kontrakt") || has("najem"))
-    return { text: "Do analizy umowy przed podpisaniem wystarczy **Sprawdź sytuację (149 zł netto)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (299 zł netto)**.", suggestions: ["Wybierz Sprawdź sytuację w Twojej sprawie", "Wybierz Analiza + Strategia w Twojej sprawie"] };
+    return { text: `Do analizy umowy przed podpisaniem wystarczy **Sprawdź sytuację (${CENY.basic} zł netto)**. Jeśli chcesz strategię negocjacyjną i projekt zmian — **Analiza + Strategia (${CENY.standard} zł netto)**.`, suggestions: ["Wybierz Sprawdź sytuację w Twojej sprawie", "Wybierz Analiza + Strategia w Twojej sprawie"] };
   // „ile” jako całe słowo: dopasowanie podciągu łapało „ile dni na sprzeciw” i podsuwało cennik.
   const ileSlowo = /(^|[^\p{L}])ile([^\p{L}]|$)/u.test(raw);
   if ((has("cen") || has("kosztu") || ileSlowo) && has("kosztuje"))
-    return { text: "Ceny pakietów (netto):\n\n• Sprawdź sytuację: 149 zł netto\n• Analiza + Strategia: 299 zł netto\n• Gotowe pismo: 399 zł netto\n• Analiza + Orzecznictwo: 449 zł netto\n• Kompleksowa pomoc: 549 zł netto\n• Konsultacja ekspercka: 1000 zł netto\n\nJedna opłata, bez dopłat i abonamentu. VAT 23% i cenę brutto zobaczysz w koszyku przed płatnością — bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
+    return { text: `Ceny pakietów (netto):\n\n• Sprawdź sytuację: ${CENY.basic} zł netto\n• Analiza + Strategia: ${CENY.standard} zł netto\n• Gotowe pismo: ${CENY.pro} zł netto\n• Analiza + Orzecznictwo: ${CENY.enterprise} zł netto\n• Kompleksowa pomoc: ${CENY.pakiet} zł netto\n• Konsultacja ekspercka: ${CENY.konsultacja} zł netto\n\nJedna opłata, bez dopłat i abonamentu. VAT 23% i cenę brutto zobaczysz w koszyku przed płatnością — bez ukrytych kosztów.`, suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
   if (ileSlowo && (has("kosztow") || has("płac") || has("plac") || has("zapłac") || has("zaplac") || has("cena") || has("pakiet")))
-    return { text: "Pakiety od 149 zł netto (Sprawdź sytuację) do 549 zł netto (Kompleksowa pomoc). VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie. Kliknij \"Porównaj pakiety\" żeby zobaczyć co zawiera każdy.", suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
+    return { text: `Pakiety od ${CENY.basic} zł netto (Sprawdź sytuację) do ${CENY.pakiet} zł netto (Kompleksowa pomoc). VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie. Kliknij "Porównaj pakiety" żeby zobaczyć co zawiera każdy.`, suggestions: ["Który pakiet wybrać?", "Otwórz Twoją sprawę"] };
 
   // Płatność — SPECYFICZNE przed OGÓLNYMI
   if (has("płat") || has("blik") || has("kart") || has("przelew"))
@@ -175,7 +185,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
 
   // Brakujące kontekstowe matchery
   if (has("ile to będzie kosztować") || has("ile to kosztuje") || has("jaki to koszt"))
-    return { text: "Cena zależy od wybranego pakietu — od 149 zł netto do 549 zł netto. VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.", suggestions: ["Który pakiet wybrać?", "Co zawiera Kompleksowa pomoc?"] };
+    return { text: `Cena zależy od wybranego pakietu — od ${CENY.basic} zł netto do ${CENY.pakiet} zł netto. VAT i cenę brutto zobaczysz w koszyku, w kroku Zamówienie, zanim zapłacisz. Bez ukrytych kosztów.`, suggestions: ["Który pakiet wybrać?", "Co zawiera Kompleksowa pomoc?"] };
   if (has("muszę podać kwotę") || has("czy kwota"))
     return { text: "Podanie kwoty nie jest obowiązkowe, ale bardzo pomaga w analizie — pozwala nam ocenić proporcjonalność roszczeń i dobrać odpowiednią strategię. Wpisz orientacyjną kwotę jeśli ją znasz.", suggestions: ["Co jeśli nie znam kwoty?", "Dalej do następnego kroku"] };
   if (has("kto ma dostęp") || has("dostęp do danych") || has("dostęp do moich"))

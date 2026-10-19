@@ -21,7 +21,8 @@ import { bruttoZNetto, kwotaZGroszami } from "@/lib/vat";
 import RozbicieVat from "@/components/ui/RozbicieVat";
 import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
-import { KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
+import { PREMIUM_PLAN } from "@/data/plans";
 import { questions as questionsData, subtypes } from "@/data/categories";
 import { useCaseContext } from "@/context/CaseContext";
 import { PARAMETR_KOSZYKA, koszykStartowy, pakietStartowy } from "@/components/case/koszyk-do-kreatora";
@@ -394,6 +395,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   // i bierze dokumenty zapisane przy sprawie. Wysłane wcześniej nie idą drugi raz.
   const wyslijPliki = async (id: string, token: string): Promise<number> => {
     let failed = 0;
+    const nieudane: Array<{ nazwa: string; blad: string }> = [];
     for (const uf of files) {
       if (wyslanePliki.current.has(uf.file)) continue;
       try {
@@ -404,9 +406,14 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
         fd.append("accessToken", token);
         const res = await fetch(`${WORKER_URL}/files`, { method: "POST", body: fd });
         if (res.ok) wyslanePliki.current.add(uf.file);
-        else failed++;
+        else {
+          failed++;
+          const tresc = await res.json().catch(() => ({})) as { error?: string };
+          nieudane.push({ nazwa: uf.file.name, blad: tresc.error || `błąd serwera ${res.status}` });
+        }
       } catch {
         failed++;
+        nieudane.push({ nazwa: uf.file.name, blad: "błąd połączenia" });
       }
     }
     const doDolaczenia = konto ? plikiKonta.filter((p) => !dolaczonePlikiKonta.current.get(id)?.has(p)) : [];
@@ -424,8 +431,10 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
       }
     }
     const lacznie = files.length + (konto ? plikiKonta.length : 0);
+    const wskazane = nieudane.map((n) => `„${n.nazwa}” (${n.blad})`).join("; ");
     setUploadWarning(failed > 0
-      ? `Nie udało się dołączyć ${failed} z ${lacznie} plików. Spróbuj ponownie albo usuń je z listy, aby kontynuować bez nich.`
+      ? `Nie udało się dołączyć ${failed} z ${lacznie} plików${wskazane ? `: ${wskazane}` : ""}. `
+        + `Spróbuj ponownie albo wróć do kroku „${STEP_LABELS[1]}”, aby usunąć je z listy i kontynuować bez nich.`
       : null);
     return failed;
   };
@@ -454,6 +463,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
       categoryId, subtypeId, answers: odpowiedziSprawy, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
       plikiKonta: konto ? plikiKonta : [],
+      plan: cart.planId,
+      dodatki: cart.addons,
     });
     let zapisanaTresc: string | null = null;
     try { zapisanaTresc = caseId ? sessionStorage.getItem(kluczTresciSprawy(caseId)) : null; } catch { /* magazyn niedostępny */ }
@@ -706,7 +717,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <WyborPlikowKonta
                     pliki={konto.pliki}
                     wybrane={plikiKonta}
-                    onZmiana={setPlikiKonta}
+                    onZmiana={(wybrane) => { setPlikiNieruszone(false); setPlikiKonta(wybrane); }}
                   />
                 )}
 
@@ -738,6 +749,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                     categoryId={categoryId}
                     subtypeId={subtypeId}
                     answers={odpowiedziSprawy}
+                    planId={cart.planId}
                   />
                 </div>
 
@@ -789,7 +801,9 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                     </li>
                     <li className="flex items-start gap-2">
                       <ClockIcon size={14} className="mt-0.5 shrink-0 text-[var(--color-brand-primary)]" />
-                      <span>Wynik {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}</span>
+                      {cart.planId === PREMIUM_PLAN.id
+                        ? <span>Odpowiedź eksperta {CZAS_KONSULTACJI.odpowiedz}</span>
+                        : <span>Wynik {KROTKO_CZAS_ANALIZY} {POCZATEK_LICZENIA}</span>}
                     </li>
                   </ul>
 
@@ -797,7 +811,16 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                     {METODY_PLATNOSCI_PASEK}
                   </p>
                   {uploadWarning && (
-                    <p className="text-sm text-[var(--color-warning)] mb-4">{uploadWarning}</p>
+                    <div role="alert" className="mb-4">
+                      <p className="text-sm text-[var(--color-warning)] mb-2">{uploadWarning}</p>
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="text-sm font-medium underline text-[var(--color-text-link)]"
+                      >
+                        Wróć do plików
+                      </button>
+                    </div>
                   )}
                   {saveError && (
                     <p role="alert" className="text-sm text-[var(--color-error)] mb-4">{saveError}</p>
@@ -812,7 +835,9 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   >
                     {checkoutLoading
                       ? <><Loader2 size={18} className="animate-spin" /> Przekierowuję...</>
-                      : `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i otrzymaj analizę`}
+                      : cart.planId === PREMIUM_PLAN.id
+                        ? `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i zamów konsultację`
+                        : `Zapłać ${kwotaZGroszami(bruttoZNetto(cart.totalAmount))} i otrzymaj analizę`}
                   </button>
                   <p className="text-[11px] text-[var(--color-text-muted)] mt-3 text-center">
                     Masz pytanie? Napisz na{" "}

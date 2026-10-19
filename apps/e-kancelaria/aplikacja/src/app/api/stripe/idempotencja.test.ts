@@ -9,6 +9,13 @@ describe("kluczIdempotencji", () => {
     expect(kluczIdempotencji("sprawa", p, dzien)).toBe(kluczIdempotencji("sprawa", new URLSearchParams(p), dzien + 3_600_000));
   });
 
+  it("pomija expires_at: różnica tylko w nim nie zmienia klucza", () => {
+    const a = new URLSearchParams(p); a.set("expires_at", "1900000000");
+    const b = new URLSearchParams(p); b.set("expires_at", "1900009999");
+    expect(kluczIdempotencji("produkt", a, dzien)).toBe(kluczIdempotencji("produkt", b, dzien));
+    expect(kluczIdempotencji("produkt", a, dzien)).toBe(kluczIdempotencji("produkt", p, dzien));
+  });
+
   it("zmienia się z parametrami, rodzajem i dniem", () => {
     const inny = new URLSearchParams(p);
     inny.set("metadata[caseId]", "y");

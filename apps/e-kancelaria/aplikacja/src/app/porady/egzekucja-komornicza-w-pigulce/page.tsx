@@ -1,3 +1,5 @@
+import { NAJTANSZY_PAKIET } from "@/data/plans";
+import { tytulZMarka } from "../tytul-z-marka";
 import type { Metadata } from "next";
 import { dataStrony } from "@/lib/daty-zmian";
 import Link from "next/link";
@@ -17,7 +19,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import PrzepisyPoradnika from "@/components/seo/PrzepisyPoradnika";
 import ZastrzezeniePrawne from "@/components/ZastrzezeniePrawne";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, ORGANIZACJA_ID } from "@/lib/schema";
 import PomocPrawnaWMiescie from "@/components/seo/PomocPrawnaWMiescie";
 import SekcjaFaq from "@/components/seo/SekcjaFaq";
 import AnimacjaMarki from "@/components/media/AnimacjaMarki";
@@ -28,7 +30,7 @@ import { MINUT_ANALIZY } from "@/data/czas-realizacji";
 /* ─── METADATA ───────────────────────────────────────────────── */
 
 export const metadata: Metadata = {
-  title: "Egzekucja komornicza — zajęcie konta, skarga na komornika",
+  title: { absolute: tytulZMarka("Egzekucja komornicza — zajęcie konta, skarga na komornika") },
   description:
     "Egzekucja komornicza 2026: co komornik może zająć, kwoty wolne, skarga na czynności komornika (7 dni), przedawnienie, powództwo przeciwegzekucyjne.",
   keywords: [
@@ -88,15 +90,7 @@ const articleSchema = {
     name: "Zespół e-kancelaria.app",
     url: "https://e-kancelaria.app",
   },
-  publisher: {
-    "@type": "Organization",
-    name: "e-kancelaria.app",
-    url: "https://e-kancelaria.app",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://e-kancelaria.app/og-image.png",
-    },
-  },
+  publisher: { "@id": ORGANIZACJA_ID },
   mainEntityOfPage: {
     "@type": "WebPage",
     "@id": "https://e-kancelaria.app/porady/egzekucja-komornicza-w-pigulce",
@@ -663,14 +657,14 @@ export default function EgzekucjaKomorniczaPage() {
                       className="text-base leading-relaxed mb-5"
                       style={{ color: "var(--color-text-light-secondary)" }}
                     >
-                      Przygotujemy skargę na czynności komornika, wniosek o umorzenie egzekucji lub powództwo przeciwegzekucyjne — od 149 zł netto. Opiszesz sytuację, wgrasz zawiadomienia od komornika, a my dostarczymy gotowe pismo z podstawami prawnymi.
+                      Przygotujemy skargę na czynności komornika, wniosek o umorzenie egzekucji lub powództwo przeciwegzekucyjne — od {NAJTANSZY_PAKIET.price} zł netto. Opiszesz sytuację, wgrasz zawiadomienia od komornika, a my dostarczymy gotowe pismo z podstawami prawnymi.
                     </p>
                     <Link
                       href="/zgloszenie?topic=windykacja&podtyp=komornik"
                       className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-button)] font-semibold text-white text-sm transition-all hover:scale-[1.02]"
                       style={{ background: "var(--color-brand-gold-dark)" }}
                     >
-                      Złóż sprawę online — od 149 zł netto
+                      Złóż sprawę online — od {NAJTANSZY_PAKIET.price} zł netto
                       <ArrowRight size={16} />
                     </Link>
                   </div>
@@ -1242,7 +1236,7 @@ export default function EgzekucjaKomorniczaPage() {
                       {
                         num: "06",
                         title: "Rozważ pomoc prawną",
-                        desc: `W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Kancelaria pomocy prawnej online (e-kancelaria.app) w ~${MINUT_ANALIZY} przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od 149 zł netto.`,
+                        desc: `W sprawach egzekucyjnych nawet kilka dni zwłoki kosztuje. Kancelaria pomocy prawnej online (e-kancelaria.app) w ~${MINUT_ANALIZY} przygotuje pismo dopasowane do Twojej sytuacji — od skargi na czynności po pełne powództwo przeciwegzekucyjne. Koszt zaczyna się od ${NAJTANSZY_PAKIET.price} zł netto.`,
                       },
                     ].map((step) => (
                       <div
@@ -1439,7 +1433,7 @@ export default function EgzekucjaKomorniczaPage() {
                     className="text-xs mt-3"
                     style={{ color: "var(--color-text-muted)" }}
                   >
-                    Analiza prawna od 149 zł netto · Płatność po zapoznaniu się z wyceną
+                    Analiza prawna od {NAJTANSZY_PAKIET.price} zł netto · Płatność po zapoznaniu się z wyceną
                   </p>
                 </section>
 
@@ -1477,7 +1471,7 @@ export default function EgzekucjaKomorniczaPage() {
                         color: "var(--color-text-light)",
                       }}
                     >
-                      Skarga, umorzenie, powództwo — od 149 zł netto
+                      Skarga, umorzenie, powództwo — od {NAJTANSZY_PAKIET.price} zł netto
                     </h3>
                     <p
                       className="text-sm leading-relaxed mb-5"
@@ -1610,7 +1604,7 @@ export default function EgzekucjaKomorniczaPage() {
               className="text-lg max-w-2xl mx-auto mb-8 leading-relaxed"
               style={{ color: "var(--color-text-light-secondary)" }}
             >
-              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w ~{MINUT_ANALIZY}. Od 149 zł netto.
+              Skarga na czynności, wniosek o umorzenie, powództwo przeciwegzekucyjne. Gotowe pismo w ~{MINUT_ANALIZY}. Od {NAJTANSZY_PAKIET.price} zł netto.
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">

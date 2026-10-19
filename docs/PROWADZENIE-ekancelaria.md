@@ -18,6 +18,27 @@ mark: Danaco Core CRS
 
 # Prowadzenie laczne — e-kancelaria.app
 
+## Uklad repozytorium i wydania (stan 19.10.2026)
+
+Jedno monorepo `danaco-e-kancelaria`:
+
+| Katalog | Zawartosc |
+|---|---|
+| `apps/e-kancelaria/aplikacja` | witryna Next.js 16 (strony, trasy `/api`, Stripe, dokumenty PDF) |
+| `apps/e-kancelaria/worker` | Worker Cloudflare (D1, R2): sprawy, platnosci, konta, produkty |
+| `apps/e-kancelaria/statyczne` | zasoby serwowane przez Caddy |
+| `services/e-kancelaria/*` | proxy, generator PDF, engine analiz, LexArena (Python) |
+| `deploy/<program>` | przepisy wydan (`release.conf`, `steps/build`, `activate`, `check`); opis w `deploy/README.md` |
+| `tools/e-kancelaria` | monitoring, retencja, skrypty SEO i Search Console |
+
+Wydania: `danaco-managed-deploy` (patrz `deploy/README.md` i `PROCEDURA-WDROZENIA.md`). Kontrole jakosci biegna dwa razy
+z tych samych polecen: w `deploy/website/steps/build` i w `.github/workflows/kontrole.yml`. Limit ostrzezen eslint ma jedno zrodlo:
+`ESLINT_MAX_WARNINGS` w `deploy/website/release.conf`.
+
+**Stan kontroli (19.10.2026):** `npm run kontrola:tokeny` i `npm run kontrola:dostepnosc` przechodza lokalnie, wiec sa
+w `deploy/website/steps/build` i w jobie `aplikacja` CI. `npm audit` w CI jest informacyjny (`continue-on-error`).
+Testy engine analiz (`engine/` i `engine/testy`) oraz engine LexArena biegna w jobie `python`.
+
 Od 02.09.2026 obie linie prac nad witryna prowadzi jedna sesja. Wczesniej byly dwie i kazda zostawila wlasne przekazanie; oba **zostaja w mocy jako pakiety szczegolowe**, ten dokument jest nad nimi.
 
 **Jak czytac.** Tu jest stan, terminy i lista tego, co czeka na czlowieka. Po szczegoly techniczne siega sie do jednego z dwoch pakietow:
@@ -37,11 +58,11 @@ Wiekszosc planu zostala wykonana i zweryfikowana na produkcji. Pelne zestawienie
 W skrocie zamkniete: token CF (do 01.11), szesc pakietow bez cichego przemapowania,
 piec zawieszonych spraw przeliczonych + konta, baza LEX w engine, strefa `/przepisy`
 (6 kodeksow, 73 art.), strefa konta osiagalna, polityka prywatnosci, zastrzezenia YMYL
-na 15 poradnikach, tytuly 143->8, wlasciwosc sadu, limity zalacznikow, procedura wdrozenia.
+na poradnikach, tytuly 143->8, wlasciwosc sadu, limity zalacznikow, procedura wdrozenia.
 
 Czeka na Operatora: identyfikator GA4 (A1), panel Stripe (A3), decyzja Demo/premium (A2),
 tresc wiadomosci do 2 klientow (A5), polozenie danych (E4), limit Workera (E5), token
-Vercel (E6), kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
+hostingu (E6), kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
 
 Po punkcie kontrolnym obserwacji D-4: reszta nurtu D i skalowanie stron miejskich.
 
@@ -72,7 +93,7 @@ Sprawdzone teraz, nie przepisane z dokumentow poprzednikow.
 ## 3. Na decyzje Operatora
 
 1. **Piec zawieszonych zgloszen** w bazie, w tym dwa od klientow zewnetrznych z pakietem `pro` (`t.markowski23@gmail.com` z 07.07, `martajarzab92@gmail.com` z 16.07). Wszystkie sprzed migracji, wszystkie bez sesji Stripe. Czy wznawiamy analizy i czy odzywamy sie do tych osob. Sesja niczego z nimi nie robila.
-2. **Zdanie „Cytujemy zrodla — zawsze" na `/o-nas`.** Na pietnastu stronach poradnikowych nie ma ani jednego odsylacza zewnetrznego. Blizniacza deklaracja o odsylaczach do ISAP i HUDOC zostala usunieta ze strony precedensow jako nieprawdziwa; ta zostala. Wskazane zrodla to Danaco LEX i `sip-lex.pl`, przy czym **`sip-lex.pl` nie dziala** (brak HTTPS, po HTTP strona parkingowa OVH), a Danaco LEX dziala i ma szybkie adresy `/akty?q=`. Temat byl odlozony do przebudowy bazy — do rozstrzygniecia: usunac zdanie, oslabic je, czy wdrozyc cytowanie.
+2. **Zdanie „Cytujemy zrodla — zawsze" na `/o-nas`.** Na stronach poradnikowych nie ma ani jednego odsylacza zewnetrznego. Blizniacza deklaracja o odsylaczach do ISAP i HUDOC zostala usunieta ze strony precedensow jako nieprawdziwa; ta zostala. Wskazane zrodla to Danaco LEX i `sip-lex.pl`, przy czym **`sip-lex.pl` nie dziala** (brak HTTPS, po HTTP strona parkingowa OVH), a Danaco LEX dziala i ma szybkie adresy `/akty?q=`. Temat byl odlozony do przebudowy bazy — do rozstrzygniecia: usunac zdanie, oslabic je, czy wdrozyc cytowanie.
 3. **Obciazenie abonamentu.** Analiza kazdego klienta liczy sie na koncie `support@danaco-core.pl`, ktore ma limity sesyjne. Przy wiekszym ruchu: wiecej analiz rownoleglych niz dzisiejsze dwie, czy dokupienie przepustowosci. Sygnal do obserwowania — wpisy `limit_konta` w tabeli `analizy_cli`.
 4. **Reguly limitu zadan w Cloudflare.** Plan Free dopuszcza jedna regule, a zajmuje ja `Leaked credential check`. Warianty: wyzszy plan, oddanie tego miejsca regule dla API, limitowanie w kodzie Workera, albo nic. Dzis licznik w kodzie siedzi w pamieci jednej instancji i nie dziala.
 5. **Piec odsylaczy prawnych w stopce.** Strony prawne zbieraja 18,6% autorytetu wewnetrznego, miejskie 14,2%; usuniecie pieciu podnioslo by miejskie do 19,4%. Ktore dokumenty musza byc dostepne z kazdej podstrony — **to pytanie do prawnika, nie decyzja techniczna**. `/polityka-prywatnosci` i `/polityka-cookies` zostaja bezwzglednie.
@@ -99,7 +120,7 @@ Kolejnosc wynika z wagi handlowej, nie z trudnosci.
 
 1. **Wdrozenie witryny uzgadnia sie przed budowa.** 02.09 poszlo siedem wydan w kilka godzin i dwa razy zablokowaly cala sprzedaz. Tryb: zmiana w drzewie `aplikacja/`, osobny zapis w gicie, dolaczenie do najblizszego wdrozenia.
 2. **Zgodnosc wyrenderowanych stron nie dowodzi zgodnosci zrodel.** Porownanie 174 stron nie wykazalo ani jednej roznicy i mimo to przepuscilo jedna linijke w trasie API, ktora zatrzymala sprzedaz. Trasy API nie generuja HTML. Sprawdzac wprost miejsca, gdzie kod wola cos platnego albo zewnetrznego.
-3. **Po kazdym wdrozeniu:** `sudo grep -ro "payment_method_types" /srv/danaco/e-kancelaria/serwis/current/.next/server/ | wc -l` musi dac **0**; `npm test` (118/118); `npm run kontrola:tokeny`; `npm run kontrola:dostepnosc`; `https://e-kancelaria.app/engine/stan` odpowiada 200; tla i ikona w `public/` zgodne z tymi w `/srv/danaco/e-kancelaria/infrastruktura/statyczne`. Raz na kilka wydan warto przejsc cala mape witryny (241 adresow) — tak wyszla awaria bazy prawa 04.09, ktorej nie widzial zaden monitor. **`sprawdz.sh` z wczesniejszych zapisow nie istnieje na zadnym serwerze** — sprawdzone 04.09; nie szukac go i nie powolywac sie na niego.
+3. **Po kazdym wdrozeniu:** `sudo grep -ro "payment_method_types" /srv/danaco/e-kancelaria/serwis/current/.next/server/ | wc -l` musi dac **0**; `npm test` (wszystkie testy przechodza); `npm run kontrola:tokeny`; `npm run kontrola:dostepnosc`; `https://e-kancelaria.app/engine/stan` odpowiada 200; tla i ikona w `public/` zgodne z tymi w `/srv/danaco/e-kancelaria/infrastruktura/statyczne`. Raz na kilka wydan warto przejsc cala mape witryny (`tools/e-kancelaria/skrypty/kontrola-witryny.py`) — tak wyszla awaria bazy prawa 04.09, ktorej nie widzial zaden monitor. **`sprawdz.sh` z wczesniejszych zapisow nie istnieje na zadnym serwerze** — sprawdzone 04.09; nie szukac go i nie powolywac sie na niego.
 4. **Vhost nginx nalezy do obu nurtow.** Pracowac na jawnej roznicy wobec kopii w `danaco-web:/root/kopie/`, nigdy przez nadpisanie calosci.
 5. **Zrodlem produkcji jest wylacznie `danaco-web:/srv/danaco/e-kancelaria/aplikacja`.** Migawka `wzorzec-ekancelaria` (15.07) jest trujaca dla witryny i wierna dla Workera. Drzewo z komputera Operatora nie zawiera prac z nocy 1–2.09 — jesli kiedys potrzebne, to przez scalenie, nigdy podmiane.
 6. **Naglowek przegladarki nie dowodzi, kim jest robot.** Jedyny wiarygodny sprawdzian to odwrotny DNS z potwierdzeniem w przod. Obserwator indeksacji tak robi; kazda nowa sonda tez musi.
@@ -208,11 +229,11 @@ Wszystko naprawione w zrodlach.
 po ponownym wywolaniu zlecenia przez Operatora polecenia przeszly i przepiecie zostalo wykonane (§ 4b protokolu).
 Kontrola po przepieciu z § 5 — zaliczona; do obserwacji: pierwszy wpis `oddzwonienie dostarczone` w `proxy.log`
 i `wynik-gotowy` w `poczta_dziennik` po najblizszej realnej analizie. Stan zrodel 02:50 UTC: witryna `b338a8e`
-(wszystkie 105 par temat–miasto z wlasna trescia; 128 testow), Worker `315ed88`.
+(wszystkie pary temat–miasto z wlasna trescia; testy przechodza), Worker `315ed88`.
 
 **Sprostowanie do § 6.3:** `sprawdz.sh` istnieje — `/srv/danaco/pakiet-ekancelaria-cli/sprawdz.sh` na danaco-data.
 
-**Lustro Workera:** `danaco-data:/srv/danaco/repozytoria/lexai-worker.git`, odswiezane co godzine.
+**Lustro Workera:** repozytorium Workera (dzis katalog `apps/e-kancelaria/worker` w monorepo) bylo lustrzane odswiezane co godzine na danaco-data.
 
 **02:40–02:57 UTC, na polecenia Operatora z czatu:** nowy cennik 149/299/399/449/549/1000 wdrozony (e22, `6b9a99d`); wyszukiwarka
 LEX zdjeta spod hero i przeniesiona pod „Co dostajesz” z tytulem wiazacym ja z analiza; pakiet Demo wycofany (e24) — przyciski

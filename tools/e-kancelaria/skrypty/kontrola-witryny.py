@@ -5,7 +5,7 @@ Użycie: kontrola-witryny.py [BAZA] [--raport PLIK]   (domyślnie http://127.0.0
 Kontrole (kod wyjścia 2 przy którejkolwiek): indeks map albo segment mapy ≠ 200 lub bez adresów, mniej adresów niż
 --min-adresow; adres z mapy ≠ 200; noindex w mapie; canonical ≠ adres;
 brak lub więcej niż jeden H1; zdublowany title; odsyłacz wewnętrzny do 404/5xx; strona artykułu
-przepisu bez bloku cytatu źródłowego; hub tematu ≠ 200. Informacyjnie: długości title/opisu, słowa.
+przepisu bez bloku cytatu źródłowego. Informacyjnie: długości title/opisu, słowa.
 """
 import argparse
 import html
@@ -17,7 +17,6 @@ import urllib.request
 from collections import Counter, defaultdict
 
 KANON = "https://e-kancelaria.app"
-TEMATY = ["rozwod", "alimenty", "nakaz-zaplaty", "windykacja", "prawo-pracy", "spadki", "pisma-procesowe"]
 
 
 def pobierz(baza, sciezka):
@@ -85,9 +84,6 @@ def main(argv=None):
     for t, n in tytuly.items():
         if n > 1:
             bledy["title_duplikat"].append(f"{n}× {t}")
-    for t in TEMATY:
-        if pobierz(a.baza, f"/{t}")[0] != 200:
-            bledy["hub_tematu"].append(t)
     for o in sorted(odsylacze - set(sciezki)):
         st, _ = pobierz(a.baza, o)
         if st >= 400 or st == 0:

@@ -264,7 +264,7 @@ export async function handleGetCase(sessionId: string, env: Env, request?: Reque
 
     // Kasa witryny sprawdza po tym polu, czy płatność dokupienia dotyczy sprawy dokupienia (i odwrotnie).
     // Pakiet (plan) pozwala stronie wyniku pokazać w trakcie analizy tylko kroki z zakresu pakietu.
-    return json({ status: row.status, dokupienie: row.parent_case_id ? row.plan : null, plan: row.plan ?? null });
+    return json({ status: row.status, dokupienie: row.parent_case_id ? row.plan : null, plan: row.plan ?? null, platnosc: (row.platnosc as string | null) ?? null });
   } catch (err) {
     await bladDziennika(env, "sprawa_odczyt", err, { sprawa: sessionId });
     return json({ error: "Błąd serwera" }, 500);
@@ -347,7 +347,21 @@ function zaczynaSie(poczatek: Uint8Array, wzorzec: readonly number[], od = 0): b
   return wzorzec.length + od <= poczatek.length && wzorzec.every((b, i) => poczatek[od + i] === b);
 }
 
+/** Zwykły tekst: bez bajtu 0x00 i poprawny UTF-8; fragment pliku może urywać się w środku znaku (ostatnie 3 bajty). */
+function tekstUtf8(poczatek: Uint8Array): boolean {
+  if (poczatek.includes(0)) return false;
+  const dekoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });
+  for (let obciecie = 0; obciecie <= 3 && obciecie <= poczatek.length; obciecie++) {
+    try {
+      dekoder.decode(poczatek.subarray(0, poczatek.length - obciecie));
+      return true;
+    } catch { /* kolejna próba z krótszym końcem */ }
+  }
+  return false;
+}
+
 export function zawartoscZgodnaZTypem(typ: string, poczatek: Uint8Array): boolean {
+  if (typ === "text/plain") return tekstUtf8(poczatek);
   const wzorce = SYGNATURY_PLIKOW[typ];
   if (!wzorce) return false;
   // PDF moze miec przed naglowkiem %PDF- smiecie (BOM, znaki nowej linii z drukarki):

@@ -581,6 +581,19 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.przebieg(1_001_000)
         self.assertEqual(self.biegi, 1)
 
+    def test_udany_bieg_klienta_gasi_alarm_po_awarii(self):
+        """19.10.2026: po naprawie silnika alarm „bieg” świecił dalej — udany bieg klienta dawał „nierozstrzygnięte”
+        (stary werdykt zostawał), a kolejne udane biegi odsuwały własną sondę o 15 min."""
+        self.bieg = (503, '{"ok": false, "kod": "blad_cli"}')
+        self.przebieg(1_000_000)
+        self.assertIn("bieg", self.bledy(self.przebieg(1_000_060)))
+        self.bieg = (200, '{"ok": true}')
+        biegi = self.biegi
+        for n, minuta in enumerate((2, 3, 4), start=2):
+            self.engine = stan_engine(udane_7d=n)  # biegi klientów udane w każdej minucie
+            self.assertNotIn("bieg", self.bledy(self.przebieg(1_000_000 + 60 * minuta)), minuta)
+        self.assertEqual(self.biegi, biegi)  # bez własnej sondy: udane biegi klientów wystarczają
+
     def test_engine_lezy_bez_biegu_i_bez_kontroli_kolejki(self):
         self.martwe = {8792}
         self.przebieg(1_000_000)

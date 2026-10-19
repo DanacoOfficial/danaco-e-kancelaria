@@ -688,12 +688,15 @@ def kontrola_plugin_szybka(stan_engine):
 
 def kontrola_biegu_szybka(stan_engine, pamiec, teraz):
     """Próbny bieg, gdy przypada (None = w tym przebiegu nierozstrzygnięte). Udany bieg klienta od ostatniego razu
-    (wzrost licznika udanych biegów z 7 dni) zastępuje próbny i nie zużywa limitu."""
+    (wzrost licznika udanych biegów z 7 dni) zastępuje próbny, nie zużywa limitu i sam jest pomiarem: werdykt „działa”.
+    Dawniej dawał „nierozstrzygnięte”, więc po awarii alarm trzymał stary werdykt, a każdy kolejny udany bieg klienta
+    odsuwał własną sondę o ODSTEP_BIEGU_S (19.10.2026: alarm „bieg” świecił po naprawie silnika mimo udanych biegów)."""
     udane = _okna(stan_engine, "7d").get("ok", 0)
     if udane > pamiec.get("udane_biegi", udane):
-        pamiec.update(ostatni_bieg=teraz, bieg_blad="")
+        pamiec.update(ostatni_bieg=teraz, bieg_blad="", bieg_bledy=0, udane_biegi=udane)
         if not TEST_RUN:
             zapisz_znacznik_biegu("")
+        return False
     pamiec["udane_biegi"] = udane
     odstep = ODSTEP_BIEGU_S
     if pamiec.get("bieg_blad"):

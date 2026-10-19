@@ -330,21 +330,29 @@ def opis_bledu_konta(stdout, stderr):
 
 
 def polecenie_kontroli_kont():
-    """Program, argumenty (bez wiodącego -p), zmienne i limit czasu config kontroli kont z `danaco-code-cli command`."""
+    """Początek wiersza (program i argumenty przed -p), argumenty po -p, zmienne i limit czasu config kontroli kont
+    z `danaco-code-cli command`.
+
+    Od 17.10.2026 (danaco-config 3025c07f0, pole miejsca `katalog_startowy: sesje`) program to
+    `danaco-code-cli-session-start`, a silnik CLI stoi jako pierwszy argument przed `-p`; pytanie kontrolne idzie po
+    `-p` silnika, nie zaraz po programie (inaczej program startu sesji dostaje `-p` jako ścieżkę silnika)."""
     wynik = subprocess.run([CODE_CLI, "command", CONFIG_KONTROLI_KONT], capture_output=True, text=True, timeout=30)
     if wynik.returncode != 0:
         wiersze = [w.strip() for w in wynik.stderr.splitlines() if w.strip()]
         raise RuntimeError((wiersze[-1] if wiersze else f"kod {wynik.returncode}")[:200])
     dane = json.loads(wynik.stdout)
     argumenty = [a for a in dane["argumenty"]]
-    if argumenty[:1] == ["-p"]:
-        argumenty = argumenty[1:]
+    przedrostek = []
+    if "-p" in argumenty:
+        przedrostek, argumenty = argumenty[:argumenty.index("-p")], argumenty[argumenty.index("-p") + 1:]
     zmienne = {k: v for k, v in dane["zmienne"].items() if not v.startswith("<")}
     limit = next((int(w.split("=", 1)[1]) - ZAPAS_JEDNOSTKI_S for w in dane["jednostka"]
                   if w.startswith("RuntimeMaxSec=") and w.split("=", 1)[1].isdigit()), None)
     if not os.path.isabs(dane["program"]) or not limit:
         raise RuntimeError("polecenie config bez bezwzględnej ścieżki programu albo bez limitu czasu")
-    return dane["program"], argumenty, zmienne, limit
+    if not all(os.path.isabs(a) for a in przedrostek):
+        raise RuntimeError("polecenie config ma przed -p argument, który nie jest bezwzględną ścieżką programu")
+    return [dane["program"], *przedrostek], argumenty, zmienne, limit
 
 
 def kontrola_kont_cli(sprawy):
@@ -359,7 +367,7 @@ def kontrola_kont_cli(sprawy):
         return
     zle = []
     try:
-        program, argumenty, zmienne, limit_s = polecenie_kontroli_kont()
+        poczatek, argumenty, zmienne, limit_s = polecenie_kontroli_kont()
     except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as blad:
         zle = None
         tresc = f"Kontrola kont Claude Code nie ruszyła: konfiguracja Code CLI {CONFIG_KONTROLI_KONT} jest niedostępna ({blad})."
@@ -377,7 +385,7 @@ def kontrola_kont_cli(sprawy):
                     ["runuser", "-u", "danaco-ekancelaria-lexai-pro", "--", "env", "-i",
                      *[f"{k}={v}" for k, v in srodowisko.items()],
                      "sh", "-c", 'CLAUDE_CODE_OAUTH_TOKEN="$(cat "$1")"; export CLAUDE_CODE_OAUTH_TOKEN; shift; exec "$@"',
-                     "sh", token, program, "-p", PYTANIE_KONTROLNE, *argumenty],
+                     "sh", token, *poczatek, "-p", PYTANIE_KONTROLNE, *argumenty],
                     capture_output=True, text=True, timeout=limit_s, cwd="/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine")
                 if proces.returncode != 0:
                     zle.append(f"{os.path.basename(profil)}: {opis_bledu_konta(proces.stdout, proces.stderr)}")

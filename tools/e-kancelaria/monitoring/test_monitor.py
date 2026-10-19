@@ -7,6 +7,7 @@ import datetime
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -301,6 +302,38 @@ class TestKontKli(unittest.TestCase):
         self.assertIn(f"CLAUDE_CONFIG_DIR={profil}", argv)
         self.assertFalse([a for a in argv if "<katalog" in a])
         self.assertEqual(run.call_args_list[1][1]["timeout"], 90)
+
+    def test_program_startu_sesji_dostaje_silnik_przed_p(self):
+        """Config od 17.10.2026 (`katalog_startowy: sesje`): program startu sesji, silnik pierwszym argumentem.
+        Pytanie kontrolne idzie po `-p` silnika; przed poprawką `-p` trafiało na miejsce silnika (execve("-p"))."""
+        with tempfile.TemporaryDirectory() as k:
+            start, silnik = os.path.join(k, "start-sesji"), os.path.join(k, "silnik")
+            with open(start, "w", encoding="utf-8") as f:
+                f.write("#!/usr/bin/python3 -I\nimport os, sys\nos.execv(sys.argv[1], [sys.argv[1], *sys.argv[2:]])\n")
+            with open(silnik, "w", encoding="utf-8") as f:
+                f.write("#!/usr/bin/python3 -I\nimport json, sys\nprint(json.dumps(sys.argv[1:]))\n")
+            os.chmod(start, 0o755)
+            os.chmod(silnik, 0o755)
+            dane = json.loads(POLECENIE_MIEJSCA.stdout)
+            dane.update(program=start, argumenty=[silnik, *dane["argumenty"]])
+            sprawy, run, _ = self.uruchom(mock.Mock(returncode=0, stderr="", stdout=json.dumps(dane)),
+                                          mock.Mock(returncode=0, stdout="ok", stderr=""))
+            argv = run.call_args_list[1][0][0]
+            ogon = argv[argv.index(start):]
+            self.assertEqual(ogon[:4], [start, silnik, "-p", A.PYTANIE_KONTROLNE])
+            self.assertEqual(ogon.count("-p"), 1)
+            self.assertEqual(sprawy, [])
+            # Prawdziwe uruchomienie ogona wiersza (bez runuser): silnik dostaje -p i pytanie jako pierwsze argumenty.
+            wynik = subprocess.run(ogon, capture_output=True, text=True, timeout=30, check=False)
+            self.assertEqual(wynik.returncode, 0, wynik.stderr)
+            self.assertEqual(json.loads(wynik.stdout)[:4], ["-p", A.PYTANIE_KONTROLNE, "--output-format", "json"])
+
+    def test_flaga_przed_p_w_config_zglasza_sprawe(self):
+        dane = json.loads(POLECENIE_MIEJSCA.stdout)
+        dane.update(argumenty=["--model", "x", "-p", "--output-format", "json"])
+        sprawy, run, _ = self.uruchom(mock.Mock(returncode=0, stderr="", stdout=json.dumps(dane)))
+        self.assertEqual(run.call_count, 1)
+        self.assertIn("przed -p", sprawy[0][1])
 
     def test_niedostepny_config_zglasza_sprawe_zamiast_kontroli(self):
         sprawy, run, _ = self.uruchom(mock.Mock(returncode=1, stdout="", stderr="danaco-code-cli: brak konfiguracji złożonej\n"))

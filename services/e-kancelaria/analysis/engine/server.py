@@ -75,6 +75,9 @@ COOLDOWN_MAKS_S = int(os.environ.get("ENGINE_COOLDOWN_MAKS", "691200"))
 # Konto wylaczone albo token uniewazniony: odstawiamy profil na dluzej,
 # potem jedna proba sprawdza, czy wlasciciel nie przywrocil dostepu.
 COOLDOWN_KONTA_S = int(os.environ.get("ENGINE_COOLDOWN_KONTA", "21600"))
+# Bieg "bez efektu" (ciche wygaśnięcie tokena/konto chwilowo zawieszone): krótki cooldown i próg braku efektu.
+COOLDOWN_BEZ_EFEKTU_S = int(os.environ.get("ENGINE_COOLDOWN_BEZ_EFEKTU", "180"))
+PROG_BEZ_EFEKTU_S = float(os.environ.get("ENGINE_PROG_BEZ_EFEKTU_S", "4"))
 _limity: dict[str, float] = {}
 _powody: dict[str, str] = {}
 
@@ -113,6 +116,17 @@ def oznacz_konto(profil: str, surowe: str = "") -> None:
         " ".join((surowe or "").split())[:160]), flush=True)
     zuzycie.cooldown(os.path.basename(profil), "konto", COOLDOWN_KONTA_S)
     _zglos_wyczerpanie()
+
+
+def oznacz_bez_efektu(profil: str) -> None:
+    """Krótki cooldown konta, które zwróciło bieg bez efektu (pusto/zerowa praca); samo wróci do puli."""
+    with _zamek_profilu:
+        if _limity.get(profil, 0) <= time.time() + COOLDOWN_BEZ_EFEKTU_S:
+            _limity[profil] = time.time() + COOLDOWN_BEZ_EFEKTU_S
+            _powody[profil] = "bez_efektu"
+    print("ekancelaria-analysis-service cooldown konto=%s zrodlo=bez_efektu sekund=%d" % (
+        os.path.basename(profil), COOLDOWN_BEZ_EFEKTU_S), flush=True)
+    zuzycie.cooldown(os.path.basename(profil), "bez_efektu", COOLDOWN_BEZ_EFEKTU_S)
 
 
 def _limit_tygodniowy(tekst: str) -> bool:
@@ -262,6 +276,19 @@ def _odmowa(proces, surowe: str) -> str:
     if _to_odmowa_konta(surowe):
         return "konto"
     return ""
+
+
+def _bez_efektu(koperta, czas_ms: int) -> bool:
+    """Bieg bez efektu: pusty wynik i brak realnej pracy modelu (zerowy czas API i koszt) albo pusty
+    wynik oddany poniżej progu braku efektu — objaw cichego wygaśnięcia tokena / chwilowego zawieszenia konta."""
+    if not isinstance(koperta, dict):
+        return False
+    so = koperta.get("structured_output")
+    pusty = not str(koperta.get("result") or "").strip() and not (isinstance(so, dict) and so)
+    if not pusty:
+        return False
+    zero_pracy = (koperta.get("duration_api_ms") or 0) == 0 and (koperta.get("total_cost_usd") or 0) == 0
+    return zero_pracy or czas_ms < PROG_BEZ_EFEKTU_S * 1000
 KATALOG_PRACY = os.environ.get("ENGINE_KATALOG_PRACY", "/srv/danaco/e-kancelaria/engine/praca")
 KATALOG_WYNIKOW = os.environ.get("ENGINE_KATALOG_WYNIKOW", "/srv/danaco/e-kancelaria/cli/wyniki")
 # Bez limitu równoległych analiz (decyzja właściciela 12.10.2026): ograniczają wyłącznie konta modelu
@@ -1599,6 +1626,10 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
     if not isinstance(wynik, dict):
         wynik = wytnij_json(tresc)
     if wynik is None:
+        if _bez_efektu(koperta, czas_ms):
+            oznacz_bez_efektu(profil)
+            return {"ok": False, "kod": "bez_efektu", "opis": "pusty wynik biegu (brak efektu)",
+                    "czas_ms": czas_ms, "profil": profil}
         return {"ok": False, "kod": "brak_json", "opis": tresc[:500], "czas_ms": czas_ms, "profil": profil}
     # Wynik zgodny ze schematem także w fallbacku tekstowym: zły typ pola nie przechodzi do scalania (AI-03).
     niezgodnosc = blad_schematu(wynik, SCHEMAT)
@@ -1641,7 +1672,7 @@ def _bieg_cli(dane: dict, wymuszony_profil: str, tryb: str, limit_s: float,
 
 # Kody, po ktorych bieg przechodzi na kolejne konto. Zwykly blad_cli
 # dostaje jedna powtorke na innym koncie (np. chwilowe przeciazenie).
-KODY_ROTACJI = ("limit_konta", "brak_autoryzacji")
+KODY_ROTACJI = ("limit_konta", "brak_autoryzacji", "bez_efektu")
 
 
 def bieg_z_rotacja(dane: dict, profil: str = "", **opcje) -> dict:
@@ -2025,22 +2056,30 @@ def uruchom_asystenta(dane: dict) -> dict:
     surowe = (proces.stdout or "") + (proces.stderr or "")
 
     odmowa = _odmowa(proces, surowe)
-    zuzycie.bieg(os.path.basename(profil), odmowa or ("blad" if proces.returncode != 0 else "ok"),
+    try:
+        koperta_odp = json.loads(proces.stdout or "{}")
+    except (json.JSONDecodeError, AttributeError):
+        koperta_odp = {}
+    bez_efektu = not odmowa and proces.returncode == 0 and _bez_efektu(koperta_odp, czas_ms)
+    zuzycie.bieg(os.path.basename(profil),
+                 odmowa or ("bez_efektu" if bez_efektu else ("blad" if proces.returncode != 0 else "ok")),
                  czas_ms / 1000, "asystent", tryb)
     if odmowa == "limit":
         oznacz_limit(profil, surowe)
     elif odmowa == "konto":
         oznacz_konto(profil, surowe)
-    if odmowa:
+    elif bez_efektu:
+        oznacz_bez_efektu(profil)
+    # Każdy nieudany bieg (odmowa, brak efektu, zwykły błąd CLI) oddaje pracę kolejnemu kontu, dopóki jest
+    # konto spoza już próbowanych; dopiero po wyczerpaniu zwraca błąd (czat nie ucina się na jednym koncie).
+    if odmowa or bez_efektu or proces.returncode != 0:
         zapasowy = profil_zastepczy(probowane)
         if zapasowy:
             return uruchom_asystenta(dict(dane, _profil=zapasowy,
                                           _probowane=sorted(probowane)))
-        kod = "limit_konta" if odmowa == "limit" else "brak_autoryzacji"
-        return {"ok": False, "kod": kod, "czas_ms": czas_ms}
-    if proces.returncode != 0:
-        return {"ok": False, "kod": "blad_cli",
-                "opis": surowe.strip()[:300], "czas_ms": czas_ms}
+        kod = {"limit": "limit_konta", "konto": "brak_autoryzacji"}.get(
+            odmowa, "bez_efektu" if bez_efektu else "blad_cli")
+        return {"ok": False, "kod": kod, "opis": surowe.strip()[:300], "czas_ms": czas_ms}
 
     try:
         odpowiedz = str(json.loads(proces.stdout).get("result") or "").strip()

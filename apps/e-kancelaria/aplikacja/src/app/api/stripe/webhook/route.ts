@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
 import { verifyStripeSignature } from "@/lib/stripe-signature";
 import { kwotaBruttoZamowienia, kwotaOplaconaZgodna } from "@/lib/pricing";
+import {
+  cancelSubscription as anulujSubskrypcje, objectId as idObiektu, refundRelatesToSubscription, SUBSCRIPTION_ID,
+} from "@/lib/stripe-subscriptions";
 
 export const runtime = "nodejs";
 
@@ -50,88 +53,13 @@ async function przekazDoWorkera(ladunek: string, typ: string): Promise<Odpowiedz
   return null;
 }
 
-const ID_SUBSKRYPCJI = /^sub_[A-Za-z0-9]+$/;
+// Anulowanie i kontrola powiązania zwrotu z subskrypcją (PŁ-06) są w @/lib/stripe-subscriptions — tej samej logiki
+// używa trasa /api/stripe/refund-subscription-cancel dla zdarzeń doręczanych wprost do Workera (D12).
+const ID_SUBSKRYPCJI = SUBSCRIPTION_ID;
+const POWIAZANIE = { related: "powiazany", unrelated: "niepowiazany", error: "blad" } as const;
 
-/**
- * Anulowanie subskrypcji ze skutkiem natychmiastowym po pełnym zwrocie płatności za abonament
- * (wskazanie z Workera). Subskrypcja już anulowana liczy się jako sukces, więc ponowienie jest bezpieczne.
- */
-async function anulujSubskrypcje(id: string): Promise<boolean> {
-  const klucz = process.env.STRIPE_SECRET_KEY;
-  if (!klucz || !ID_SUBSKRYPCJI.test(id)) {
-    console.error(`Webhook: nie można anulować subskrypcji ${id} — brak STRIPE_SECRET_KEY albo błędny identyfikator`);
-    return false;
-  }
-  const adres = `https://api.stripe.com/v1/subscriptions/${encodeURIComponent(id)}`;
-  const naglowki = { Authorization: `Bearer ${klucz}` };
-  try {
-    const res = await fetch(adres, {
-      method: "DELETE",
-      headers: naglowki,
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (res.ok) return true;
-    const stan = await fetch(adres, { headers: naglowki, signal: AbortSignal.timeout(10_000) });
-    const sub = (await stan.json().catch(() => ({}))) as { status?: string };
-    if (stan.ok && sub.status === "canceled") return true;
-    console.error(`Webhook: Stripe nie anulował subskrypcji ${id} (HTTP ${res.status})`);
-  } catch (blad) {
-    console.error(`Webhook: anulowanie subskrypcji ${id} nieudane`, blad);
-  }
-  return false;
-}
-
-type Powiazanie = "powiazany" | "niepowiazany" | "blad";
-
-/** Odczyt obiektu z API Stripe; `null` przy błędzie sieci albo odpowiedzi 5xx (do ponowienia). */
-async function odczytStripe(sciezka: string, klucz: string): Promise<{ ok: boolean; dane: Record<string, unknown> } | null> {
-  try {
-    const res = await fetch(`https://api.stripe.com/v1/${sciezka}`, {
-      headers: { Authorization: `Bearer ${klucz}` },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (res.status >= 500) return null;
-    return { ok: res.ok, dane: ((await res.json().catch(() => ({}))) ?? {}) as Record<string, unknown> };
-  } catch {
-    return null;
-  }
-}
-
-const idObiektu = (v: unknown): string | null =>
-  typeof v === "string" ? v : v && typeof v === "object" && typeof (v as { id?: unknown }).id === "string" ? (v as { id: string }).id : null;
-
-/**
- * Czy zwrócona płatność należy do subskrypcji wskazanej przez Workera (PŁ-06). Konto Stripe jest wspólne
- * z innymi serwisami, a Worker wybiera abonament także po samym kliencie Stripe — zwrot niezwiązanej
- * płatności tego klienta nie może kończyć cudzej ani naszej, opłaconej subskrypcji. Wymagany łańcuch:
- * subskrypcja e-kancelarii → ten sam klient → faktura zwróconej płatności → ta sama subskrypcja.
- * Faktura płatności: pole `invoice` obciążenia (API sprzed 2025-03-31) albo wykaz `invoice_payments`.
- */
-async function zwrotDotyczySubskrypcji(obciazenie: Record<string, unknown>, sub: string, klucz: string): Promise<Powiazanie> {
-  const subskrypcja = await odczytStripe(`subscriptions/${encodeURIComponent(sub)}`, klucz);
-  if (!subskrypcja) return "blad";
-  const s = subskrypcja.dane as { status?: string; customer?: unknown; metadata?: Record<string, string> };
-  if (!subskrypcja.ok || s.metadata?.serwis !== "e-kancelaria") return "niepowiazany";
-  const klientObciazenia = idObiektu(obciazenie.customer);
-  if (klientObciazenia && idObiektu(s.customer) && klientObciazenia !== idObiektu(s.customer)) return "niepowiazany";
-
-  let faktura = idObiektu(obciazenie.invoice);
-  const intencja = idObiektu(obciazenie.payment_intent);
-  if (!faktura && intencja) {
-    const platnosci = await odczytStripe(
-      `invoice_payments?payment[type]=payment_intent&payment[payment_intent]=${encodeURIComponent(intencja)}&limit=1`, klucz,
-    );
-    if (!platnosci) return "blad";
-    const pierwsza = (platnosci.dane.data as Array<{ invoice?: unknown }> | undefined)?.[0];
-    faktura = platnosci.ok ? idObiektu(pierwsza?.invoice) : null;
-  }
-  if (!faktura) return "niepowiazany";
-  const odczyt = await odczytStripe(`invoices/${encodeURIComponent(faktura)}`, klucz);
-  if (!odczyt) return "blad";
-  if (!odczyt.ok) return "niepowiazany";
-  const f = odczyt.dane as { subscription?: unknown; parent?: { subscription_details?: { subscription?: unknown } } };
-  const subFaktury = idObiektu(f.subscription) ?? idObiektu(f.parent?.subscription_details?.subscription);
-  return subFaktury === sub ? "powiazany" : "niepowiazany";
+async function zwrotDotyczySubskrypcji(obciazenie: Record<string, unknown>, sub: string, klucz: string) {
+  return POWIAZANIE[await refundRelatesToSubscription(obciazenie, sub, klucz)];
 }
 
 // Zdarzenia, które zmieniają stan sprawy. Endpoint w panelu Stripe musi je subskrybować.

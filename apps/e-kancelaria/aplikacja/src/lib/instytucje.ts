@@ -15,23 +15,39 @@ export type WynikProxy<T> = { dane: T | null; blad: string | null };
 const W = Number(process.env.INSTYTUCJE_LIMIT_MS);
 export const LIMIT_INSTYTUCJI_MS = Number.isFinite(W) && W > 0 ? W : 14_000;
 
+// API repozytorium ma sufit 32 równoczesnych żądań (503 „Usługa przeciążona”); w czasie budowy witryny (23 procesy
+// generujące strony miast i mapę jednostek) sufit bywa przekroczony, więc 503 i błąd sieci są ponawiane z odstępem.
+export const PROBY_INSTYTUCJI = 3;
+const ODSTEP_PONOWIENIA_MS = 250;
+const odczekaj = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 async function wolaj<T>(czynnosc: string, parametry: Record<string, string | number | undefined>, limitMs = LIMIT_INSTYTUCJI_MS): Promise<WynikProxy<T>> {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(parametry)) if (v !== undefined && v !== "") q.set(k, String(v));
-  try {
-    const res = await fetch(`${PROXY}/${czynnosc}?${q.toString()}`, {
-      method: "GET",
-      signal: AbortSignal.timeout(limitMs),
-      next: { revalidate: 3600 },
-    });
-    const koperta = (await res.json()) as Koperta<T>;
-    if (!res.ok || !koperta.ok) {
-      if (res.status === 404) return { dane: null, blad: "nie_znaleziono" };
-      return { dane: null, blad: koperta.przyczyna || koperta.kod || `kod ${res.status}` };
+  for (let proba = 1; ; proba++) {
+    try {
+      const res = await fetch(`${PROXY}/${czynnosc}?${q.toString()}`, {
+        method: "GET",
+        signal: AbortSignal.timeout(limitMs),
+        next: { revalidate: 3600 },
+      });
+      if (res.status === 503 && proba < PROBY_INSTYTUCJI) {
+        await odczekaj(ODSTEP_PONOWIENIA_MS * proba);
+        continue;
+      }
+      const koperta = (await res.json()) as Koperta<T>;
+      if (!res.ok || !koperta.ok) {
+        if (res.status === 404) return { dane: null, blad: "nie_znaleziono" };
+        return { dane: null, blad: koperta.przyczyna || koperta.kod || `kod ${res.status}` };
+      }
+      return { dane: koperta.dane ?? null, blad: null };
+    } catch {
+      if (proba < PROBY_INSTYTUCJI) {
+        await odczekaj(ODSTEP_PONOWIENIA_MS * proba);
+        continue;
+      }
+      return { dane: null, blad: "Repozytorium instytucji nie odpowiada. Spróbuj za chwilę." };
     }
-    return { dane: koperta.dane ?? null, blad: null };
-  } catch {
-    return { dane: null, blad: "Repozytorium instytucji nie odpowiada. Spróbuj za chwilę." };
   }
 }
 

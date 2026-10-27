@@ -5,13 +5,11 @@ export const PIERWSZY_SEGMENT_JEDNOSTEK = 7;
 export const LIMIT_SEGMENTU = 5000;
 export const SEGMENTY_JEDNOSTEK = [PIERWSZY_SEGMENT_JEDNOSTEK];
 
-// API repozytorium stronicuje płytko: limit ≤ 100 i offset ≤ 200 (ochrona przed pobieraniem maszynowym), więc jednym
-// filtrem widać najwyżej 300 jednostek, a głębszy offset zwraca w kółko ostatnią stronę. Komplet zbiera się podziałem
-// na liście ≤ 300 (rodzaj × województwo, awaryjnie × szczebel), a kancelarie komornicze (2 482) — rewirami sądów
-// rejonowych (`/komornicy?sad_id=`), bo województwo mazowieckie ma ich 434.
+// API stronicuje płytko (limit ≤ 100, offset ≤ 200 → 300 na filtr; głębszy offset zawija): komplet przez
+// rodzaj × województwo (× szczebel), komornicy rewirami sądów rejonowych; równoległość mała, bo sufit API to 32 żądania.
 const STRONA = 100;
 export const MAKS_WYKAZU = 300;
-const ROWNOLEGLOSC = 8;
+const ROWNOLEGLOSC = 4;
 
 const WOJEWODZTWA_ZAPASOWE = [
   "dolnoslaskie", "kujawsko-pomorskie", "lodzkie", "lubelskie", "lubuskie", "malopolskie", "mazowieckie", "opolskie",
@@ -27,11 +25,11 @@ function idZ(wartosc: unknown): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/** Wykaz jednego filtru stronami 0/100/200; kończy, gdy strona nie wnosi nowych identyfikatorów (API zawija offset). */
+/** Strony 0/100/200 jednego filtru; stop bez nowych id; `razem` = Infinity po awarii pierwszej strony (schodzimy niżej). */
 async function wykaz(filtr: Filtr): Promise<{ wpisy: JednostkaSkrot[]; razem: number }> {
   const widziane = new Set<number>();
   const wpisy: JednostkaSkrot[] = [];
-  let razem = 0;
+  let razem = Number.POSITIVE_INFINITY;
   for (let offset = 0; offset < MAKS_WYKAZU; offset += STRONA) {
     const { dane } = await przegladajJednostki({ ...filtr, limit: STRONA, offset });
     if (!dane) break;

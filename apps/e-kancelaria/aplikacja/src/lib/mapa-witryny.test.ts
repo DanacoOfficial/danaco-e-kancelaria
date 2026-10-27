@@ -7,6 +7,8 @@ vi.mock("@/lib/instytucje", () => {
       dane: { razem: wszystkie.length, offset, limit, pokazano: 0, wyniki: wszystkie.slice(offset, offset + limit) },
       blad: null,
     })),
+    slownikiRepozytorium: vi.fn(async () => ({ dane: { rodzaje: [], szczeble: [], wojewodztwa: [], wydzialy: [] }, blad: null })),
+    komornicySadu: vi.fn(async () => ({ dane: { liczba: 0, kancelarie: [], ucieto: false }, blad: null })),
     stanRepozytorium: vi.fn(async () => ({
       dane: { biegi: [{ koniec: "2026-09-05T09:40:11Z", blad: "" }, { koniec: "2026-09-14T19:21:08Z", blad: "" }, { koniec: "2026-10-01T00:00:00Z", blad: "timeout" }] },
       blad: null,

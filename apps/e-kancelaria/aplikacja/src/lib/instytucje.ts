@@ -169,6 +169,13 @@ export function slownikiRepozytorium() {
   return wolaj<SlownikiRepozytorium>("slowniki", {});
 }
 
+export interface KomornicySadu { liczba: number; kancelarie: Kancelaria[]; ucieto: boolean }
+
+/** Kancelarie komornicze w rewirze sądu rejonowego (art. 8 ust. 2 u.k.s.); do 200 wpisów. */
+export function komornicySadu(sadId: number, limit = 200) {
+  return wolaj<KomornicySadu>("komornicy", { sad_id: sadId, limit });
+}
+
 export function pobierzJednostke(id: number) {
   return wolaj<Jednostka>("jednostka", { id });
 }

@@ -1,25 +1,104 @@
-import { przegladajJednostki, stanRepozytorium } from "@/lib/instytucje";
+import { komornicySadu, przegladajJednostki, slownikiRepozytorium, stanRepozytorium, type JednostkaSkrot } from "@/lib/instytucje";
 
 // Segmenty map ze stronami /instytucje/jednostka/<id>: segment 7 = jednostki 0–4999, 8 = 5000–9999 itd. (27.10.2026: 3 306).
 export const PIERWSZY_SEGMENT_JEDNOSTEK = 7;
 export const LIMIT_SEGMENTU = 5000;
 export const SEGMENTY_JEDNOSTEK = [PIERWSZY_SEGMENT_JEDNOSTEK];
+
+// API repozytorium stronicuje płytko: limit ≤ 100 i offset ≤ 200 (ochrona przed pobieraniem maszynowym), więc jednym
+// filtrem widać najwyżej 300 jednostek, a głębszy offset zwraca w kółko ostatnią stronę. Komplet zbiera się podziałem
+// na liście ≤ 300 (rodzaj × województwo, awaryjnie × szczebel), a kancelarie komornicze (2 482) — rewirami sądów
+// rejonowych (`/komornicy?sad_id=`), bo województwo mazowieckie ma ich 434.
 const STRONA = 100;
+export const MAKS_WYKAZU = 300;
+const ROWNOLEGLOSC = 8;
+
+const WOJEWODZTWA_ZAPASOWE = [
+  "dolnoslaskie", "kujawsko-pomorskie", "lodzkie", "lubelskie", "lubuskie", "malopolskie", "mazowieckie", "opolskie",
+  "podkarpackie", "podlaskie", "pomorskie", "slaskie", "swietokrzyskie", "warminsko-mazurskie", "wielkopolskie",
+  "zachodniopomorskie",
+];
 
 export type WpisJednostki = { id: number };
+type Filtr = { rodzaj?: string; wojewodztwo?: string; szczebel?: string };
 
-/** Identyfikatory jednostek z repozytorium, z którego renderuje się strona jednostki; przy awarii pusta lista. */
-export async function idJednostek(): Promise<WpisJednostki[]> {
-  const lista: WpisJednostki[] = [];
-  for (let offset = 0; ; offset += STRONA) {
-    const { dane } = await przegladajJednostki({ limit: STRONA, offset });
-    if (!dane) return lista;
+function idZ(wartosc: unknown): number | null {
+  const id = Number(wartosc);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** Wykaz jednego filtru stronami 0/100/200; kończy, gdy strona nie wnosi nowych identyfikatorów (API zawija offset). */
+async function wykaz(filtr: Filtr): Promise<{ wpisy: JednostkaSkrot[]; razem: number }> {
+  const widziane = new Set<number>();
+  const wpisy: JednostkaSkrot[] = [];
+  let razem = 0;
+  for (let offset = 0; offset < MAKS_WYKAZU; offset += STRONA) {
+    const { dane } = await przegladajJednostki({ ...filtr, limit: STRONA, offset });
+    if (!dane) break;
+    razem = dane.razem;
+    let nowe = 0;
     for (const j of dane.wyniki) {
-      const id = Number(j.id);
-      if (Number.isInteger(id) && id > 0) lista.push({ id });
+      const id = idZ(j.id);
+      if (id === null || widziane.has(id)) continue;
+      widziane.add(id);
+      wpisy.push({ ...j, id });
+      nowe++;
     }
-    if (dane.wyniki.length < STRONA || offset + STRONA >= dane.razem) return lista;
+    if (nowe === 0 || dane.wyniki.length < STRONA || offset + STRONA >= razem) break;
   }
+  return { wpisy, razem };
+}
+
+async function rownolegle<T, R>(lista: T[], ile: number, praca: (x: T) => Promise<R>): Promise<R[]> {
+  const wyniki: R[] = new Array(lista.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(ile, lista.length) }, async () => {
+    for (;;) {
+      const k = i++;
+      if (k >= lista.length) return;
+      wyniki[k] = await praca(lista[k]);
+    }
+  }));
+  return wyniki;
+}
+
+/** Jednostki rodzaju: cały rodzaj, gdy mieści się w wykazie; inaczej województwami, a za duże województwo szczeblami. */
+async function jednostkiRodzaju(rodzaj: string, wojewodztwa: string[], szczeble: string[]): Promise<JednostkaSkrot[]> {
+  const calosc = await wykaz({ rodzaj });
+  if (calosc.razem <= MAKS_WYKAZU) return calosc.wpisy;
+  const czesci = await rownolegle(wojewodztwa, ROWNOLEGLOSC, async (wojewodztwo) => {
+    const w = await wykaz({ rodzaj, wojewodztwo });
+    if (w.razem <= MAKS_WYKAZU || szczeble.length === 0) return w.wpisy;
+    const poSzczeblach = await rownolegle(szczeble, ROWNOLEGLOSC, (szczebel) => wykaz({ rodzaj, wojewodztwo, szczebel }));
+    return [...w.wpisy, ...poSzczeblach.flatMap((x) => x.wpisy)];
+  });
+  return [...calosc.wpisy, ...czesci.flat()];
+}
+
+/** Identyfikatory jednostek z repozytorium, z którego renderuje się strona jednostki; bez powtórzeń, przy awarii to, co się udało zebrać. */
+export async function idJednostek(): Promise<WpisJednostki[]> {
+  const { dane: slowniki } = await slownikiRepozytorium();
+  const wojewodztwa = slowniki?.wojewodztwa.map((w) => w.wojewodztwo).filter(Boolean) ?? [];
+  const lista = wojewodztwa.length > 0 ? wojewodztwa : WOJEWODZTWA_ZAPASOWE;
+  const szczebleRodzaju = (rodzaj: string) =>
+    [...new Set((slowniki?.szczeble ?? []).filter((s) => s.rodzaj === rodzaj && s.szczebel).map((s) => s.szczebel))];
+
+  const zbior = new Set<number>();
+  const dodaj = (id: unknown) => { const n = idZ(id); if (n !== null) zbior.add(n); };
+
+  const [sady, prokuratury, komornicyWykaz] = await Promise.all([
+    jednostkiRodzaju("sad", lista, szczebleRodzaju("sad")),
+    jednostkiRodzaju("prokuratura", lista, szczebleRodzaju("prokuratura")),
+    jednostkiRodzaju("kancelaria_komornicza", lista, []),
+  ]);
+  for (const j of [...sady, ...prokuratury, ...komornicyWykaz]) dodaj(j.id);
+
+  // Komornicy rewirami sądów rejonowych — pełne pokrycie niezależnie od liczności województwa.
+  const sadyRejonowe = sady.filter((s) => s.szczebel === "rejonowy");
+  const rewiry = await rownolegle(sadyRejonowe, ROWNOLEGLOSC, (s) => komornicySadu(s.id));
+  for (const { dane } of rewiry) for (const k of dane?.kancelarie ?? []) dodaj(k.jednostka_id);
+
+  return [...zbior].sort((a, b) => a - b).map((id) => ({ id }));
 }
 
 /** Koniec ostatniego udanego biegu aktualizacji repozytorium (data zmiany danych jednostek) albo null. */

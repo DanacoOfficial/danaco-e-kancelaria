@@ -119,6 +119,18 @@ class LukaLicznika(unittest.TestCase):
         self.assertEqual(b["brakujace_doby"], ["2026-10-23", "2026-10-24"])
         self.assertEqual(b["zadan"], 55)
 
+    def test_doba_bez_zadan_z_kontrole_dobowo_nie_jest_luka(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "boty-google-dobowo.tsv")
+            with open(p, "w") as f:
+                f.write("data\trobot\t2xx\t3xx\t4xx\t403\t429\t5xx\tpodszyte\n2026-10-26\tGooglebot\t10\t0\t1\t0\t0\t0\t0\n")
+            with open(os.path.join(d, "kontrole-dobowo.tsv"), "w") as f:
+                f.write("data\tdpl_ponizej_400\tapple_icon_bledy\tgooglebot_podszyty\n")
+                for dz in ("2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26"):
+                    f.write(f"{dz}\t0\t0\t0\n")
+            b = K.zlicz_boty(7, plik=p, dzis=date(2026, 10, 27))
+        self.assertEqual(b["brakujace_doby"], [])
+
     def test_naglowek_historii_rozszerzony(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "historia.tsv")

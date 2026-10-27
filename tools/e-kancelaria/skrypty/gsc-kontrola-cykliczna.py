@@ -162,6 +162,10 @@ def zlicz_boty(dni=7, plik=LICZNIK_BOTOW, dzis=None):
         w["zadan"] += zadan
         w["403_429_5xx"] += bl
     oczekiwane = {(dzis - timedelta(days=i)).isoformat() for i in range(1, dni + 1)}
+    # Doba bez żądań robotów nie ma wiersza w boty-google-dobowo.tsv; policzone doby wyznacza kontrole-dobowo.tsv (wiersz na każdą dobę).
+    kontrole = plik.with_name("kontrole-dobowo.tsv")
+    if kontrole.exists():
+        doby |= {l.split("\t")[0] for l in kontrole.read_text().splitlines()[1:] if l.strip()}
     return {"dostepne": True, "dni": dni, "zadan": razem, "blokady_403_429_5xx": blokady, "wg_robota": wg_robota,
             "brakujace_doby": sorted(oczekiwane - doby)}
 

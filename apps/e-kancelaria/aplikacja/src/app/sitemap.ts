@@ -13,7 +13,8 @@ import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
  *  /sitemap/1.xml        → porady
  *  /sitemap/2.xml        → miasta + precedensy
  *  /sitemap/3.xml        → usługi (macierz miasto × temat — główna powierzchnia SEO)
- *  /sitemap/4..6.xml     → przepisy, artykuły, strony priorytetowe
+ *  /sitemap/4..6.xml     → przepisy, artykuły, strony sprzedażowe i usługowe (bez dublowania)
+ *  /sitemap/7.xml        → strony jednostek /instytucje/jednostka/<id> (po 5 000 adresów na segment)
  *
  * GSC will detect each sub-sitemap independently — coverage report shows
  * which segment has indexing issues.
@@ -33,8 +34,11 @@ import { SEGMENTY_MAPY, segmentMapy } from "@/lib/mapa-witryny";
  *   z AKTY_PRZEPISOW, więc rozjazd sitemapy z indeksem jest niemożliwy
  */
 
+// Segment jednostek czyta repozytorium instytucji: odświeżanie co godzinę zamiast stałej treści z czasu budowy.
+export const revalidate = 3600;
+
 export async function generateSitemaps() {
-  // 0 statyczne, 1 porady, 2 miasta + precedensy, 3 usługi (miasto × temat), 4 przepisy (hub, kodeksy), 5 artykuły, 6 priorytetowe
+  // 0 statyczne, 1 porady, 2 miasta + precedensy, 3 miasto × temat, 4 kodeksy, 5 artykuły, 6 sprzedażowe i usługowe, 7 jednostki
   return SEGMENTY_MAPY.map((id) => ({ id }));
 }
 

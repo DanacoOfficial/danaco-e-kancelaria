@@ -69,16 +69,15 @@ def mapy_do_zgloszenia(tresci, stan_lokalny, stan_gsc):
     for mapa, tresc in tresci.items():
         poprzedni = (stan_lokalny.get(mapa) or {}).get("skrot")
         gsc = stan_gsc.get(mapa)
-        if poprzedni is None and gsc and gsc["errors"] == 0 and not gsc["isPending"]:
-            continue  # pierwszy bieg nowej metody: mapa już zgłoszona i bez błędów — tylko zapamiętać skrót (main)
-        if poprzedni != skrot(tresc):
-            wynik.append((mapa, "zmiana treści" if poprzedni else "pierwsze zgłoszenie (brak skrótu)"))
-        elif gsc is None:
+        if gsc is None:
             wynik.append((mapa, "nieznana w Search Console"))
         elif gsc["errors"] > 0:
             wynik.append((mapa, f"errors={gsc['errors']} w Search Console"))
         elif gsc["isPending"]:
             wynik.append((mapa, "isPending w Search Console"))
+        elif poprzedni is not None and poprzedni != skrot(tresc):
+            wynik.append((mapa, "zmiana treści"))
+        # poprzedni is None przy mapie znanej i bez błędów: pierwszy bieg nowej metody — tylko zapamiętanie skrótu (main)
     return sorted(wynik, key=lambda x: x[0].endswith(INDEKS_MAP))
 
 

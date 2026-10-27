@@ -61,7 +61,7 @@ class MapyDoZgloszenia(unittest.TestCase):
 
     def test_nowa_mapa_nieznana_gsc(self):
         wynik = Z.mapy_do_zgloszenia({S1: "b"}, {}, {})
-        self.assertEqual(wynik, [(S1, "pierwsze zgłoszenie (brak skrótu)")])
+        self.assertEqual(wynik, [(S1, "nieznana w Search Console")])
 
     def test_pierwszy_bieg_mapa_znana_bez_bledow_nie_jest_zglaszana(self):
         self.assertEqual(Z.mapy_do_zgloszenia({S0: "a"}, {}, {S0: OK}), [])

@@ -7,6 +7,7 @@ import { wpisLicznika, zliczLejek } from "../lib/licznik-lejka";
 export const ZDARZENIA_PRZEGLADARKI: ReadonlySet<string> = new Set([
   "wizard_step_enter", "wizard_step_back",
   "category_selected", "subtype_selected", "plan_selected", "form_error",
+  "optional_questions_done", "optional_questions_skipped",
   "checkout_initiated", "checkout_redirect",
   "hero_cta_primary_clicked", "hero_cta_demo_clicked", "hero_konto_clicked",
   "szukaj_otwarte", "asystent_zapytany",

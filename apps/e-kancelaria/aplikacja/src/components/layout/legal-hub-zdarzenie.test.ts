@@ -59,7 +59,7 @@ describe("kontrakt Legal Hub w całej witrynie", () => {
     for (const plik of ["components/layout/Footer.tsx", "components/layout/Navbar.tsx", "components/landing/FAQSection.tsx"]) {
       for (const m of zrodlo(plik).matchAll(/\bpanel: "([^"]+)"/g)) wskazane.add(m[1]);
     }
-    for (const m of zrodlo("components/form/StepSummary.tsx").matchAll(/\bslug: "([^"]+)"/g)) wskazane.add(m[1]);
+    for (const m of zrodlo("components/form/CheckoutDetails.tsx").matchAll(/\bslug: "([^"]+)"/g)) wskazane.add(m[1]);
     wskazane.delete("ustawienia-cookies");
     expect(wskazane.size).toBeGreaterThan(20);
     const brakujace = [...wskazane].filter((id) => !legalPanels.some((p) => p.id === id) || !legalContent[id]);
@@ -75,7 +75,7 @@ describe("kontrakt Legal Hub w całej witrynie", () => {
   it("baner cookies, zgody formularza, stopka, nawigacja i FAQ korzystają z otworzDokumentPrawny", () => {
     for (const plik of [
       "components/ui/CookieConsent.tsx",
-      "components/form/StepSummary.tsx",
+      "components/form/CheckoutDetails.tsx",
       "components/layout/Footer.tsx",
       "components/layout/Navbar.tsx",
       "components/landing/FAQSection.tsx",

@@ -128,7 +128,11 @@ def pobierz(adres, cialo=None, limit=25, naglowki=None):
         with urllib.request.urlopen(zad, timeout=limit) as odp:
             return odp.status, odp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as blad:
-        return blad.code, ""
+        # N3 (23.10.2026): treść błędu niesie kod i opis engine (np. 503 z /asystent) — trafia do alarmu.
+        try:
+            return blad.code, blad.read(20_000).decode("utf-8", "replace")
+        except OSError:
+            return blad.code, ""
     except Exception as blad:  # noqa: BLE001 — każdy błąd sieci to „brak odpowiedzi”
         return 0, str(blad)
 

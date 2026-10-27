@@ -637,5 +637,26 @@ class TestTrybuSzybkiego(unittest.TestCase):
             self.assertFalse(A.zapisz_wynik_diagnostyki([], 1_000_000))
 
 
+class HttpErrorBodyTest(unittest.TestCase):
+    """N3 (23.10.2026): przy HTTP 503 z engine alarm podaje kod i opis z treści odpowiedzi."""
+
+    def test_fetch_keeps_error_body(self):
+        import io
+        import urllib.error
+        tresc = b'{"ok": false, "kod": "blad_cli", "opis": "brak tokenu"}'
+        blad = urllib.error.HTTPError("http://x/asystent", 503, "Service Unavailable", {}, io.BytesIO(tresc))
+        with mock.patch.object(A.urllib.request, "urlopen", side_effect=blad):
+            self.assertEqual(A.pobierz("http://x/asystent", {"pytanie": "?"}), (503, tresc.decode()))
+
+    def test_engine_alarm_contains_code_and_description(self):
+        odp = json.dumps({"ok": False, "kod": "blad_cli", "opis": "brak tokenu"})
+        with tempfile.TemporaryDirectory() as stan, mock.patch.object(A, "STAN", stan), \
+                mock.patch.object(A, "sekret_engine", return_value="s"), \
+                mock.patch.object(A, "pobierz", return_value=(503, odp)):
+            tresc = A.bieg_engine()
+        self.assertIn("HTTP 503", tresc)
+        self.assertIn("blad_cli brak tokenu", tresc)
+
+
 if __name__ == "__main__":
     unittest.main()

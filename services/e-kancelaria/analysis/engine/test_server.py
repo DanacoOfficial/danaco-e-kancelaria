@@ -1055,5 +1055,32 @@ class TestAudytu20261008(CzystyStan):
         self.assertLessEqual(limity[-1], 420 - 0.3 * (len(limity) - 1) + 0.05)
 
 
+class FailedRunLogTest(unittest.TestCase):
+    """N3 (23.10.2026): nieudany bieg zostawia w dzienniku jedną linię z kodem, opisem i skrótem konta."""
+
+    def test_line_has_code_description_and_account_hash(self):
+        with mock.patch("builtins.print") as wypis:
+            line = S.log_failed_run("/asystent", {"ok": False, "kod": "blad_cli", "opis": "błąd\nCLI \"x\"",
+                                                  "konto": "jan@example.pl"})
+        self.assertTrue(line.startswith('bieg nieudany kod=blad_cli opis="błąd CLI \'x\'" konto='))
+        self.assertNotIn("jan@example.pl", line)
+        self.assertTrue(line.endswith(" sciezka=/asystent"))
+        wypis.assert_called_once_with(line, flush=True)
+
+    def test_secret_masked_and_missing_fields(self):
+        with mock.patch("builtins.print"):
+            line = S.log_failed_run("/analiza", {"ok": False, "opis": "Bearer abc.def sk-ant-api03-XYZ"})
+        self.assertIn("kod=-", line)
+        self.assertIn("konto=-", line)
+        self.assertNotIn("abc.def", line)
+        self.assertNotIn("XYZ", line)
+
+    def test_account_from_profile_path(self):
+        with mock.patch("builtins.print"):
+            a = S.log_failed_run("/analiza", {"kod": "limit_konta", "profil": "/x/y/konto@a.pl"})
+            b = S.log_failed_run("/analiza", {"kod": "limit_konta", "konto": "konto@a.pl"})
+        self.assertEqual(a.split("konto=")[1].split()[0], b.split("konto=")[1].split()[0])
+
+
 if __name__ == "__main__":
     unittest.main()

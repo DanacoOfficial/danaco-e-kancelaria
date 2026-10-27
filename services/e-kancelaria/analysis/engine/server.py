@@ -8,6 +8,7 @@ analiza API (findings/action/layers/rulings/pismo/_meta).
 import base64
 import calendar
 import glob
+import hashlib
 import html
 import itertools
 import json
@@ -2049,7 +2050,7 @@ def uruchom_asystenta(dane: dict) -> dict:
             capture_output=True, text=True, timeout=limit_s)
     except subprocess.TimeoutExpired:
         zuzycie.bieg(os.path.basename(profil), "przerwany", limit_s, "asystent", tryb)
-        return {"ok": False, "kod": "przekroczony_czas", "czas_ms": limit_s * 1000}
+        return {"ok": False, "kod": "przekroczony_czas", "czas_ms": limit_s * 1000, "konto": os.path.basename(profil)}
     finally:
         miejsce.zwolnij()
     czas_ms = int((time.time() - start) * 1000)
@@ -2079,7 +2080,7 @@ def uruchom_asystenta(dane: dict) -> dict:
                                           _probowane=sorted(probowane)))
         kod = {"limit": "limit_konta", "konto": "brak_autoryzacji"}.get(
             odmowa, "bez_efektu" if bez_efektu else "blad_cli")
-        return {"ok": False, "kod": kod, "opis": surowe.strip()[:300], "czas_ms": czas_ms}
+        return {"ok": False, "kod": kod, "opis": surowe.strip()[:300], "czas_ms": czas_ms, "konto": os.path.basename(profil)}
 
     try:
         odpowiedz = str(json.loads(proces.stdout).get("result") or "").strip()
@@ -2244,6 +2245,19 @@ class _Zwolnienie:
         self._semafor.release()
 
 
+SECRET_PATTERN = re.compile(r"(sk-ant-[A-Za-z0-9_-]+|Bearer\s+\S+)", re.IGNORECASE)
+
+
+def log_failed_run(path: str, result: dict) -> str:
+    """N3 (23.10.2026): jedna linia dziennika na nieudany bieg; konto jako skrót SHA-256 nazwy profilu (bez adresu)."""
+    opis = SECRET_PATTERN.sub("***", " ".join(str(result.get("opis") or "").split()))[:200].replace('"', "'")
+    account = os.path.basename(str(result.get("konto") or result.get("profil") or "").rstrip("/"))
+    short = hashlib.sha256(account.encode("utf-8")).hexdigest()[:10] if account else "-"
+    line = f'bieg nieudany kod={result.get("kod") or "-"} opis="{opis}" konto={short} sciezka={path}'
+    print(line, flush=True)
+    return line
+
+
 class Obsluga(BaseHTTPRequestHandler):
     server_version = "DanacoEkancelariaEngine/1.0"
 
@@ -2324,6 +2338,8 @@ class Obsluga(BaseHTTPRequestHandler):
             wynik = uruchom_asystenta(dane)
         except Exception as blad:  # noqa: BLE001 — kazdy blad ma wrocic kontraktem
             wynik = {"ok": False, "kod": "blad_engine", "opis": str(blad)[:200]}
+        if not wynik.get("ok"):
+            log_failed_run(self.path, wynik)
         self._odpowiedz(200 if wynik.get("ok") else 503, wynik)
 
     def _poczta(self):
@@ -2469,6 +2485,8 @@ class Obsluga(BaseHTTPRequestHandler):
             trwajacy["gotowe"].set()
 
         zapisz_wynik(sprawa_id, {"zadanie": dane, "odpowiedz": wynik})
+        if not wynik.get("ok"):
+            log_failed_run(self.path, wynik)
         kod = 200 if wynik.get("ok") else (429 if wynik.get("kod") == "limit_konta" else 502)
         self._odpowiedz(kod, wynik)
 

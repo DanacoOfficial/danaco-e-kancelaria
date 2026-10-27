@@ -64,10 +64,29 @@ function naglowkiStrefy(odpowiedz: NextResponse, strefa: boolean): NextResponse 
   return odpowiedz;
 }
 
+/** login.*: robots.txt bez Sitemap; ścieżka ze złym kodowaniem procentowym (np. /porady/%FF): 404 zamiast 500. */
+export const ROBOTS_STREFY = "User-agent: *\nDisallow: /\n";
+
+export function zleKodowanie(sciezka: string): boolean {
+  try {
+    decodeURIComponent(sciezka);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const host = request.headers.get("host");
   const strefa = (host ?? "").toLowerCase().replace(/:\d+$/, "") === HOST_STREFY_KLIENTA;
+
+  if (zleKodowanie(path)) {
+    return naglowkiStrefy(new NextResponse("Nie znaleziono strony.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } }), strefa);
+  }
+  if (strefa && path === "/robots.txt") {
+    return new NextResponse(ROBOTS_STREFY, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  }
 
   const decyzja = decyzjaHosta(host, path, request.nextUrl.search, !!request.cookies.get("ek_session")?.value);
   if (decyzja.typ === "przekieruj") {

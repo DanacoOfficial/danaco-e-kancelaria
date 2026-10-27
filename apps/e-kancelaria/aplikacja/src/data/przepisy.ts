@@ -153,7 +153,12 @@ export function segmentJednostki(numer: string, numerKanon?: string | null): str
 
 /** Segment adresu → numer jednostki w postaci przyjmowanej przez bazę. */
 export function jednostkaZSegmentu(segment: string): string {
-  const surowy = decodeURIComponent(String(segment || "")).trim();
+  let surowy: string;
+  try {
+    surowy = decodeURIComponent(String(segment || "")).trim();
+  } catch {
+    return "";
+  }
   const bezPrzedrostka = surowy.toLowerCase().startsWith("art-") ? surowy.slice(4) : surowy;
   const czlony = bezPrzedrostka.split("-").filter((c) => c.length > 0);
   if (czlony.length === 0) return "";

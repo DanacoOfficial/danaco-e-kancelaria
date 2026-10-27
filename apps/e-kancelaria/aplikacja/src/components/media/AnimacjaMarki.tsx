@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Animacja } from "@/data/media";
+import { adresMedium, type Animacja } from "@/data/media";
 
 // Animacja ładowana dopiero w obszarze widoku; przy ograniczonym ruchu zostaje sam poster.
 export default function AnimacjaMarki({ animacja, className = "" }: { animacja: Animacja; className?: string }) {
@@ -32,15 +32,15 @@ export default function AnimacjaMarki({ animacja, className = "" }: { animacja: 
         <video
           ref={ref}
           className="absolute inset-0 h-full w-full object-cover"
-          poster={`${animacja.plik}.jpg`}
+          poster={adresMedium(animacja.plik, "jpg")}
           muted
           loop
           playsInline
           preload="none"
           aria-label={animacja.opis}
         >
-          {aktywna && <source src={`${animacja.plik}.webm`} type="video/webm" />}
-          {aktywna && <source src={`${animacja.plik}.mp4`} type="video/mp4" />}
+          {aktywna && <source src={adresMedium(animacja.plik, "webm")} type="video/webm" />}
+          {aktywna && <source src={adresMedium(animacja.plik, "mp4")} type="video/mp4" />}
         </video>
       </div>
       <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">{animacja.podpis}</figcaption>

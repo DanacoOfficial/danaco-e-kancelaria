@@ -1,4 +1,4 @@
-import type { Film } from "@/data/media";
+import { adresMedium, type Film } from "@/data/media";
 
 // Film z kontrolkami i napisami; bez autoodtwarzania, wczytywany dopiero po kliknięciu.
 export default function FilmMarki({ film, naglowek }: { film: Film; naglowek?: string }) {
@@ -15,12 +15,12 @@ export default function FilmMarki({ film, naglowek }: { film: Film; naglowek?: s
               controls
               playsInline
               preload="none"
-              poster={`${film.plik}.jpg`}
+              poster={adresMedium(film.plik, "jpg")}
               aria-label={film.opis}
             >
-              <source src={`${film.plik}.webm`} type="video/webm" />
-              <source src={`${film.plik}.mp4`} type="video/mp4" />
-              <track kind="captions" src={`${film.plik}.vtt`} srcLang="pl" label="Polski" default />
+              <source src={adresMedium(film.plik, "webm")} type="video/webm" />
+              <source src={adresMedium(film.plik, "mp4")} type="video/mp4" />
+              <track kind="captions" src={adresMedium(film.plik, "vtt")} srcLang="pl" label="Polski" default />
             </video>
           </div>
           <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">

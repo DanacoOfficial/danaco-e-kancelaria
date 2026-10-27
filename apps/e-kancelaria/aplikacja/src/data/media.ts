@@ -5,9 +5,13 @@
 export type Animacja = { plik: string; opis: string; podpis: string };
 export type Film = { plik: string; opis: string; podpis: string; sekundy: number };
 
-const A = "/media/animacje";
-const F = "/media/filmy";
-const P = "/media/poradniki";
+// Ścieżki bez wiodącego „/”: w ładunku RSC nie wyglądają jak adresy (Googlebot pobierał je jako strony i dostawał 404).
+const A = "media/animacje";
+const F = "media/filmy";
+const P = "media/poradniki";
+
+/** Adres pliku medium: `plik` (bez rozszerzenia i wiodącego „/”) + rozszerzenie. */
+export const adresMedium = (plik: string, rozszerzenie: string): string => `/${plik}.${rozszerzenie}`;
 
 export const animacje = {
   pismoZSadu: { plik: `${A}/a02-pismo-z-sadu`, opis: "Animacja: pismo z sądu i odpowiedź przygotowana online", podpis: "Masz pismo z sądu? Przygotujemy odpowiedź." },

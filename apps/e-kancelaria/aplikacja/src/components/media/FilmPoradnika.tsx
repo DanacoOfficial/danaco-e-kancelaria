@@ -1,4 +1,4 @@
-import type { Film } from "@/data/media";
+import { adresMedium, type Film } from "@/data/media";
 
 // Film poradnika w treści artykułu: kontrolki, bez autoodtwarzania, wczytywany dopiero po kliknięciu; napisy są też wypalone w obrazie.
 export default function FilmPoradnika({ film, className = "my-10" }: { film: Film; className?: string }) {
@@ -12,11 +12,11 @@ export default function FilmPoradnika({ film, className = "my-10" }: { film: Fil
           controls
           playsInline
           preload="none"
-          poster={`${film.plik}.jpg`}
+          poster={adresMedium(film.plik, "jpg")}
           aria-label={film.opis}
         >
-          <source src={`${film.plik}.mp4`} type="video/mp4" />
-          <track kind="captions" src={`${film.plik}.vtt`} srcLang="pl" label="Polski" />
+          <source src={adresMedium(film.plik, "mp4")} type="video/mp4" />
+          <track kind="captions" src={adresMedium(film.plik, "vtt")} srcLang="pl" label="Polski" />
         </video>
       </div>
       <figcaption className="mt-3 text-sm text-[var(--color-text-secondary)]">

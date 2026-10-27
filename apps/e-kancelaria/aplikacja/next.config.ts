@@ -117,12 +117,13 @@ const nextConfig: NextConfig = {
               // googleadservices i doubleclick sa wymagane przez tag konwersji
               // Google Ads: gtag.js dociaga z nich drugi skrypt i wysyla zgloszenia.
               // Bez nich tag laduje sie, ale konwersje nie docieraja.
-              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://js.stripe.com",
+              // static.cloudflareinsights.com: beacon Cloudflare Web Analytics wstrzykiwany przez Cloudflare (błąd CSP w konsoli, SEO-26-11).
+              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://js.stripe.com https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: https:",
               // ad.doubleclick.net: pomiar konwersji Ads (ccm/s/collect) po zgodzie — blokada CSP w konsoli 07.10.2026.
-              "connect-src 'self' https://api.e-kancelaria.app https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://stats.g.doubleclick.net https://www.google.com https://www.google.pl https://pagead2.googlesyndication.com https://api.stripe.com",
+              "connect-src 'self' https://api.e-kancelaria.app https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://stats.g.doubleclick.net https://www.google.com https://www.google.pl https://pagead2.googlesyndication.com https://api.stripe.com https://cloudflareinsights.com",
               "frame-src https://js.stripe.com https://hooks.stripe.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",

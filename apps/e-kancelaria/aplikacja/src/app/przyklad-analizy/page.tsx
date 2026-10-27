@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, FileCheck } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
+import { HASLO_CZASU_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import { StampIcon, ParagraphIcon } from "@/components/icons/LegalIcons";
 
 export const metadata: Metadata = {
@@ -55,12 +56,15 @@ export default function PrzykladAnalizyPage() {
             <h1 className="text-4xl md:text-5xl font-bold font-display leading-[1.1] mb-4">
               Co dokładnie <span className="text-[var(--color-brand-gold-ink)]">otrzymujesz</span>
             </h1>
-            <p className="text-lg text-[var(--color-text-secondary)] max-w-3xl leading-relaxed">
+            {/* Strona docelowa reklam (Demand Gen, 92% telefonów): na telefonie przycisk do kreatora stoi zaraz pod H1. */}
+            <div className="flex flex-col">
+            <p className="order-2 sm:order-1 mt-6 sm:mt-0 text-lg text-[var(--color-text-secondary)] max-w-3xl leading-relaxed">
               To poglądowy przykład analizy prawnej dla sprzeciwu od nakazu zapłaty. Pokazujemy
               strukturę, głębokość argumentacji, orzecznictwo oraz pismo procesowe. Strony, sygnatura
               i kwoty są fikcyjne, a treść i układ rzeczywistej analizy zależą od sprawy i pakietu.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="order-1 sm:order-2 sm:mt-6 flex flex-wrap items-center gap-3">
+              <span className="w-full text-sm text-[var(--color-text-secondary)]">{HASLO_CZASU_ANALIZY} {POCZATEK_LICZENIA}</span>
               <Link
                 href="/zgloszenie"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-button)] bg-[var(--color-brand-primary)] text-white font-semibold hover:bg-[var(--color-brand-primary-hover)] transition-colors"
@@ -73,6 +77,7 @@ export default function PrzykladAnalizyPage() {
               >
                 Zobacz cennik
               </Link>
+            </div>
             </div>
           </div>
 

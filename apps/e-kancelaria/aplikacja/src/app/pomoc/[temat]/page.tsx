@@ -14,6 +14,7 @@ import { wzorPoSlugu } from "@/data/tresci";
 import { DopisekNetto } from "@/components/ui/CenaNetto";
 import { PORADY } from "@/data/porady";
 import { faqPageSchema, jsonLdString } from "@/lib/schema";
+import { HASLO_CZASU_ANALIZY } from "@/data/czas-realizacji";
 
 export const dynamicParams = false;
 
@@ -107,7 +108,7 @@ export default async function StronaTematu({ params }: PageProps) {
                 </span>
                 <span className="flex items-center gap-1.5 text-sm text-[var(--color-text-light-muted)]">
                   <Clock size={14} aria-hidden="true" />
-                  Wynik zwykle do 15 minut
+                  {HASLO_CZASU_ANALIZY}
                 </span>
                 <span className="flex items-center gap-1.5 text-sm text-[var(--color-text-light-muted)]">
                   <Tag size={14} aria-hidden="true" />
@@ -117,8 +118,10 @@ export default async function StronaTematu({ params }: PageProps) {
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-display leading-[1.1] mb-6 text-[var(--color-text-light)]">
                 {s.h1}
               </h1>
-              <p className="text-lg leading-relaxed text-[var(--color-text-light-secondary)]">{s.lead}</p>
-              <div className="flex flex-wrap gap-3 mt-8">
+              {/* Strona docelowa reklam: na telefonie (390 px) przycisk do pytań kreatora stoi zaraz pod H1, wstęp pod nim. */}
+              <div className="flex flex-col">
+              <p className="order-2 sm:order-1 mt-6 sm:mt-0 text-lg leading-relaxed text-[var(--color-text-light-secondary)]">{s.lead}</p>
+              <div className="order-1 sm:order-2 flex flex-wrap gap-3 sm:mt-8">
                 <OdsylaczPomiaru href={kreator} temat={s.slug} ctaId="hero" className={PRZYCISK_GLOWNY}>
                   {POMOC_WSPOLNE.ctaGlowne}
                   <ArrowRight size={18} aria-hidden="true" />
@@ -131,6 +134,7 @@ export default async function StronaTematu({ params }: PageProps) {
                 >
                   {POMOC_WSPOLNE.ctaDrugie}
                 </OdsylaczPomiaru>
+              </div>
               </div>
             </div>
           </div>

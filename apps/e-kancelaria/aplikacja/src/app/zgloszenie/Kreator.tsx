@@ -12,6 +12,7 @@ import StepSubtype from "@/components/form/StepSubtype";
 import StepQuestions from "@/components/form/StepQuestions";
 import StepUpload from "@/components/form/StepUpload";
 import StepSummary from "@/components/form/StepSummary";
+import CheckoutDetails, { emailValid, missingConsents } from "@/components/form/CheckoutDetails";
 import StepCart, { type CartState } from "@/components/form/StepCart";
 import FreePreview from "@/components/form/FreePreview";
 import DanePisma from "@/components/form/DanePisma";
@@ -23,17 +24,18 @@ import { kategoriaZAdresu, podtypZAdresu } from "@/lib/kategoria-zgloszenia";
 import { METODY_PLATNOSCI_PASEK } from "@/data/metody-platnosci";
 import { CZAS_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import { PREMIUM_PLAN } from "@/data/plans";
-import { questions as questionsData, subtypes } from "@/data/categories";
+import { categories, questions as questionsData, subtypes } from "@/data/categories";
 import { useCaseContext } from "@/context/CaseContext";
 import { PARAMETR_KOSZYKA, koszykStartowy, pakietStartowy } from "@/components/case/koszyk-do-kreatora";
 import { wybierzPlikiZgloszenia } from "@/components/form/pliki-zgloszenia";
-import { ZGODY_POCZATKOWE, zgodyKompletne, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
+import { ZGODY_POCZATKOWE, zgodyDoZapisu, type ZgodyFormularza } from "@/lib/zgody";
 import { decyzjaSprawy, kluczEmailuSprawy, normalizujEmail, type ZapisanaSprawa } from "@/lib/sprawa-kreatora";
 import { nazwaZamowienia } from "@/lib/pricing";
 import {
   KLUCZ_STANU_FORMULARZA, KLUCZ_SPRAWY, kluczPakietuSprawy, kluczTresciSprawy, liczbaPlikowOdcisku, odciskTresci, odciskZPlikamiSprawy,
   trescBezZmian,
 } from "./szkic-sprawy";
+import { kategoriaSprawy, krokStartowy } from "./kroki-kreatora";
 import PanelNawigacja from "@/components/konto/PanelNawigacja";
 import WyborPlikowKonta from "@/components/konto/WyborPlikowKonta";
 import { zadanieKonta, type PozycjaPrzestrzeni } from "@/lib/konto";
@@ -66,9 +68,10 @@ interface PersistedFormState {
   savedAt?: number;
 }
 
-// Trzy kroki (audyt 2026-05-30): 0 sprawa (kategoria, podtyp, pytania), 1 szczegóły (pliki, e-mail, zgody,
-// bezpłatny podgląd), 2 pakiet i płatność Stripe.
-const STEP_LABELS = ["Sprawa", "Szczegóły", "Pakiet"];
+// Kreator bez blokad (polecenie Danaco Official 27.10.2026): 0 kategoria (pomijana przy ?topic=), 1 „Dodatkowe
+// informacje (zalecane)” do pominięcia jednym przyciskiem, 2 płatność: pakiet (domyślnie zaznaczony), e-mail, zgody.
+// Przyciski główne są zawsze aktywne; zakup blokują tylko e-mail i zgody wymagane prawem (walidacja miękka).
+const STEP_LABELS = ["Sprawa", "Dodatkowe informacje", "Płatność"];
 const TOTAL_STEPS = 3;
 
 // Load persisted state z sessionStorage (24h TTL)
@@ -176,19 +179,14 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const initialCategoryId = kategoriaZAdresu(searchParams?.get("topic"), searchParams?.get("category"));
   const initialSubtypeId = podtypZAdresu(initialCategoryId, searchParams?.get("podtyp"));
 
-  // Persisted może mieć stary step (4 z 7-step funnel) — clampuj do 0-2
-  const clampStep = (s: number | undefined): number => {
-    if (s === undefined || s < 0) return 0;
-    return Math.min(s, TOTAL_STEPS - 1);
-  };
-
   // Wejście z odsyłacza do innego tematu (np. ?topic=rozwod) niż zapisany w tej karcie szkic: adres wygrywa tylko wtedy,
   // gdy szkic jest jeszcze bez odpowiedzi (krok 0) — przepada wtedy sam wybór kategorii. Szkic z wpisanymi odpowiedziami
   // zostaje (odświeżenie strony z tym samym adresem nie może kasować pracy klienta). E-mail i zgody zostają zawsze.
   const szkicBezOdpowiedzi = !persisted?.step && Object.values(persisted?.answers ?? {}).every((v) => !v?.trim());
   const szkicInnegoTematu = !!initialCategoryId && !!persisted?.categoryId && persisted.categoryId !== initialCategoryId && szkicBezOdpowiedzi;
   const szkicSprawy = szkicInnegoTematu ? null : persisted;
-  const initialStep = clampStep(szkicSprawy?.step);
+  // Wejście ze strony tematu (?topic=) pomija wybór kategorii i otwiera od razu pytania tej kategorii.
+  const initialStep = krokStartowy(szkicSprawy?.step, initialCategoryId, TOTAL_STEPS);
 
   const [step, setStep] = useState(initialStep);
   // Po zmianie kroku widok wraca na początek formularza; inaczej klient zostawał przy stopce (przycisk „Dalej” był na dole).
@@ -203,7 +201,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const [subtypeId, setSubtypeId] = useState<string | null>(
     () => szkicSprawy?.subtypeId
       ?? (szkicSprawy?.categoryId ? null : initialSubtypeId)
-      ?? (initialStep === 0 ? soleSubtype(szkicSprawy?.categoryId ?? initialCategoryId) : null),
+      ?? (initialStep <= 1 ? soleSubtype(szkicSprawy?.categoryId ?? initialCategoryId) : null),
   );
   const [answers, setAnswers] = useState<Record<string, string>>(szkicSprawy?.answers ?? {});
   const [files, setFiles] = useState<UploadedFile[]>(() => plikiKoszyka.przyjete.map((file) => ({ file, description: "" })));
@@ -214,6 +212,9 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const [consents, setConsents] = useState<ZgodyFormularza>({ ...ZGODY_POCZATKOWE, ...persisted?.consents });
   const [danePisma, setDanePisma] = useState<FormularzDanePisma>({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" });
   const bledyDanychPisma = useMemo(() => walidujFormularzDanychPisma(danePisma), [danePisma]);
+  // Dane do pisma są opcjonalne: z błędem nie blokują zakupu, tylko nie idą do sprawy (można je uzupełnić na stronie wyniku).
+  const danePismaPoprawne = Object.keys(bledyDanychPisma).length === 0;
+  const danePismaSprawy = danePismaPoprawne ? danePismaDoWyslania(danePisma) : null;
   const [danePismaOtwarte, setDanePismaOtwarte] = useState(() => !formularzPusty({ ...PUSTY_FORMULARZ_DANYCH_PISMA, ...persisted?.danePisma, pesel: "" }));
   const ostatnioWyslaneDanePisma = useRef<string | null>(null);
   const [cart, setCart] = useState<CartState>(koszykPoczatkowy);
@@ -278,6 +279,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [showCheckoutErrors, setShowCheckoutErrors] = useState(false);
 
   // Powrót z kasy przyciskiem „wstecz” przeglądarki może przywrócić stronę z pamięci podręcznej (bfcache)
   // z zablokowanym przyciskiem płatności; wtedy stan oczekiwania trzeba zdjąć.
@@ -328,8 +330,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   // ─── Przypomnienie o porzuconym zgłoszeniu ────────────────────────────
   // Tylko po zaznaczeniu zgody na przypomnienie; Worker wysyła je raz, po dobie.
   useEffect(() => {
-    const emailValid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email);
-    if (!emailValid || !consents.przypomnienie || step >= TOTAL_STEPS - 1) return;
+    if (!emailValid(email) || !consents.przypomnienie || step >= TOTAL_STEPS - 1) return;
 
     const timer = setTimeout(() => {
       void fetch(`${WORKER_URL}/abandonment/register`, {
@@ -354,39 +355,15 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     return questionsData[subtypeId] || questionsData._default || [];
   }, [subtypeId]);
 
-  const [showValidationErrors, setShowValidationErrors] = useState(false);
-
   // Po zmianie podtypu w stanie zostają odpowiedzi na pytania poprzedniego; do sprawy idą tylko te z bieżących pytań.
   const odpowiedziSprawy = useMemo(() => {
     const ids = new Set(currentQuestions.map((q) => q.id));
     return Object.fromEntries(Object.entries(answers).filter(([id]) => ids.has(id)));
   }, [answers, currentQuestions]);
 
-  const getRequiredQuestions = () =>
-    currentQuestions.filter((q) => q.required !== false);
-
-  const getMissingAnswers = () =>
-    getRequiredQuestions().filter((q) => !answers[q.id] || answers[q.id].trim() === "");
-
-  // Walidacja kroku: 0 kategoria, podtyp i wymagane pytania; 1 e-mail, zgody wymagane i dane pisma; 2 bez warunku.
-  const canProceed = () => {
-    switch (step) {
-      case 0: {
-        const hasCategory = !!categoryId;
-        const hasSubtype = !!subtypeId;
-        const hasAnswers = getMissingAnswers().length === 0;
-        return hasCategory && hasSubtype && hasAnswers;
-      }
-      case 1: {
-        const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254;
-        return emailOk && zgodyKompletne(consents) && Object.keys(bledyDanychPisma).length === 0;
-      }
-      case 2:
-        return true;
-      default:
-        return true;
-    }
-  };
+  // Bez wybranej kategorii sprawa idzie jako „inne” (engine i Worker ją przyjmują) — wybór kategorii nie blokuje.
+  const kategoria = kategoriaSprawy(categoryId);
+  const pominietePytania = currentQuestions.filter((q) => q.required !== false && !answers[q.id]?.trim()).length;
 
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
   const wyslanePliki = useRef(new Set<File>());
@@ -439,9 +416,10 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     return failed;
   };
 
-  // Sprawa już istnieje (klient wrócił do kroku „Szczegóły”): zmienione dane do pisma uzupełniamy tokenem sprawy.
+  // Sprawa już istnieje (klient wrócił do pytań): zmienione dane do pisma uzupełniamy tokenem sprawy.
   const uzupelnijDanePisma = async (id: string, token: string): Promise<void> => {
-    const dane = danePismaDoWyslania(danePisma);
+    if (!danePismaPoprawne) return;
+    const dane = danePismaSprawy;
     const zapis = JSON.stringify(dane);
     if (ostatnioWyslaneDanePisma.current === zapis) return;
     try {
@@ -460,7 +438,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     // Zmiana opisu, kategorii albo listy plików po pierwszym zapisie nie trafiała do sprawy w Workerze,
     // a płatność uruchamiała analizę starej treści (UI02): zmieniona treść zakłada nową sprawę.
     let tresc = odciskTresci({
-      categoryId, subtypeId, answers: odpowiedziSprawy, email,
+      categoryId: kategoria, subtypeId, answers: odpowiedziSprawy, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),
       plikiKonta: konto ? plikiKonta : [],
       plan: cart.planId,
@@ -493,15 +471,15 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email,
-          category: categoryId!,
+          email: email.trim(),
+          category: kategoria,
           subtype: subtypeId,
           answers: odpowiedziSprawy,
           fileKeys: [],
           plan: cart.planId,
           addons: cart.addons,
           zgody: zgodyDoZapisu(consents),
-          danePisma: danePismaDoWyslania(danePisma) ?? undefined,
+          danePisma: danePismaSprawy ?? undefined,
         }),
       });
       const data = await res.json().catch(() => ({})) as { caseId?: string; accessToken?: string; error?: string; kod?: string };
@@ -509,7 +487,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
       if (!data.caseId) throw new Error(data.error || "Błąd zapisu sprawy");
       if (!data.accessToken) throw new Error("Serwer nie zwrócił tokenu sprawy. Nie można bezpiecznie kontynuować checkoutu.");
       setCaseId(data.caseId, data.accessToken, normalizujEmail(email), tresc);
-      ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaDoWyslania(danePisma));
+      ostatnioWyslaneDanePisma.current = JSON.stringify(danePismaSprawy);
       return { caseId: data.caseId, accessToken: data.accessToken };
     } catch (err) {
       const komunikat = err instanceof Error ? err.message : "Błąd zapisu. Spróbuj ponownie.";
@@ -522,10 +500,24 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   };
 
   const handleCheckout = async () => {
+    // Walidacja miękka: przycisk jest zawsze aktywny; brak e-maila albo zgód wymaganych prawem pokazuje komunikat
+    // przy polu i przewija do niego, zamiast blokować przycisk.
+    const brakZgod = missingConsents(consents);
+    if (!emailValid(email) || brakZgod.length > 0) {
+      setShowCheckoutErrors(true);
+      trackFunnel("form_error", { krok: step, powod: !emailValid(email) ? "email" : "zgody", brakujace: brakZgod.slice(0, 8) });
+      const pole = !emailValid(email)
+        ? document.getElementById("pole-0")
+        : document.querySelector<HTMLElement>('input[type="checkbox"][aria-required="true"]:not(:checked)');
+      pole?.scrollIntoView({ behavior: "smooth", block: "center" });
+      pole?.focus({ preventScroll: true });
+      return;
+    }
+    setShowCheckoutErrors(false);
     setCheckoutLoading(true);
     setCheckoutError(null);
     let przekierowano = false;
-    trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl });
+    trackFunnel("checkout_initiated", { planId: cart.planId, totalZl: cart.totalZl, pominietePytania });
     try {
       if (cart.totalAmount <= 0) {
         setCheckoutError("Kwota do zapłaty musi być większa niż 0 zł.");
@@ -542,8 +534,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email,
-            category: categoryId,
+            email: email.trim(),
+            category: kategoria,
             // Kwota brutto z podsumowania; kasa sprawdza ją z cennikiem netto powiększonym o VAT.
             amount: bruttoZNetto(cart.totalAmount),
             planId: cart.planId,
@@ -575,47 +567,26 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     }
   };
 
+  const goTo = (target: number) => {
+    setStep(target);
+    trackFunnel("wizard_step_enter", { step: target, label: STEP_LABELS[target] });
+    window.dispatchEvent(new CustomEvent("wizard:step-change", { detail: { step: target } }));
+  };
+
+  // „Dalej” nigdy nie jest zablokowane: bez kategorii sprawa przechodzi jako „inne”.
   const next = () => {
-    if (!canProceed()) {
-      setShowValidationErrors(true);
-      // Bez tego zdarzenia nie da sie odpowiedziec, na czym klient utknal.
-      // Idzie sama nazwa brakujacego pola — zadnych wpisanych tresci.
-      trackFunnel("form_error", {
-        krok: step,
-        brakujace: getMissingAnswers().map((q) => q.id).slice(0, 8),
-        powod: getMissingAnswers().length ? "brak_odpowiedzi" : "warunek_kroku",
-      });
-      // Pytania leżą nad przyciskiem „Dalej”; bez przewinięcia klient nie widzi, czego brakuje, i rezygnuje.
-      if (step === 0) {
-        const brak = categoryId && subtypeId ? getMissingAnswers()[0] : undefined;
-        const cel = brak ? document.getElementById(`pytanie-etykieta-${brak.id}`) : poczatekFormularza.current;
-        // Bez wskazanego pytania (brak kategorii albo podtypu) przewijamy do początku formularza, nie do środka wysokiego bloku.
-        cel?.scrollIntoView({ behavior: "smooth", block: brak ? "center" : "start" });
-        if (brak) {
-          const pole = document.getElementById(`pytanie-${brak.id}`) ?? cel?.parentElement?.querySelector<HTMLElement>("input, button, textarea, select");
-          pole?.focus({ preventScroll: true });
-        }
-      }
-      // Krok „Szczegóły” kończy przycisk „Wybierz pakiet”: pierwsze błędne pole to adres e-mail, potem wymagana zgoda,
-      // potem dane do pisma (pole z błędem).
-      if (step === 1) {
-        const emailBledny = !(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,63}$/.test(email) && email.length <= 254);
-        const pole = emailBledny
-          ? document.getElementById("pole-0")
-          : document.querySelector<HTMLElement>('input[type="checkbox"][aria-required="true"]:not(:checked)')
-            ?? document.querySelector<HTMLElement>('[id^="kreator-dane-pisma"][aria-invalid="true"]');
-        pole?.scrollIntoView({ behavior: "smooth", block: "center" });
-        pole?.focus({ preventScroll: true });
-      }
-      return;
+    if (step === 0 && !categoryId) {
+      setCategoryId(kategoria);
+      setSubtypeId(soleSubtype(kategoria));
+      trackFunnel("category_selected", { categoryId: kategoria, domyslna: true });
     }
-    setShowValidationErrors(false);
-    const nextStep = step + 1;
-    if (nextStep < TOTAL_STEPS) {
-      setStep(nextStep);
-      trackFunnel("wizard_step_enter", { step: nextStep, label: STEP_LABELS[nextStep] });
-      window.dispatchEvent(new CustomEvent("wizard:step-change", { detail: { step: nextStep } }));
-    }
+    if (step === 1) trackFunnel("optional_questions_done", { pominietePytania });
+    if (step + 1 < TOTAL_STEPS) goTo(step + 1);
+  };
+
+  const skipToPayment = () => {
+    trackFunnel("optional_questions_skipped", { pominietePytania });
+    goTo(TOTAL_STEPS - 1);
   };
 
   const back = () => {
@@ -627,9 +598,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     }
   };
 
-  // Krok 2 (ostatni) = wybór pakietu + płatność
   const isPaymentStep = step === TOTAL_STEPS - 1;
-
+  const etykietaKategorii = categories.find((c) => c.id === kategoria)?.label;
 
   // Nawigacja, `main`, treść strony i stopka są w `Kreator` poza granicą Suspense: tu tylko interaktywny kreator.
   return (
@@ -658,55 +628,74 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
 
           <div data-czat-omija className="bg-[var(--color-bg-surface)] rounded-[var(--radius-card)] border border-[var(--color-border-subtle)] p-4 sm:p-6 md:p-8">
 
-            {/* ─── STEP 0: SPRAWA — kategoria + podtyp + pytania ──────────── */}
+            {/* ─── KROK 0: SPRAWA — wybór kategorii (dotknięcie przechodzi dalej) ──── */}
             {step === 0 && (
-              <div className="space-y-10">
+              <div className="space-y-4">
                 <StepCategory
                   selected={categoryId}
                   onSelect={(id) => {
-                    // Ponowne dotknięcie wybranej kategorii (np. przypadkowe na telefonie) nie może kasować wpisanych odpowiedzi.
-                    if (id === categoryId) return;
-                    setCategoryId(id);
-                    // Kategoria z jednym podtypem pomija jego wybór
-                    setSubtypeId(soleSubtype(id));
-                    setAnswers({});
-                    trackFunnel("category_selected", { categoryId: id });
+                    // Ponowne dotknięcie wybranej kategorii (np. przypadkowe na telefonie) nie kasuje odpowiedzi.
+                    if (id !== categoryId) {
+                      setCategoryId(id);
+                      // Kategoria z jednym podtypem pomija jego wybór
+                      setSubtypeId(soleSubtype(id));
+                      setAnswers({});
+                      trackFunnel("category_selected", { categoryId: id });
+                    }
+                    goTo(1);
                   }}
                 />
-
-                {categoryId && (subtypes[categoryId]?.length || 0) > 1 && (
-                  <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                    <StepSubtype
-                      categoryId={categoryId}
-                      selected={subtypeId}
-                      onSelect={(id) => {
-                        setSubtypeId(id);
-                        trackFunnel("subtype_selected", { categoryId, subtypeId: id });
-                      }}
-                    />
-                  </div>
-                )}
-
-                {categoryId && subtypeId && (
-                  <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                    <StepQuestions
-                      questions={currentQuestions}
-                      answers={answers}
-                      onAnswer={(id, val) => setAnswers(prev => ({ ...prev, [id]: val }))}
-                      showErrors={showValidationErrors}
-                      missingIds={getMissingAnswers().map(q => q.id)}
-                    />
-                  </div>
-                )}
+                <p className="text-xs text-[var(--color-text-muted)]">
+                  Nie wiesz, którą wybrać? Kliknij „Dalej” — przyjmiemy „Inne” i przeanalizujemy sprawę na podstawie
+                  Twojego opisu i dokumentów.
+                </p>
               </div>
             )}
 
-            {/* ─── STEP 1: SZCZEGÓŁY — upload + email + zgody + free preview ─ */}
-            {step === 1 && categoryId && subtypeId && (
-              <div className="space-y-10">
+            {/* ─── KROK 1: DODATKOWE INFORMACJE (zalecane) — do pominięcia jednym przyciskiem ─ */}
+            {step === 1 && (
+              <div className="space-y-8">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
+                  <p className="text-sm">
+                    <span className="text-[var(--color-text-muted)]">Sprawa: </span>
+                    <span className="font-medium">{etykietaKategorii}</span>{" "}
+                    <button type="button" onClick={() => goTo(0)} className="underline text-[var(--color-text-link)] text-xs">zmień</button>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={skipToPayment}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brand-primary)] hover:underline"
+                  >
+                    Pomiń i przejdź do płatności <ArrowRight size={14} />
+                  </button>
+                </div>
+                <p className="text-sm text-[var(--color-text-secondary)] -mt-4">
+                  Wszystko na tym ekranie jest zalecane, nie obowiązkowe: każda odpowiedź, opis i dokument pomagają
+                  w analizie, ale zamówisz ją także bez nich.
+                </p>
                 {uwagaKoszyka && (
                   <p role="status" className="text-sm text-[var(--color-warning)]">{uwagaKoszyka}</p>
                 )}
+
+                {categoryId && (subtypes[categoryId]?.length || 0) > 1 && (
+                  <StepSubtype
+                    categoryId={categoryId}
+                    selected={subtypeId}
+                    onSelect={(id) => {
+                      setSubtypeId(id);
+                      trackFunnel("subtype_selected", { categoryId, subtypeId: id });
+                    }}
+                  />
+                )}
+
+                <div className="pt-2 border-t border-[var(--color-border-subtle)]">
+                  <StepQuestions
+                    questions={currentQuestions}
+                    answers={answers}
+                    onAnswer={(id, val) => setAnswers(prev => ({ ...prev, [id]: val }))}
+                  />
+                </div>
+
                 <StepUpload files={files} onFilesChange={(lista) => { setPlikiNieruszone(false); setFiles(lista); }} plikowZKonta={konto ? plikiKonta.length : 0} />
                 {plikiZSprawy && files.length === 0 && (
                   <p role="status" className="text-sm text-[var(--color-text-secondary)]">
@@ -723,7 +712,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
 
                 <details
                   className="pt-2 border-t border-[var(--color-border-subtle)]"
-                  open={danePismaOtwarte || Object.keys(bledyDanychPisma).length > 0}
+                  open={danePismaOtwarte}
                   onToggle={(e) => setDanePismaOtwarte(e.currentTarget.open)}
                 >
                   <summary className="cursor-pointer list-none">
@@ -741,35 +730,31 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                       bledy={bledyDanychPisma}
                       onZmiana={(pole: PoleDanychPisma, wartosc: string) => setDanePisma((prev) => ({ ...prev, [pole]: wartosc }))}
                     />
+                    {!danePismaPoprawne && (
+                      <p role="status" className="text-xs text-[var(--color-text-secondary)] mt-3">
+                        Pola zaznaczone na czerwono nie zablokują zamówienia: bez poprawki pominiemy dane do pisma,
+                        a uzupełnisz je na stronie wyniku.
+                      </p>
+                    )}
                   </div>
                 </details>
 
                 <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                  <FreePreview
-                    categoryId={categoryId}
-                    subtypeId={subtypeId}
-                    answers={odpowiedziSprawy}
-                    planId={cart.planId}
-                  />
+                  <StepSummary subtypeId={subtypeId} answers={odpowiedziSprawy} fileCount={files.length + plikiKonta.length} />
                 </div>
 
                 <div className="pt-2 border-t border-[var(--color-border-subtle)]">
-                  <StepSummary
-                    categoryId={categoryId}
-                    subtypeId={subtypeId}
+                  <FreePreview
+                    categoryId={kategoria}
+                    subtypeId={subtypeId ?? ""}
                     answers={odpowiedziSprawy}
-                    fileCount={files.length + plikiKonta.length}
-                    email={email}
-                    onEmailChange={konto ? () => undefined : setEmail}
-                    emailZablokowany={!!konto}
-                    consents={consents}
-                    onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
+                    planId={cart.planId}
                   />
                 </div>
               </div>
             )}
 
-            {/* ─── STEP 2: PAKIET + PŁATNOŚĆ ───────────────────────────────── */}
+            {/* ─── KROK 2: PŁATNOŚĆ — pakiet (domyślnie zaznaczony), e-mail, zgody ─── */}
             {step === 2 && (
               <div className="space-y-8">
                 <StepCart key={wersjaKoszyka} fileCount={files.length + plikiKonta.length} initialPlanId={cart.planId} initialAddons={cart.addons} onChange={setCart} />
@@ -781,11 +766,26 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   </p>
                 )}
 
+                <div className="pt-6 border-t border-[var(--color-border-subtle)]">
+                  <CheckoutDetails
+                    email={email}
+                    onEmailChange={konto ? () => undefined : setEmail}
+                    emailLocked={!!konto}
+                    consents={consents}
+                    onConsentChange={(key, val) => setConsents(prev => ({ ...prev, [key]: val }))}
+                    showErrors={showCheckoutErrors}
+                  />
+                </div>
+
                 {/* Trust signals + przycisk płatności */}
                 <div className="pt-6 border-t border-[var(--color-border-subtle)]">
                   <div className="mb-6 p-4 rounded-xl bg-[var(--color-bg-surface-2)] border border-[var(--color-border-subtle)]">
                     <p className="text-xs text-[var(--color-text-muted)] mb-2 font-semibold uppercase tracking-wide">Twoje zamówienie</p>
                     <p className="text-sm font-medium">{nazwaZamowienia(cart.planId, cart.addons)}</p>
+                    <p className="text-xs text-[var(--color-text-muted)] mt-1">
+                      {etykietaKategorii} · dokumenty: {files.length + plikiKonta.length}
+                      {pominietePytania > 0 && ` · pytania bez odpowiedzi: ${pominietePytania} (możesz je uzupełnić)`}
+                    </p>
                     <RozbicieVat nettoGr={cart.totalAmount} className="mt-2" />
                   </div>
 
@@ -828,6 +828,13 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   {checkoutError && (
                     <p role="alert" className="text-sm text-[var(--color-error)] mb-4">{checkoutError}</p>
                   )}
+                  {showCheckoutErrors && (!emailValid(email) || missingConsents(consents).length > 0) && (
+                    <p role="alert" className="text-sm text-[var(--color-error)] mb-4">
+                      {!emailValid(email)
+                        ? "Podaj poprawny adres e-mail — wyślemy na niego wynik i potwierdzenie zakupu."
+                        : "Zaznacz akceptację Regulaminu i OWU oraz oba oświadczenia o rozpoczęciu analizy."}
+                    </p>
+                  )}
                   <button
                     onClick={() => void handleCheckout()}
                     disabled={checkoutLoading}
@@ -847,36 +854,13 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
               </div>
             )}
 
-            {/* ─── Nawigacja ───────────────────────────────────────────────── */}
+            {/* ─── Nawigacja: przycisk główny zawsze aktywny (poza zapisem) ───────── */}
             {!isPaymentStep && (
               <div className="flex flex-col gap-3 mt-8 pt-6 border-t border-[var(--color-border-subtle)]">
                 {saveError && (
                   <p role="alert" className="text-sm text-[var(--color-error)] text-center">{saveError}</p>
                 )}
-                {showValidationErrors && !canProceed() && (
-                  <div className="p-3 rounded-xl bg-[var(--color-error-bg)] border border-[var(--color-error)]/20 text-sm text-[var(--color-error)]">
-                    {step === 0 && (
-                      <>
-                        Uzupełnij wszystkie pola wymagane do kontynuacji.
-                        {!categoryId && <span className="block mt-1 text-xs">Wybierz kategorię sprawy.</span>}
-                        {categoryId && !subtypeId && <span className="block mt-1 text-xs">Wybierz konkretny typ sprawy.</span>}
-                        {categoryId && subtypeId && getMissingAnswers().length > 0 && (
-                          <span className="block mt-1 text-xs">
-                            Brakuje odpowiedzi: {getMissingAnswers().map(q => q.label).join(", ")}
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {step === 1 && (
-                      <>
-                        {Object.keys(bledyDanychPisma).length > 0
-                          ? "Popraw dane do pisma (zaznaczone pola) albo je wyczyść — są opcjonalne. Potrzebny też prawidłowy email i wymagane zgody."
-                          : "Podaj prawidłowy email i zaznacz wszystkie wymagane zgody, aby kontynuować."}
-                      </>
-                    )}
-                  </div>
-                )}
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <button
                     onClick={back}
                     disabled={step === 0 || saving}
@@ -887,11 +871,11 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   <button
                     onClick={next}
                     disabled={saving}
-                    className="inline-flex items-center gap-1 px-5 py-2.5 rounded-[var(--radius-button)] text-sm font-medium bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 px-5 py-2.5 rounded-[var(--radius-button)] text-sm font-semibold bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-hover)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     {saving
                       ? <><Loader2 size={16} className="animate-spin" /> Zapisuję...</>
-                      : <>{step === 1 ? "Wybierz pakiet" : "Dalej"} <ArrowRight size={16} /></>}
+                      : <>{step === 1 ? "Przejdź do płatności" : "Dalej"} <ArrowRight size={16} /></>}
                   </button>
                 </div>
               </div>
@@ -905,7 +889,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
                   disabled={checkoutLoading}
                   className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <ArrowLeft size={14} /> Wróć do szczegółów
+                  <ArrowLeft size={14} /> Wróć do informacji o sprawie
                 </button>
               </div>
             )}

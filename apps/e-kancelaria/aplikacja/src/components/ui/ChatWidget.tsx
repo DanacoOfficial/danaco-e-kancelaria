@@ -102,7 +102,7 @@ export function getResponse(input: string): { text: string; suggestions: string[
   if (has("nie znam odpowiedzi") || has("nie wiem co wpisać") || has("nie pamiętam"))
     return { text: "Jeśli nie znasz dokładnej odpowiedzi — wybierz opcję \"Nie wiem\" lub \"Nie pamiętam\" (jeśli jest dostępna). W polu tekstowym napisz tyle ile wiesz — nawet przybliżone informacje są pomocne. Nie zmyślaj — lepiej napisać \"nie jestem pewien\" niż podać błędne dane.", suggestions: ["Czy mogę dosłać informacje później?", "A jeśli nie mam dokumentów?"] };
   if (has("zmienić odpowiedzi") || has("poprawić") || has("wrócić"))
-    return { text: "Tak! Użyj przycisku „Wstecz”, aby wrócić do kroku „Sprawa” i zmienić odpowiedzi. W kroku „Szczegóły” zobaczysz ich podsumowanie przed wyborem pakietu.", suggestions: ["Dalej do następnego kroku"] };
+    return { text: "Tak! Użyj przycisku „Wstecz”, aby wrócić do kroku „Dodatkowe informacje” i zmienić odpowiedzi. Na ekranie „Płatność” zobaczysz podsumowanie zamówienia.", suggestions: ["Dalej do następnego kroku"] };
   // Bezpieczeństwo płatności przed ogólnym „bezpiecz”, inaczej pytanie o płatność dostaje odpowiedź o danych.
   if (has("płatność") && has("bezpieczna"))
     return { text: "Tak — płatności obsługuje Stripe, certyfikowany system PCI DSS Level 1. Nie przechowujemy danych Twojej karty. BLIK jest obsługiwany bezpośrednio przez polskiego operatora.", suggestions: ["Jak szybko dostanę wynik?"] };
@@ -269,9 +269,9 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: Message }) {
 /** Wskazówka czatu dla kroku kreatora (`wizard:step-change`, kroki 0–2: Sprawa, Szczegóły, Pakiet). */
 export function wskazowkaKrokuKreatora(krok: unknown): { text: string; suggestions: string[] } | undefined {
   const wskazowki: Record<number, { text: string; suggestions: string[] }> = {
-    0: { text: "💡 W kroku „Sprawa” wybierz kategorię, podtyp i odpowiedz na pytania. Jeśli nie wiesz, która kategoria pasuje, wybierz najbliższą i opisz szczegóły własnymi słowami.", suggestions: ["Nie wiem którą wybrać", "Co mam napisać w opisie?", "Czy to wpływa na cenę?"] },
-    1: { text: "✉️ W kroku „Szczegóły” możesz dodać dokumenty, podać email i zaakceptować wymagane warunki. Dokumenty są opcjonalne.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Gdzie zobaczę wynik?"] },
-    2: { text: "🛒 W kroku „Pakiet” wybierz pakiet dopasowany do swojej sprawy. Kwota do zapłaty jest pod listą pakietów; sprawdź ją i przejdź do płatności.", suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
+    0: { text: "💡 W kroku „Sprawa” wybierz kategorię. Jeśli żadna nie pasuje, kliknij „Dalej” — przyjmiemy „Inne” i przeanalizujemy sprawę na podstawie opisu i dokumentów.", suggestions: ["Nie wiem którą wybrać", "Co mam napisać w opisie?", "Czy to wpływa na cenę?"] },
+    1: { text: "📝 W kroku „Dodatkowe informacje” pytania, opis i dokumenty są zalecane, nie obowiązkowe: pomagają w analizie, ale możesz je pominąć jednym przyciskiem.", suggestions: ["Jakie dokumenty wgrać?", "Czy mogę dosłać później?", "Gdzie zobaczę wynik?"] },
+    2: { text: "🛒 W kroku „Płatność” pakiet jest już zaznaczony (możesz go zmienić). Podaj e-mail, zaznacz akceptację Regulaminu, OWU i oba oświadczenia, a potem zapłać.", suggestions: ["Ile kosztuje adwokat?", "Co zawiera Kompleksowa pomoc?", "Czy mogę zmienić pakiet później?"] },
   };
   return typeof krok === "number" ? wskazowki[krok] : undefined;
 }

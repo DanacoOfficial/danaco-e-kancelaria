@@ -22,10 +22,11 @@ export const ZGODY_POCZATKOWE: ZgodyFormularza = {
   przypomnienie: false,
 };
 
+// Zakup blokują tylko: Regulamin, OWU i dwa oświadczenia z art. 38 pkt 13 u.p.k. Zgoda RODO, newsletter
+// i przypomnienie są opcjonalne (polecenie Danaco Official 27.10.2026; Worker: odczytajZgody).
 export const ZGODY_WYMAGANE: readonly KluczZgody[] = [
   "regulamin",
   "owu",
-  "rodo",
   "zadanieSwiadczenia",
   "utrataOdstapienia",
 ];

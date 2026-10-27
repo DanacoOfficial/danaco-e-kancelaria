@@ -79,7 +79,8 @@ export default function StepQuestions({
       </h2>
       <p className="text-sm text-[var(--color-text-secondary)] mb-6">
         Odpowiedz na poniższe pytania — im dokładniej opiszesz sytuację, tym
-        precyzyjniejsza będzie analiza prawna.
+        precyzyjniejsza będzie analiza prawna. Żadne pytanie nie jest obowiązkowe: pytania
+        „zalecane” najbardziej pomagają w analizie, ale możesz je pominąć.
       </p>
 
       <div className="space-y-6">
@@ -97,11 +98,9 @@ export default function StepQuestions({
               <div className="flex-1">
                 <p id={`pytanie-etykieta-${q.id}`} className="block text-sm font-medium mb-1">
                   {q.label}
-                  {q.required === false ? (
-                    <span className="text-[var(--color-text-muted)] font-normal"> (opcjonalne)</span>
-                  ) : (
-                    <span className="text-[var(--color-error)]" aria-hidden="true"> *</span>
-                  )}
+                  <span className="text-[var(--color-text-muted)] font-normal">
+                    {q.required === false ? " (opcjonalne)" : " (zalecane)"}
+                  </span>
                 </p>
                 <p id={`pytanie-podpowiedz-${q.id}`} className="text-xs text-[var(--color-text-muted)] mb-2">
                   {TYPE_HINTS[q.type]}
@@ -114,7 +113,6 @@ export default function StepQuestions({
                     role="radiogroup"
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
                     aria-describedby={opisPola(q.id)}
-                    aria-required={q.required !== false}
                     aria-invalid={bladPola(q.id) || undefined}
                   >
                     {q.options.map((opt, i) => {
@@ -189,7 +187,6 @@ export default function StepQuestions({
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
                     aria-describedby={opisPola(q.id)}
-                    aria-required={q.required !== false}
                     aria-invalid={bladPola(q.id) || undefined}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
@@ -208,7 +205,6 @@ export default function StepQuestions({
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
                     aria-describedby={opisPola(q.id)}
-                    aria-required={q.required !== false}
                     aria-invalid={bladPola(q.id) || undefined}
                     value={answers[q.id] || ""}
                     onChange={(e) => onAnswer(q.id, e.target.value)}
@@ -224,7 +220,6 @@ export default function StepQuestions({
                     id={`pytanie-${q.id}`}
                     aria-labelledby={`pytanie-etykieta-${q.id}`}
                     aria-describedby={opisPola(q.id)}
-                    aria-required={q.required !== false}
                     aria-invalid={bladPola(q.id) || undefined}
                     type="text"
                     value={answers[q.id] || ""}
@@ -237,7 +232,7 @@ export default function StepQuestions({
                 {/* Validation error */}
                 {bladPola(q.id) && (
                   <p id={`pytanie-blad-${q.id}`} className="text-xs text-[var(--color-error)] mt-1.5 font-medium">
-                    To pole jest wymagane
+                    Brak odpowiedzi — zalecana, pomoże w analizie (możesz przejść dalej)
                   </p>
                 )}
               </div>

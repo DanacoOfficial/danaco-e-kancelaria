@@ -9,10 +9,11 @@ interface ZgodyZamowieniaProps {
   przedmiot?: "analiza" | "konto";
 }
 
+// Bez „*” (polecenie Danaco Official 27.10.2026): wymagane są Regulamin, OWU i oba oświadczenia, RODO jest opcjonalne.
 const DOKUMENTY = [
-  { key: "regulamin" as const, label: "Akceptuję", linkText: "Regulamin", href: "/regulamin" },
-  { key: "owu" as const, label: "Akceptuję", linkText: "Ogólne Warunki Umowy (OWU)", href: "/owu" },
-  { key: "rodo" as const, label: "Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z", linkText: "Klauzulą RODO", href: "/rodo" },
+  { key: "regulamin" as const, label: "Akceptuję", linkText: "Regulamin", href: "/regulamin", wymagana: true },
+  { key: "owu" as const, label: "Akceptuję", linkText: "Ogólne Warunki Umowy (OWU)", href: "/owu", wymagana: true },
+  { key: "rodo" as const, label: "Wyrażam zgodę na przetwarzanie danych osobowych zgodnie z", linkText: "Klauzulą RODO", href: "/rodo", wymagana: false },
 ];
 
 const OSWIADCZENIA = [
@@ -32,13 +33,16 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, prz
   const pole = "mt-0.5 w-6 h-6 shrink-0 rounded accent-[var(--color-brand-primary)] cursor-pointer";
   return (
     <div className="space-y-3">
+      <p className="text-xs text-[var(--color-text-muted)]">
+        Do zamówienia potrzebne są akceptacja Regulaminu i OWU oraz oba oświadczenia o rozpoczęciu świadczenia.
+      </p>
       {DOKUMENTY.map((d) => (
         <label key={d.key} className="flex items-start gap-3 text-sm cursor-pointer">
-          <input type="checkbox" checked={zgody[d.key]} disabled={disabled} onChange={(e) => onZmiana(d.key, e.target.checked)} aria-required="true" className={pole} />
+          <input type="checkbox" checked={zgody[d.key]} disabled={disabled} onChange={(e) => onZmiana(d.key, e.target.checked)} aria-required={d.wymagana} className={pole} />
           <span className="text-[var(--color-text-secondary)]">
             {d.label}{" "}
             <Link href={d.href} target="_blank" className="underline text-[var(--color-text-link)]">{d.linkText}</Link>
-            {" "}<span className="text-[var(--color-error)]" aria-hidden="true">*</span>
+            {!d.wymagana && <span className="text-[var(--color-text-muted)]"> (opcjonalnie)</span>}
           </span>
         </label>
       ))}
@@ -69,7 +73,7 @@ export default function ZgodyZamowienia({ zgody, onZmiana, disabled = false, prz
           <label key={z.key} className="flex items-start gap-3 text-sm cursor-pointer">
             <input type="checkbox" checked={zgody[z.key]} disabled={disabled} onChange={(e) => onZmiana(z.key, e.target.checked)} aria-required="true" className={pole} />
             <span className="text-[var(--color-text-secondary)]">
-              {z.tekst} <span className="text-[var(--color-error)]" aria-hidden="true">*</span>
+              {z.tekst}
             </span>
           </label>
         ))}

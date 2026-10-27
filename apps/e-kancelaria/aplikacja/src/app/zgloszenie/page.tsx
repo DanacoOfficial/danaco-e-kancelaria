@@ -12,7 +12,7 @@ const KROKI = [
     numer: "01",
     tytul: "Opisz sprawę",
     tresc:
-      "Wybierasz rodzaj sprawy i odpowiadasz na pytania własnymi słowami. Możesz dołączyć pismo z sądu, umowę albo wezwanie do zapłaty. Nie musisz znać przepisów ani nazw procedur.",
+      "Wybierasz rodzaj sprawy i odpowiadasz na pytania własnymi słowami. Możesz dołączyć pismo z sądu, umowę albo wezwanie do zapłaty. Pytania i dokumenty są zalecane, nie obowiązkowe — do zamówienia wystarczy adres e-mail. Nie musisz znać przepisów ani nazw procedur.",
   },
   {
     numer: "02",

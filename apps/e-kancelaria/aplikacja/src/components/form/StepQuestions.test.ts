@@ -24,10 +24,19 @@ describe("StepQuestions — semantyka opcji dla technologii asystujących", () =
     const grupa = elementy(html, "radiogroup");
     expect(grupa).toHaveLength(1);
     expect(grupa[0]).toContain('aria-labelledby="pytanie-etykieta-tryb"');
-    expect(grupa[0]).toContain('aria-required="true"');
+    // Pytania są zalecane, nie wymagane (polecenie Danaco Official 27.10.2026): bez aria-required i bez „*”.
+    expect(grupa[0]).not.toContain("aria-required");
     const opcje = elementy(html, "radio");
     expect(opcje.map((o) => /aria-checked="(true|false)"/.exec(o)?.[1])).toEqual(["false", "true", "false"]);
     expect(html).not.toContain("aria-pressed");
+  });
+
+  it("pytania dotąd wymagane mają dopisek „(zalecane)”, opcjonalne „(opcjonalne)”, nigdzie „*”", () => {
+    const html = render({});
+    expect(html.match(/\(zalecane\)/g)).toHaveLength(2);
+    expect(html.match(/\(opcjonalne\)/g)).toHaveLength(1);
+    expect(html).not.toMatch(/>\s*\*\s*</);
+    expect(html).toContain("Żadne pytanie nie jest obowiązkowe");
   });
 
   it("w grupie radio tylko zaznaczona opcja jest w kolejności Tab (roving tabindex)", () => {

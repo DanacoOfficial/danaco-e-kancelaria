@@ -20,10 +20,10 @@ export default function StepSubtype({
       <h2
         className="text-xl md:text-2xl font-bold mb-2 font-display"
       >
-        Doprecyzuj swoją sprawę
+        Doprecyzuj swoją sprawę <span className="text-sm font-normal text-[var(--color-text-muted)]">(zalecane)</span>
       </h2>
       <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-        Wybierz najbardziej pasujący podtyp.
+        Wybierz najbardziej pasujący podtyp — dopasujemy do niego pytania. Bez wyboru zadamy pytania ogólne.
       </p>
 
       <div className="space-y-2" role="radiogroup" aria-label="Podtyp sprawy">

@@ -15,9 +15,10 @@ describe("walidacja e-maila zamówienia produktu", () => {
     }
   });
 
-  it("używa wzorca z kreatora zgłoszenia", () => {
-    const kreator = readFileSync(join(process.cwd(), "src/app/zgloszenie/Kreator.tsx"), "utf8");
-    expect(kreator).toContain(WZORZEC_EMAIL.toString());
+  it("kreator zgłoszenia sprawdza e-mail tą samą funkcją (ekran płatności, CheckoutDetails)", () => {
+    const kasa = readFileSync(join(process.cwd(), "src/components/form/CheckoutDetails.tsx"), "utf8");
+    expect(kasa).toContain('import { czyPoprawnyEmail } from "@/components/produkty/email-zamowienia"');
+    expect(WZORZEC_EMAIL.test("jan@example.pl")).toBe(true);
   });
 
   it("formularz zamówienia korzysta z tej funkcji, a podczas ładowania oferty pokazuje nieaktywny przycisk", () => {

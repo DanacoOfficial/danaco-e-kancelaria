@@ -9,6 +9,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SubpageHero from "@/components/layout/SubpageHero";
 import LocalCourtCard from "@/components/city/LocalCourtCard";
+import InstytucjeMiasta from "@/components/city/InstytucjeMiasta";
+import { jednostkiMiasta } from "@/lib/jednostki-miasta";
 import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
 
 import { cities, citiesBySlug } from "@/data/cities";
@@ -192,6 +194,7 @@ export default async function CityTopicPage({ params }: PageProps) {
       : `W większych miastach właściwość miejscowa może zależeć od dzielnicy, a przy nakazie zapłaty wiąże sąd wskazany w nakazie. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`;
 
   const cityFaqs = buildCityFaqs(topic, city, sady);
+  const instytucje = await jednostkiMiasta(city.name, topic.slug, topics.findIndex((t) => t.slug === topic.slug));
 
   /* JSON-LD */
   // Poziomy 2 i 3 wskazywaly ten sam adres. Huby kategorii nie istnieja
@@ -428,6 +431,8 @@ export default async function CityTopicPage({ params }: PageProps) {
                 również jest jednolita — {city.nameLocative} zapłacisz tyle samo co w Warszawie
                 czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
               </p>
+
+              <InstytucjeMiasta dane={instytucje} miastoMiejscownik={city.nameLocative} miastoNazwa={city.name} />
 
               {/* Kontekst lokalny (cityProfiles): opis miasta zawsze, sprawy i pytania tylko pasujące do tematu —
                   bez opisu /alimenty/gdansk była w 94% zgodna z /alimenty/bydgoszcz (04.09). */}

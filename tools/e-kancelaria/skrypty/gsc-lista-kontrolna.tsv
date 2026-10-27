@@ -41,9 +41,6 @@ seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-postepowania-adminis
 seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-karny	kodeks: opis do 160 znaków, obraz Open Graph
 seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-pracy	kodeks: opis do 160 znaków, obraz Open Graph
 seo-20261008	src/data/powiazania-tresci.ts	/przepisy/kodeks-rodzinny-i-opiekunczy	kodeks: opis do 160 znaków, obraz Open Graph
-seo-20261008	src/data/powiazania-tresci.ts	/rozmowa	przekierowanie trwałe 308 zamiast 307
-seo-20261008	src/data/powiazania-tresci.ts	/szukaj	przekierowanie trwałe 308 zamiast 307
-seo-20261008	src/data/powiazania-tresci.ts	/wyszukiwarka	przekierowanie trwałe 308 zamiast 307
 seo-gsc-20261008	src/lib/sady-tematu.ts	/alimenty/torun	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
 seo-gsc-20261008	src/lib/sady-tematu.ts	/prawo-pracy/bialystok	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
 seo-gsc-20261008	src/lib/sady-tematu.ts	/prawo-pracy/warszawa	miasto×temat: sądy i wydziały właściwe dla tematu z otwartych danych MS, data aktualizacji z commita
@@ -56,3 +53,77 @@ seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/iii-czp-45-19-prowizja-wczes
 seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/reczkowicz-polska-etpc-neo-krs	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
 seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/rozwod-bez-orzekania-o-winie-linia-orzecznicza	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
 seo-gsc-20261008	src/lib/sady-tematu.ts	/precedensy/klauzule-abuzywne-umowy-kredytowe-linia-tsue-sn	precedens: tło prawne, dalsze orzecznictwo, pytania i odpowiedzi
+seo-20261027	src/lib/mapa-jednostek.ts	/	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/cennik	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/zgloszenie	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/jak-to-dziala	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/uslugi	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/konsultacja	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/przyklad-analizy	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory	strona sprzedażowa/usługowa: lista kontrolna zamiast segmentu 6.xml
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/alimenty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/konsument	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/najem	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/nakaz-zaplaty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/pismo-procesowe	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/rozwod	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/spadek	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/umowa	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/wezwanie-parking	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/windykacja-komornik	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/pomoc/wypowiedzenie-praca	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/odpowiedz-na-wezwanie-do-zaplaty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/odwolanie-od-wypowiedzenia-umowy-o-prace	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/oswiadczenie-o-odrzuceniu-spadku	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/pozew-o-alimenty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/pozew-o-rozwod	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/sprzeciw-od-nakazu-zaplaty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/wniosek-o-przywrocenie-terminu	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/wniosek-o-stwierdzenie-nabycia-spadku	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/wzory/zarzuty-od-nakazu-zaplaty	strona usługowa
+seo-20261027	src/lib/mapa-jednostek.ts	/rozwod/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/rozwod/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/rozwod/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/rozwod/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/rozwod/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/alimenty/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/alimenty/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/alimenty/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/alimenty/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/alimenty/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/nakaz-zaplaty/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/nakaz-zaplaty/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/nakaz-zaplaty/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/nakaz-zaplaty/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/nakaz-zaplaty/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/windykacja/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/windykacja/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/windykacja/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/windykacja/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/windykacja/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/prawo-pracy/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/prawo-pracy/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/prawo-pracy/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/prawo-pracy/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/prawo-pracy/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/spadki/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/spadki/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/spadki/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/spadki/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/spadki/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/pisma-procesowe/warszawa	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/pisma-procesowe/krakow	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/pisma-procesowe/lodz	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/pisma-procesowe/wroclaw	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/pisma-procesowe/poznan	miasto×temat: lokalne sądy, komornicy i jednostki z /instytucje
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/252	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/257	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/2531	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/277	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/276	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/1486	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/1476	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/1496	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/2541	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków
+seo-20261027	src/lib/mapa-jednostek.ts	/instytucje/jednostka/269	TOP instytucje GSC 28 d: segment mapy jednostek, ePUAP bez „/”, tytuł ≤ 60 znaków

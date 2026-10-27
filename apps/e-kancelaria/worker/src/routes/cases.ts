@@ -645,12 +645,14 @@ function komunikatBledu(wynik: unknown): string {
   }
 }
 
-const WYMAGANE_ZGODY = ["regulamin", "owu", "rodo", "zadanieSwiadczenia", "utrataOdstapienia"] as const;
+// Zgoda RODO nie blokuje zakupu (polecenie Danaco Official 27.10.2026): dane do wykonania umowy przetwarzamy
+// na podstawie umowy; zaznaczenie zapisujemy, gdy klient je wyraził.
+const WYMAGANE_ZGODY = ["regulamin", "owu", "zadanieSwiadczenia", "utrataOdstapienia"] as const;
 
 interface Zgody {
   regulamin: true;
   owu: true;
-  rodo: true;
+  rodo: boolean;
   zadanieSwiadczenia: true;
   utrataOdstapienia: true;
   newsletter: boolean;
@@ -667,7 +669,7 @@ export function odczytajZgody(z: Record<string, unknown> | undefined): Zgody | n
   return {
     regulamin: true,
     owu: true,
-    rodo: true,
+    rodo: z.rodo === true,
     zadanieSwiadczenia: true,
     utrataOdstapienia: true,
     newsletter: z.newsletter === true,

@@ -1,6 +1,7 @@
 import { handleCreateCase, handleGetCase, handleUploadFile, handleZapiszDanePisma } from "./routes/cases";
 import { handleTrack, handleLicznik } from "./routes/track";
 import { handleWebhook, ponowPotwierdzeniaZamowien } from "./routes/webhook";
+import { handleStripeWebhook } from "./routes/stripe-webhook";
 import { analyzeCase, przyjmijWynikCli, ponowPowiadomieniaONiepowodzeniu, ponowPowiadomieniaOWyniku } from "./routes/analyze";
 import { trybEngine, zapiszPorownanie, nieudaneBiegiCli, stanZleceniaWProxy } from "./lib/engine-cli";
 import { handleIngest } from "./routes/ingest";
@@ -39,6 +40,7 @@ export interface Env {
   AI: Ai;                      // Cloudflare Workers AI (tylko do embeddingów bge-m3)
   FRONTEND_URL: string;
   WORKER_SECRET: string;
+  STRIPE_WEBHOOK_SECRET_WORKER?: string; // sekret endpointu Stripe → Worker (D12): wrangler secret put STRIPE_WEBHOOK_SECRET_WORKER
   ENGINE_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
   ENGINE_URL?: string;     // adres proxy, np. https://e-kancelaria.app
   PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
@@ -71,6 +73,7 @@ const RATE_LIMITS: Record<string, number> = {
   "/files": 20,
   "/analyze/": 5,
   "/webhook": 50,
+  "/stripe/webhook": 300,
   "/auth/request-link": 5,
   "/track": 120,
   "/licznik": 120,
@@ -318,6 +321,9 @@ const obsluga = {
     // POST /webhook — Stripe event przekazany z Next.js
     else if (path === "/webhook" && request.method === "POST") {
       response = await handleWebhook(request, env, ctx);
+    }
+    else if (path === "/stripe/webhook" && request.method === "POST") {
+      response = await handleStripeWebhook(request, env, ctx);
     }
     // POST /analyze/:caseId — ręczny trigger (wymaga WORKER_SECRET)
     else if (path.startsWith("/analyze/") && request.method === "POST") {

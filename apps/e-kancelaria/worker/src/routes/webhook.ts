@@ -141,7 +141,15 @@ export async function handleWebhook(request: Request, env: Env, ctx: KontekstWyk
   if (!await verifyWorkerSignature(request, rawBody, env)) {
     return new Response("Nieautoryzowany dostęp", { status: 401 });
   }
+  return processStripeEvent(rawBody, env, ctx);
+}
 
+/**
+ * Obsługa zdarzenia Stripe po sprawdzeniu nadawcy — wspólna dla drogi przez witrynę (`POST /webhook`, podpis HMAC
+ * witryny) i drogi wprost ze Stripe (`POST /stripe/webhook`, podpis Stripe-Signature, D12). Idempotencja po `evt_`
+ * w `stripe_zdarzenia`: to samo zdarzenie doręczone obiema drogami wykonuje skutki raz.
+ */
+export async function processStripeEvent(rawBody: string, env: Env, ctx: KontekstWykonania): Promise<Response> {
   let zdarzenie: { id?: string; type?: string; data?: { object?: Obiekt } };
   try {
     zdarzenie = JSON.parse(rawBody) as typeof zdarzenie;

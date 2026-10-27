@@ -6,16 +6,27 @@ import { precedensy } from "@/data/precedensy";
 import { LEGAL_URLS } from "@/data/legal/url-mapping";
 import { PORADY } from "@/data/porady";
 import { dataStrony, dataPrzepisow, dataMiastaTematu, dataMiasta } from "@/lib/daty-zmian";
-import { PRIORYTET_INDEKSACJI } from "@/data/priorytet-indeksacji";
 import { STRONY_POMOCY } from "@/data/landing-pomoc";
 import { WZORY } from "@/data/tresci";
+import { SEGMENTY_JEDNOSTEK, idJednostek, dataDanychJednostek, jednostkiSegmentu } from "@/lib/mapa-jednostek";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
 // Segmenty map witryny — wspólne dla /sitemap/[id].xml i /sitemap-index.xml.
-// 4: hub przepisów i kodeksy, 5: artykuły (osobna mapa od 07.10.2026 — Google nie pobierał artykułów z 4.xml),
-// 6: adresy priorytetowe (jeszcze niezindeksowane i huby; ta sama pozycja może być też w mapie swojej grupy).
-export const SEGMENTY_MAPY = [0, 1, 2, 3, 4, 5, 6];
+// 4: hub przepisów i kodeksy, 5: artykuły, 6: strony sprzedażowe i usługowe (każdy adres tylko w jednym segmencie),
+// 7+: strony jednostek /instytucje/jednostka/<id> (po 5 000 adresów).
+export const SEGMENTY_MAPY = [0, 1, 2, 3, 4, 5, 6, ...SEGMENTY_JEDNOSTEK];
+
+/** Strony sprzedażowe i usługowe (segment 6); lista kontrolna GSC zawiera te same adresy. */
+export const STRONY_SPRZEDAZOWE: { sciezka: string; priority: number; changeFrequency: "weekly" | "monthly" }[] = [
+  { sciezka: "/", priority: 1.0, changeFrequency: "weekly" },
+  { sciezka: "/cennik", priority: 0.9, changeFrequency: "weekly" },
+  { sciezka: "/zgloszenie", priority: 0.9, changeFrequency: "monthly" },
+  { sciezka: "/jak-to-dziala", priority: 0.9, changeFrequency: "monthly" },
+  { sciezka: "/uslugi", priority: 0.9, changeFrequency: "weekly" },
+  { sciezka: "/przyklad-analizy", priority: 0.9, changeFrequency: "monthly" },
+  { sciezka: "/konsultacja", priority: 0.7, changeFrequency: "monthly" },
+];
 
 /** Data zmiany treści adresu z mapy priorytetowej: te same źródła co w mapach swoich grup. */
 export function dataAdresuPriorytetowego(sciezka: string): string {
@@ -39,14 +50,7 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
   // ── 0: Static pages (home, cennik, legal, business, miasta hub, etc.) ──
   if (segmentId === 0) {
     const staticPages: MetadataRoute.Sitemap = [
-      { url: `${BASE}/`,                  lastModified: dataStrony("/"), changeFrequency: "weekly",  priority: 1.0 },
-      { url: `${BASE}/jak-to-dziala`,     lastModified: dataStrony("/jak-to-dziala"), changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/cennik`,            lastModified: dataStrony("/cennik"), changeFrequency: "weekly",  priority: 0.9 },
-      { url: `${BASE}/konsultacja`,       lastModified: dataStrony("/konsultacja"), changeFrequency: "monthly", priority: 0.7 },
       { url: `${BASE}/jakie-sprawy`,      lastModified: dataStrony("/jakie-sprawy"), changeFrequency: "monthly", priority: 0.8 },
-      { url: `${BASE}/uslugi`,            lastModified: dataStrony("/uslugi"), changeFrequency: "weekly",  priority: 0.9 },
-      { url: `${BASE}/przyklad-analizy`,  lastModified: dataStrony("/przyklad-analizy"), changeFrequency: "monthly", priority: 0.9 },
-      { url: `${BASE}/zgloszenie`,        lastModified: dataStrony("/zgloszenie"), changeFrequency: "monthly", priority: 0.9 },
       { url: `${BASE}/legal-atlas`,       lastModified: dataStrony("/legal-atlas"), changeFrequency: "weekly",  priority: 0.95 },
       { url: `${BASE}/instytucje`,        lastModified: dataStrony("/instytucje"), changeFrequency: "monthly", priority: 0.8 },
       { url: `${BASE}/pro-bono`,          lastModified: dataStrony("/pro-bono"), changeFrequency: "monthly", priority: 0.85 },
@@ -66,18 +70,7 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
       priority: entry.priority,
     }));
 
-    // Strony tematów /pomoc/<temat> (wejścia z kampanii i z poradników).
-    const pomoc: MetadataRoute.Sitemap = [
-      { url: `${BASE}/pomoc`, lastModified: dataStrony("/pomoc"), changeFrequency: "monthly", priority: 0.8 },
-      ...STRONY_POMOCY.map((s) => ({
-        url: `${BASE}/pomoc/${s.slug}`,
-        lastModified: dataStrony("/pomoc/[temat]"),
-        changeFrequency: "monthly" as const,
-        priority: 0.8,
-      })),
-    ];
-
-    return [...staticPages, ...pomoc, ...legalPages];
+    return [...staticPages, ...legalPages];
   }
 
   // ── 1: Porady (advice articles — high SEO value, evergreen) ─────────────
@@ -91,14 +84,6 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
         lastModified: dataStrony(`/porady/${p.slug}`),
         changeFrequency: "monthly" as const,
         priority: p.priority,
-      })),
-      // Wzory pism (architektura 12.10.2026, K3): w segmencie porad, żeby nie zmieniać listy map w kontroli GSC i Indexing API.
-      { url: `${BASE}/wzory`, lastModified: dataStrony("/wzory"), changeFrequency: "weekly" as const, priority: 0.85 },
-      ...WZORY.map((w) => ({
-        url: `${BASE}/wzory/${w.slug}`,
-        lastModified: dataStrony("/wzory/[pismo]"),
-        changeFrequency: "monthly" as const,
-        priority: 0.85,
       })),
     ];
   }
@@ -155,8 +140,28 @@ export async function segmentMapy(id: Promise<number> | number): Promise<Metadat
   }
 
   if (segmentId === 6) {
-    return PRIORYTET_INDEKSACJI.map((sciezka) => ({
-      url: `${BASE}${sciezka}`, lastModified: dataAdresuPriorytetowego(sciezka), changeFrequency: "weekly" as const, priority: 0.8,
+    return [
+      ...STRONY_SPRZEDAZOWE.map((s) => ({
+        url: `${BASE}${s.sciezka}`, lastModified: dataStrony(s.sciezka), changeFrequency: s.changeFrequency, priority: s.priority,
+      })),
+      { url: `${BASE}/pomoc`, lastModified: dataStrony("/pomoc"), changeFrequency: "monthly" as const, priority: 0.8 },
+      ...STRONY_POMOCY.map((s) => ({
+        url: `${BASE}/pomoc/${s.slug}`, lastModified: dataStrony("/pomoc/[temat]"), changeFrequency: "monthly" as const, priority: 0.8,
+      })),
+      { url: `${BASE}/wzory`, lastModified: dataStrony("/wzory"), changeFrequency: "weekly" as const, priority: 0.85 },
+      ...WZORY.map((w) => ({
+        url: `${BASE}/wzory/${w.slug}`, lastModified: dataStrony("/wzory/[pismo]"), changeFrequency: "monthly" as const, priority: 0.85,
+      })),
+    ];
+  }
+
+  if (SEGMENTY_JEDNOSTEK.includes(segmentId)) {
+    const [wszystkie, data] = await Promise.all([idJednostek(), dataDanychJednostek()]);
+    return jednostkiSegmentu(wszystkie, segmentId).map((j) => ({
+      url: `${BASE}/instytucje/jednostka/${j.id}`,
+      ...(data ? { lastModified: data } : {}),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     }));
   }
 

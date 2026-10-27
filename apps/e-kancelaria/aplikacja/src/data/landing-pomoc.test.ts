@@ -104,7 +104,7 @@ describe("strony /pomoc/<temat>", () => {
   });
 
   it("strony są w mapie witryny", async () => {
-    const adresy = new Set((await segmentMapy(0)).map((w) => w.url));
+    const adresy = new Set((await segmentMapy(6)).map((w) => w.url));
     expect(adresy.has("https://e-kancelaria.app/pomoc")).toBe(true);
     for (const s of STRONY_POMOCY) expect(adresy.has(`https://e-kancelaria.app/pomoc/${s.slug}`), s.slug).toBe(true);
   });

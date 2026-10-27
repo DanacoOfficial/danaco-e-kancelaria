@@ -21,13 +21,14 @@ import { najpozniej } from "@/lib/daty-zmian";
  *   /sitemap/3.xml — usługi (miasto × temat)
  *   /sitemap/4.xml — przepisy (hub i kodeksy)
  *   /sitemap/5.xml — przepisy (artykuły)
- *   /sitemap/6.xml — adresy priorytetowe (do szybszego zindeksowania)
+ *   /sitemap/6.xml — strony sprzedażowe i usługowe
+ *   /sitemap/7.xml — strony jednostek z repozytorium instytucji
  */
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://e-kancelaria.app";
 
 export const dynamic = "force-static";
-export const revalidate = 3600; // 1h cache
+export const revalidate = 3600; // 1h cache (lastmod segmentu jednostek z repozytorium)
 
 export async function GET() {
   const segments = SEGMENTY_MAPY;

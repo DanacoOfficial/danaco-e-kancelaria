@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { pobierzJednostke, czytelnyZakres, czytelnaFunkcja } from "@/lib/instytucje";
+import { adresSkrytkiEpuap, tytulJednostki } from "@/lib/instytucje-seo";
 
 export const revalidate = 3600;
 
@@ -35,12 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dane = await jednostkaLubBlad(id);
   const opis = `${dane.nazwa} — dane teleadresowe, wydziały, obszar właściwości. Repozytorium instytucji e-kancelaria.app.`;
   const adres = `https://e-kancelaria.app/instytucje/jednostka/${id}`;
+  const tytul = tytulJednostki(dane);
   return {
-    // Długie nazwy sądów i urzędów: bez dopisku witryny, by nazwa nie była ucinana w wynikach.
-    title: dane.nazwa.length > 41 ? { absolute: dane.nazwa } : dane.nazwa,
+    title: tytul.length > 41 ? { absolute: tytul } : tytul,
     description: opis,
     alternates: { canonical: adres },
-    openGraph: { title: dane.nazwa, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website" },
+    openGraph: { title: tytul, description: opis, url: adres, siteName: "e-kancelaria.app", locale: "pl_PL", type: "website" },
   };
 }
 
@@ -102,7 +103,7 @@ export default async function StronaJednostki({ params }: Props) {
                   <Wiersz dt="Faks" dd={j.faks} />
                   <Wiersz dt="E-mail" dd={j.email ? <a href={`mailto:${j.email}`} className="hover:underline">{j.email}</a> : null} />
                   <Wiersz dt="Strona" dd={j.www ? (wwwUrl ? <a href={wwwUrl} rel="nofollow noopener" target="_blank" className="hover:underline">{j.www}</a> : j.www) : null} />
-                  <Wiersz dt="ePUAP" dd={j.epuap} />
+                  <Wiersz dt="ePUAP" dd={adresSkrytkiEpuap(j.epuap)} />
                   <Wiersz dt="NIP" dd={j.nip} />
                   <Wiersz dt="REGON" dd={j.regon} />
                   <Wiersz dt="Jednostka nadrzędna" dd={j.jednostka_nadrzedna ? <Link href={`/instytucje/jednostka/${j.jednostka_nadrzedna.id}`} className="hover:underline">{j.jednostka_nadrzedna.nazwa}</Link> : null} />

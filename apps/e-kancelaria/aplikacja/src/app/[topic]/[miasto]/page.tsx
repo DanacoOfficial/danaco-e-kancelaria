@@ -9,6 +9,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SubpageHero from "@/components/layout/SubpageHero";
 import LocalCourtCard from "@/components/city/LocalCourtCard";
+import InstytucjeMiasta from "@/components/city/InstytucjeMiasta";
+import { jednostkiMiasta } from "@/lib/jednostki-miasta";
 import NearbyCitiesNav from "@/components/city/NearbyCitiesNav";
 
 import { cities, citiesBySlug } from "@/data/cities";
@@ -192,6 +194,7 @@ export default async function CityTopicPage({ params }: PageProps) {
       : `W większych miastach właściwość miejscowa może zależeć od dzielnicy, a przy nakazie zapłaty wiąże sąd wskazany w nakazie. Poniższy sąd obsługuje ${city.name} — sprawdź swoją właściwość przed złożeniem pisma.`;
 
   const cityFaqs = buildCityFaqs(topic, city, sady);
+  const instytucje = await jednostkiMiasta(city.name, topic.slug, topics.findIndex((t) => t.slug === topic.slug));
 
   /* JSON-LD */
   // Poziomy 2 i 3 wskazywaly ten sam adres. Huby kategorii nie istnieja
@@ -298,6 +301,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-sm font-semibold">
                     {topic.filingFeePln === 0 ? "Zwolnione" : `${topic.filingFeePln} zł`}
                   </p>
+                  {topic.filingFeePln > 0 && (
+                    <p className="text-xs text-[var(--color-text-muted)] mt-1">
+                      płatna do sądu, nie do platformy
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -388,6 +396,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                     <tr>
                       <td className="px-5 py-3">
                         Opłata sądowa ({courtLabel.toLowerCase()})
+                        {topic.filingFeePln > 0 && (
+                          <span className="block text-xs text-[var(--color-text-muted)]">
+                            uiszcza ją strona bezpośrednio do sądu, na jego wezwanie — platforma jej nie pobiera
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">
                         {topic.filingFeePln === 0 ? "zwolnione" : `${topic.filingFeePln} zł`}
@@ -416,7 +429,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-bold text-[var(--color-brand-primary)]">
-                        {topic.filingFeePln === 0 ? `${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto` : `${NAJTANSZY_PAKIET_Z_PISMEM.price + topic.filingFeePln} zł (${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto + opłata sądowa)`}
+                        {topic.filingFeePln === 0 ? `${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto` : `${NAJTANSZY_PAKIET_Z_PISMEM.price + topic.filingFeePln} zł (${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto + ${topic.filingFeePln} zł opłaty sądowej płatnej do sądu)`}
                       </td>
                     </tr>
                   </tbody>
@@ -426,8 +439,12 @@ export default async function CityTopicPage({ params }: PageProps) {
                 Koszty są stałe dla całej Polski — opłata sądowa wynika z Ustawy o kosztach sądowych
                 w sprawach cywilnych (UKSC) i nie różni się między miastami. Nasza cena platformy
                 również jest jednolita — {city.nameLocative} zapłacisz tyle samo co w Warszawie
-                czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
+                czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat. Opłaty sądowej platforma
+                nie pobiera — strona uiszcza ją samodzielnie na rachunek sądu, na jego wezwanie albo
+                przy składaniu pisma; w kasie platformy płacisz wyłącznie za analizę i pismo.
               </p>
+
+              <InstytucjeMiasta dane={instytucje} miastoMiejscownik={city.nameLocative} miastoNazwa={city.name} />
 
               {/* Kontekst lokalny (cityProfiles): opis miasta zawsze, sprawy i pytania tylko pasujące do tematu —
                   bez opisu /alimenty/gdansk była w 94% zgodna z /alimenty/bydgoszcz (04.09). */}

@@ -240,19 +240,39 @@ def main():
     if a.porownaj:
         return porownaj(a.wyjscie)
     teraz = datetime.now(timezone.utc)
-    dzien = teraz.date()
-    tryb = a.tryb if a.tryb != "auto" else ("pelna" if dzien.weekday() == 0 else "probka")
     kat = Path(a.wyjscie)
     kat.mkdir(parents=True, exist_ok=True)
+    b = zbierz(a.tryb, kat, teraz)
+    (kat / "wdrozenia-zmian.json").write_text(json.dumps(b["stan_wdrozen"], ensure_ascii=False, indent=1))
+    (kat / f"kontrola-{b['dzien']}.json").write_text(json.dumps(b["wynik"], ensure_ascii=False, indent=1))
+    historia = kat / "historia.tsv"
+    uzupelnij_naglowek(historia, POLA_HISTORII)
+    nowy = not historia.exists()
+    with historia.open("a") as f:
+        if nowy:
+            f.write("\t".join(POLA_HISTORII) + "\n")
+        f.write(b["wiersz_historii"] + "\n")
+    historia_listy = kat / "historia-listy.tsv"
+    nowa = not historia_listy.exists()
+    with historia_listy.open("a") as f:
+        if nowa:
+            f.write("\t".join(POLA_HISTORII_LISTY) + "\n")
+        for w in b["wiersze_listy"]:
+            f.write(w + "\n")
+    print(b["podsumowanie"])
 
+
+def zbierz(tryb, kat, teraz):
+    """Cały pomiar bez zapisu na dysk: wynik JSON, wiersz historii, wiersze historii listy, stan wdrożeń i podsumowanie."""
+    dzien = teraz.date()
+    tryb = tryb if tryb != "auto" else ("pelna" if dzien.weekday() == 0 else "probka")
     T = g.token()
     mapy, adresy = g.adresy_z_map()
     kontrolna = g.lista_kontrolna()
     lista, priorytet = wybierz_adresy(adresy, tryb, [adres_pelny(w["adres"]) for w in kontrolna])
-    plik_stanu = kat / "wdrozenia-zmian.json"
+    plik_stanu = Path(kat) / "wdrozenia-zmian.json"
     stan = json.loads(plik_stanu.read_text()) if plik_stanu.exists() else {}
     g.daty_wdrozen(kontrolna, stan)
-    plik_stanu.write_text(json.dumps(stan, ensure_ascii=False, indent=1))
     wyniki = g.inspekcje(T, lista)
     kat_licz = Counter(w.get("kategoria") or "blad" for w in wyniki)
     pr = set(priorytet)
@@ -294,39 +314,28 @@ def main():
         "strony_fraz_28d": strony_fraz(T, 28, koniec),
         "lista_kontrolna": zmiany,
     }
-    (kat / f"kontrola-{dzien.isoformat()}.json").write_text(json.dumps(wynik, ensure_ascii=False, indent=1))
-
-    historia = kat / "historia.tsv"
-    uzupelnij_naglowek(historia, POLA_HISTORII)
-    nowy = not historia.exists()
-    with historia.open("a") as f:
-        if nowy:
-            f.write("\t".join(POLA_HISTORII) + "\n")
-        wiersz = [dzien.isoformat(), tryb, len(wyniki), kat_licz["zaindeksowana"], kat_licz["nieznany_google"], kat_licz["wykryta_niezindeksowana"],
-                  kat_licz["zeskanowana_niezindeksowana"], sum(v for k, v in kat_licz.items() if k not in ("zaindeksowana", "nieznany_google", "wykryta_niezindeksowana", "zeskanowana_niezindeksowana")),
-                  pr_ind, len(pr), z_bledami, oczekujace, razem7["klik"], razem7["wysw"], razem7["poz"], marka28["wysw"], marka28["poz"], marka28["klik"],
-                  boty.get("blokady_403_429_5xx", ""), boty.get("zadan", ""),
-                  METODA, razem7["ctr"], razem28["klik"], razem28["wysw"], razem28["ctr"], razem28["poz"], marka7["klik"], marka7["wysw"],
-                  pozostale7["klik"], pozostale7["wysw"], typy7["instytucje"]["klik"], typy7["instytucje"]["wysw"],
-                  ",".join(boty.get("brakujace_doby", []))]
-        f.write("\t".join("" if x is None else str(x) for x in wiersz) + "\n")
-    historia_listy = kat / "historia-listy.tsv"
-    nowa = not historia_listy.exists()
-    with historia_listy.open("a") as f:
-        if nowa:
-            f.write("\t".join(POLA_HISTORII_LISTY) + "\n")
-        for nazwa, z in sorted(zmiany.items()):
-            k = z["kategorie"]
-            inne = z["razem"] - sum(k.get(x, 0) for x in ("zaindeksowana", "nieznany_google", "wykryta_niezindeksowana", "zeskanowana_niezindeksowana"))
-            wiersz = [dzien.isoformat(), nazwa, z["wdrozono"], z["dni_od_wdrozenia"], z["razem"], z["zaindeksowane"], z["zeskanowane_po_wdrozeniu"],
-                      k.get("nieznany_google", 0), k.get("wykryta_niezindeksowana", 0), k.get("zeskanowana_niezindeksowana", 0), inne]
-            f.write("\t".join("" if x is None else str(x) for x in wiersz) + "\n")
-    print(f"{dzien} tryb={tryb}: zaindeksowane {kat_licz['zaindeksowana']}/{len(wyniki)}, priorytet (lista kontrolna) {pr_ind}/{len(pr)}; "
+    wiersz = [dzien.isoformat(), tryb, len(wyniki), kat_licz["zaindeksowana"], kat_licz["nieznany_google"], kat_licz["wykryta_niezindeksowana"],
+              kat_licz["zeskanowana_niezindeksowana"], sum(v for k, v in kat_licz.items() if k not in ("zaindeksowana", "nieznany_google", "wykryta_niezindeksowana", "zeskanowana_niezindeksowana")),
+              pr_ind, len(pr), z_bledami, oczekujace, razem7["klik"], razem7["wysw"], razem7["poz"], marka28["wysw"], marka28["poz"], marka28["klik"],
+              boty.get("blokady_403_429_5xx", ""), boty.get("zadan", ""),
+              METODA, razem7["ctr"], razem28["klik"], razem28["wysw"], razem28["ctr"], razem28["poz"], marka7["klik"], marka7["wysw"],
+              pozostale7["klik"], pozostale7["wysw"], typy7["instytucje"]["klik"], typy7["instytucje"]["wysw"],
+              ",".join(boty.get("brakujace_doby", []))]
+    wiersze_listy = []
+    for nazwa, z in sorted(zmiany.items()):
+        k = z["kategorie"]
+        inne = z["razem"] - sum(k.get(x, 0) for x in ("zaindeksowana", "nieznany_google", "wykryta_niezindeksowana", "zeskanowana_niezindeksowana"))
+        wl = [dzien.isoformat(), nazwa, z["wdrozono"], z["dni_od_wdrozenia"], z["razem"], z["zaindeksowane"], z["zeskanowane_po_wdrozeniu"],
+              k.get("nieznany_google", 0), k.get("wykryta_niezindeksowana", 0), k.get("zeskanowana_niezindeksowana", 0), inne]
+        wiersze_listy.append("\t".join("" if x is None else str(x) for x in wl))
+    podsumowanie = (f"{dzien} tryb={tryb}: zaindeksowane {kat_licz['zaindeksowana']}/{len(wyniki)}, priorytet (lista kontrolna) {pr_ind}/{len(pr)}; "
           f"7 d: klik {razem7['klik']}, wyświetlenia {razem7['wysw']}, CTR {razem7['ctr']}%, poz. {razem7['poz']}; "
           f"28 d: klik {razem28['klik']}, wyświetlenia {razem28['wysw']}; marka 28 d: {marka28['wysw']} wyśw., poz. {marka28['poz']}; "
           f"instytucje 7 d: {typy7['instytucje']['klik']}/{typy7['instytucje']['wysw']}; "
           f"blokady robotów Google 7 d {boty.get('blokady_403_429_5xx', 'brak danych')}"
           + (f"; LUKA licznika robotów: {','.join(boty['brakujace_doby'])}" if boty.get("brakujace_doby") else ""))
+    return {"dzien": dzien.isoformat(), "wynik": wynik, "wiersz_historii": "\t".join("" if x is None else str(x) for x in wiersz),
+            "wiersze_listy": wiersze_listy, "stan_wdrozen": stan, "podsumowanie": podsumowanie}
 
 
 if __name__ == "__main__":

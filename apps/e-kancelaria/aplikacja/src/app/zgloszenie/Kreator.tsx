@@ -411,7 +411,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
     const wskazane = nieudane.map((n) => `„${n.nazwa}” (${n.blad})`).join("; ");
     setUploadWarning(failed > 0
       ? `Nie udało się dołączyć ${failed} z ${lacznie} plików${wskazane ? `: ${wskazane}` : ""}. `
-        + `Spróbuj ponownie albo wróć do kroku „${STEP_LABELS[1]}”, aby usunąć je z listy i kontynuować bez nich.`
+        + `Kliknij „Zapłać” ponownie, aby zamówić analizę bez nich, albo wróć do kroku „${STEP_LABELS[1]}” i zmień pliki.`
       : null);
     return failed;
   };
@@ -528,7 +528,8 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
         const sprawa = await saveCaseToWorker(proba > 0);
         if (!sprawa) return;
         const { caseId: id, accessToken } = sprawa;
-        if (await wyslijPliki(id, accessToken) > 0) return;
+        // Nieudany plik zatrzymuje tylko pierwsze kliknięcie (komunikat); kolejne zamawia bez niego — plik nie blokuje zakupu.
+        if (await wyslijPliki(id, accessToken) > 0 && !uploadWarning) return;
 
         const res = await fetch("/api/stripe/checkout", {
           method: "POST",

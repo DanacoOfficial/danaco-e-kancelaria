@@ -85,6 +85,10 @@ describe("SKRYPT_CONSENT_MODE", () => {
   it("ukrywa identyfikatory kliknięcia, gdy brak zgody reklamowej", () => {
     expect(uruchom("").wywolania().some((x) => x[0] === "set" && x[1] === "ads_data_redaction" && x[2] === true)).toBe(true);
   });
+
+  it("przenosi identyfikatory kliknięcia w adresach, gdy brak zgody reklamowej (url_passthrough)", () => {
+    expect(uruchom("").wywolania().some((x) => x[0] === "set" && x[1] === "url_passthrough" && x[2] === true)).toBe(true);
+  });
 });
 
 describe("planTaguGoogle", () => {

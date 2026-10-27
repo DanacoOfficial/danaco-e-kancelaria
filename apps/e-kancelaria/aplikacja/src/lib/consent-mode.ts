@@ -96,6 +96,7 @@ gtag('consent', 'default', {
   wait_for_update: 500
 });
 gtag('set', 'ads_data_redaction', true);
+gtag('set', 'url_passthrough', true);
 (function () {
   function stan(v) {
     var reklamy = v === 'all' ? 'granted' : 'denied';

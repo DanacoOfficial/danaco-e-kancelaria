@@ -298,6 +298,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                   <p className="text-sm font-semibold">
                     {topic.filingFeePln === 0 ? "Zwolnione" : `${topic.filingFeePln} zł`}
                   </p>
+                  {topic.filingFeePln > 0 && (
+                    <p className="text-xs text-[var(--color-text-muted)] mt-1">
+                      płatna do sądu, nie do platformy
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -388,6 +393,11 @@ export default async function CityTopicPage({ params }: PageProps) {
                     <tr>
                       <td className="px-5 py-3">
                         Opłata sądowa ({courtLabel.toLowerCase()})
+                        {topic.filingFeePln > 0 && (
+                          <span className="block text-xs text-[var(--color-text-muted)]">
+                            uiszcza ją strona bezpośrednio do sądu, na jego wezwanie — platforma jej nie pobiera
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-semibold">
                         {topic.filingFeePln === 0 ? "zwolnione" : `${topic.filingFeePln} zł`}
@@ -416,7 +426,7 @@ export default async function CityTopicPage({ params }: PageProps) {
                         Łącznie minimum dla pełnego pisma ({city.nameLocative})
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap font-bold text-[var(--color-brand-primary)]">
-                        {topic.filingFeePln === 0 ? `${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto` : `${NAJTANSZY_PAKIET_Z_PISMEM.price + topic.filingFeePln} zł (${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto + opłata sądowa)`}
+                        {topic.filingFeePln === 0 ? `${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto` : `${NAJTANSZY_PAKIET_Z_PISMEM.price + topic.filingFeePln} zł (${NAJTANSZY_PAKIET_Z_PISMEM.price} zł netto + ${topic.filingFeePln} zł opłaty sądowej płatnej do sądu)`}
                       </td>
                     </tr>
                   </tbody>
@@ -426,7 +436,9 @@ export default async function CityTopicPage({ params }: PageProps) {
                 Koszty są stałe dla całej Polski — opłata sądowa wynika z Ustawy o kosztach sądowych
                 w sprawach cywilnych (UKSC) i nie różni się między miastami. Nasza cena platformy
                 również jest jednolita — {city.nameLocative} zapłacisz tyle samo co w Warszawie
-                czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat.
+                czy Krakowie. Nie pobieramy prowizji ani ukrytych opłat. Opłaty sądowej platforma
+                nie pobiera — strona uiszcza ją samodzielnie na rachunek sądu, na jego wezwanie albo
+                przy składaniu pisma; w kasie platformy płacisz wyłącznie za analizę i pismo.
               </p>
 
               {/* Kontekst lokalny (cityProfiles): opis miasta zawsze, sprawy i pytania tylko pasujące do tematu —

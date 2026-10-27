@@ -60,6 +60,10 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(parametry.get("line_items[0][price_data][product_data][name]")).toContain("Sprawdź sytuację");
     expect(parametry.get("line_items[0][price_data][product_data][description]"))
       .toContain("Cena netto 149,00 zł + VAT 23% 34,27 zł = 183,27 zł brutto");
+    // Kasa w PLN bez przeliczania na EUR (BLIK znika w sesji EUR) i bez jawnej listy metod (P24/konfiguracja konta).
+    expect(parametry.get("adaptive_pricing[enabled]")).toBe("false");
+    expect(parametry.get("line_items[0][price_data][currency]")).toBe("pln");
+    expect([...parametry.keys()].some((k) => k.startsWith("payment_method_types"))).toBe(false);
   });
 
   it("odrzuca samą cenę netto: kasa pobiera cenę brutto z podsumowania", async () => {

@@ -184,6 +184,9 @@ export async function POST(request: NextRequest) {
       // konfiguracja konta Stripe, wiec wpisanie p24 — nieaktywnego na koncie
       // Danaco — odrzucalo kazda sesje. Wydanie produkcyjne z 29.07 rowniez
       // nie mialo tego pola; Stripe dobiera metody z ustawien konta.
+      // Kasa zawsze w PLN: Adaptive Pricing przeliczał sesję na EUR przy wejściu spoza Polski i chował BLIK
+      // (sesja 23.10 b793eeab: bancontact, eps, mb_way, satispay zamiast BLIK).
+      "adaptive_pricing[enabled]": "false",
       "line_items[0][price_data][currency]": "pln",
       "line_items[0][price_data][unit_amount]": String(finalAmount),
       "line_items[0][price_data][product_data][name]": `${nazwaPozycji} — e-kancelaria.app`,

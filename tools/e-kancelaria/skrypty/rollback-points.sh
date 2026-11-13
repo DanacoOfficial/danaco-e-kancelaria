@@ -346,7 +346,7 @@ przywroc() {
 
   # Punkty sprzed zmiany nazw (12.10.2026) mają katalog wydania/ i klucze silnik_*: czyta je wyłącznie stary skrypt (kopia --do KATALOG działa także dla nich).
   if [ -d "$PUNKTY/$ID/wydania" ]; then
-    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh (opis: docs/ZMIANA-NAZW-2026-10.md)"
+    blad "punkt $ID ma układ sprzed zmiany nazw; użyj starego skryptu: git -C $REPO show f274f02:skrypty/punkty-przywracania.sh"
   fi
   if [ "$SKLAD" = engine ]; then
     local rodzaj wyd

@@ -231,7 +231,7 @@ class Obsluga(BaseHTTPRequestHandler):
 
     def _sciezka_zgodna(self) -> None:
         """Dawny adres /silnik/* (Worker sprzed zmiany nazw 2026-10) obsługujemy jak /engine/* do końca okna wydania;
-        alias usuwa krok E instrukcji ZMIANA-NAZW-2026-10 razem z handle /silnik/* w Caddy."""
+        alias zostaje usunięty razem z handle /silnik/* w Caddy."""
         if self.path == "/silnik" or self.path.startswith("/silnik/"):
             self.path = "/engine" + self.path[len("/silnik"):]
 

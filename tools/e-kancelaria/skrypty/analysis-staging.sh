@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Próby staging Danaco Core LexAI Pro (engine analiz + plugin Danaco Core CRS) po wydaniu do staging.
-# Wydanie robi silnik: sudo danaco-managed-deploy --project /danaco-server/danaco-projects/danaco-e-kancelaria
+# Wydanie robi silnik: sudo danaco-managed-deploy --project /srv/projects/danaco-e-kancelaria
 #   --program analysis --stage staging [--ref main]  (deploy/analysis/; produkcja: --stage production --release <wydanie>).
 #
 #   analysis-staging.sh                       stan: wydania staging i produkcji, liczniki, podłączenie
@@ -15,7 +15,7 @@
 # Dawny release-danaco-core-lexai-pro.sh (do P11.7) robił też wydanie i przełączenie; te tryby zastąpił silnik.
 set -euo pipefail
 
-KORZEN=/danaco-server/danaco-projects/danaco-e-kancelaria
+KORZEN=/srv/projects/danaco-e-kancelaria
 SRODOWISKA=$KORZEN/environments
 DANE=$SRODOWISKA/production/data/engine
 PODLACZENIE=$DANE/podlaczenie-staging.json

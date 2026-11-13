@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalacja narzędzi serwera z tools/e-kancelaria/ na danaco-server: jednostki i timery narzędzi (tools/e-kancelaria/systemd:
+# Instalacja narzędzi serwera z tools/e-kancelaria/ na danaco-kvm-gra2: jednostki i timery narzędzi (tools/e-kancelaria/systemd:
 # monitor, szybka kontrola, retencja, kontrola Search Console, licznik Googlebota), rotacja dzienników (logrotate),
 # monitor stanu /usr/local/sbin/danaco-e-kancelaria-monitor.py (tryb pełny i szybki) i retencja plików
 # /usr/local/sbin/danaco-e-kancelaria-retention.py.

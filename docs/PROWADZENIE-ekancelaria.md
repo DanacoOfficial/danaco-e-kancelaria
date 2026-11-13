@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 ---
 
 > **Stan 07.10.2026:** dokument historyczny z okresu danaco-web/danaco-system; ścieżki `/srv/danaco/...`,
-> obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/danaco-server/danaco-projects/danaco-e-kancelaria/README.md`,
+> obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/srv/projects/danaco-e-kancelaria/README.md`,
 > wdrożenie: `PROCEDURA-WDROZENIA.md`, ruch Googlebota: `/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/googlebot/`.
 
 

@@ -29,7 +29,7 @@
 # Punkty leżą w build/rollback-points{,-analysis} (releases/<program>/ należy do silnika).
 set -euo pipefail
 
-KORZEN=/danaco-server/danaco-projects/danaco-e-kancelaria
+KORZEN=/srv/projects/danaco-e-kancelaria
 PP=${PUNKTY_KATALOG:-$KORZEN/build/rollback-points}
 PUNKTY=$PP/punkty
 REL_APL=${PUNKTY_RELEASES:-$KORZEN/releases/website}

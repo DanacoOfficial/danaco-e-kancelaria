@@ -1,7 +1,7 @@
 ---
 name: ekancelaria-procedura-wdrozenia
 description: >-
-  Procedura wydania witryny e-kancelaria.app, konfiguracji serwera i Workera na danaco-server
+  Procedura wydania witryny e-kancelaria.app, konfiguracji serwera i Workera na danaco-kvm-gra2
   (układ /danaco-* po przeprowadzce z danaco-web, 15.09.2026). Kolejność kroków, kontrole
   powdrożeniowe i pułapki. Dokument obiegu wewnętrznego.
 product: Danaco Core CRS
@@ -12,7 +12,7 @@ mark: Danaco Core CRS
 
 # Procedura wdrożenia
 
-Od P11.7 (monorepo, 14.10.2026) projekt to `/danaco-server/danaco-projects/danaco-e-kancelaria`, repozytorium
+Od P11.7 (monorepo, 14.10.2026) projekt to `/srv/projects/danaco-e-kancelaria`, repozytorium
 `danaco-e-kancelaria/repository`, a witrynę, usługi i engine wydaje silnik `danaco-managed-deploy --program`
 (przepisy `deploy/<program>/`, opis `deploy/README.md`). Dawne ścieżki w dalszej części dokumentu: `aplikacja/` →
 `apps/e-kancelaria/aplikacja/`, `worker/` → `apps/e-kancelaria/worker/`, `infrastruktura/<usługa>` →
@@ -22,12 +22,12 @@ Od P11.7 (monorepo, 14.10.2026) projekt to `/danaco-server/danaco-projects/danac
 
 ## 1. Witryna (Next.js standalone)
 
-Źródła: `apps/e-kancelaria/aplikacja` repozytorium. Wydania: `/danaco-server/danaco-projects/danaco-e-kancelaria/releases/website/<data>-<skrót>`,
+Źródła: `apps/e-kancelaria/aplikacja` repozytorium. Wydania: `/srv/projects/danaco-e-kancelaria/releases/website/<data>-<skrót>`,
 działające wskazuje dowiązanie `environments/production/website/current` (usługa `e-kancelaria`, 127.0.0.1:3000). Wydania są
 tylko do odczytu (root); nigdy ich nie edytować.
 
 ```bash
-P=/danaco-server/danaco-projects/danaco-e-kancelaria
+P=/srv/projects/danaco-e-kancelaria
 sudo danaco-managed-deploy --project $P --program website --stage staging                 # z main: kontrole, budowa, instancja próbna 127.0.0.1:4001
 sudo danaco-managed-deploy --project $P --program website --stage production --release <wydanie>   # restart, czyszczenie Cloudflare, kontrola
 sudo danaco-managed-deploy --project $P --program website --stage production --rollback   # powrót do poprzedniego udanego wydania
@@ -35,7 +35,7 @@ danaco-managed-deploy --project $P --program website --check                    
 ```
 
 - Budowa (`deploy/website/steps/build`) idzie wyłącznie z zatwierdzonego commita (`git archive`); `npm ci` na **danaco-nexus**
-  (pamięć `build/zaleznosci`), kontrole i `next build` na danaco-server tym samym node co usługa; nieudana kontrola = brak wydania.
+  (pamięć `build/zaleznosci`), kontrole i `next build` na danaco-kvm-gra2 tym samym node co usługa; nieudana kontrola = brak wydania.
   Plik `WYDANIE` w wydaniu podaje commit, BUILD_ID i wynik kontroli.
 - **Zmienne środowiska.** Usługa czyta `/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env` w czasie działania. Zmienne `NEXT_PUBLIC_*`
   są wkompilowane w budowę — przepis przekazuje do budowy wyłącznie je, z tego samego pliku.
@@ -60,7 +60,7 @@ Repozytorium jest źródłem prawdy dla jednostek i nakładek `.d`: programy (`d
 w danaco-config (`danaco-server-config/services/caddy/server/witryny/`, import wprost z repozytorium konfiguracji).
 
 ```bash
-R=/danaco-server/danaco-projects/danaco-e-kancelaria/repository
+R=/srv/projects/danaco-e-kancelaria/repository
 $R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh               # różnice repozytorium -> /etc (narzędzia)
 $R/tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh --wykonaj     # instalacja, daemon-reload, włączenie timerów
 ```
@@ -93,7 +93,7 @@ dostają zapisu grupy, nawet po `chmod g+w`. Skrypty wydań ustawiają `g=rX`. P
 ## 3. Worker (api.e-kancelaria.app)
 
 Źródła: `danaco-e-kancelaria/repository/apps/e-kancelaria/worker` (wdrożenie: `tools/e-kancelaria/skrypty/release-worker.sh`). Tryb analiz: `ENGINE_TRYB = "wylacznie"` (tylko Claude Code CLI; API Anthropic
-nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-server go nie ma; dostępny token
+nieaktywne). Wdrożenie wymaga tokenu Cloudflare z uprawnieniem Workers (na danaco-kvm-gra2 go nie ma; dostępny token
 `DANACO_CF_API_TOKEN` obejmuje DNS strefy). Budowa i wdrożenie na danaco-nexus:
 
 ```bash

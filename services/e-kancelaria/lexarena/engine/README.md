@@ -43,7 +43,7 @@ Po zmianie kodu wspólnego w LexAI Pro trzeba sprawdzić drugą kopię (ryzyko d
 | `test_konta.py` | `engine/test_konta.py` | bez zmian |
 | `test_code_cli_config.py`, `test_staging.py` | te same pliki | config `e-kancelaria/lexarena`, nagłówek i ścieżki LexAreny, test własnego pliku podłączenia, test migawki config |
 | `test_server.py`, `test_sandbox.py`, `test_izolacja_agentow.py` | fragmenty plików o tych samych nazwach | klasy odmów, czasu resetu, rotacji, zużycia, kroków LexAreny (przepisane na `wykonaj_krok` i HTTP), środowiska CLI, bwrap i izolacji |
-| `testy/polecenia-config/lexarena.json` | `testy/polecenia-config/lexarena.json` | bez zmian (migawka config złożonego na danaco-server; odświeżana po zmianie config w `danaco-config`) |
+| `testy/polecenia-config/lexarena.json` | `testy/polecenia-config/lexarena.json` | bez zmian (migawka config złożonego na danaco-kvm-gra2; odświeżana po zmianie config w `danaco-config`) |
 
 Nie skopiowano: CRS, MCP, akt klienta, pakietów, kolejki priorytetowej, poczty, LibreOffice, `sprawa.py`, `pakiety.py`, `kolejka.py`.
 

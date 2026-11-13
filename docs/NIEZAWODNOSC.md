@@ -98,7 +98,7 @@ Katalog `tools/e-kancelaria/external-monitor/`: skrypt, jednostka i timer (co 5 
 `INSTALACJA.md` z krokami (klucz tunelu SSH zawężony do dwóch portów, poczta nexusa, próby, cofnięcie). Sprawdza stronę,
 `/api/health`, Workera oraz przez tunel SSH generator PDF i engine; alarm mailem po dwóch kolejnych porażkach,
 przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `deploy/<program>/systemd/` ani `tools/e-kancelaria/systemd/`, więc
-`instaluj-infrastrukture.sh` ich nie zainstaluje na danaco-server.
+`instaluj-infrastrukture.sh` ich nie zainstaluje na danaco-kvm-gra2.
 
 ## 5. Kolejność wdrożenia
 
@@ -112,7 +112,7 @@ przypomnienie co 6 godzin, jedna wiadomość o odnowieniu. Pliki nie leżą w `d
 4. **Engine** (danaco-server): `danaco-managed-deploy --project … --program analysis --stage staging`, po zatwierdzeniu `--stage production --release <wydanie>` (restart wyłącznie przy `w_toku 0` i
    `w_kolejce 0`). Po restarcie `GET /stan` ma pola `sloty` i `profile[].zuzycie`; plik `zuzycie-kont.jsonl` powstaje przy
    pierwszym biegu.
-5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-server): `external-monitor/INSTALACJA.md`.
+5. **Monitoring zewnętrzny** (danaco-nexus i jeden wiersz w `authorized_keys` na danaco-kvm-gra2): `external-monitor/INSTALACJA.md`.
 
 Witryna (`apps/e-kancelaria/aplikacja/`) nie zmienia się: nie jest potrzebne nowe wydanie witryny.
 

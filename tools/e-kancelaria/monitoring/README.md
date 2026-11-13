@@ -1,7 +1,7 @@
 # tools/e-kancelaria/monitoring
 
 ## Cel
-Monitor stanu e-kancelaria.app na danaco-server (`monitor_ekancelaria.py`, instalowany jako
+Monitor stanu e-kancelaria.app na danaco-kvm-gra2 (`monitor_ekancelaria.py`, instalowany jako
 `/usr/local/sbin/danaco-e-kancelaria-monitor.py`) i jego testy. Awaria e-kancelarii ma trafić do właściciela jako alarm krytyczny
 z powiadomieniem push w danaco-diagnostic (`https://diagnostyka.danaco-group.pl`), a e-mail jest dodatkiem.
 
@@ -48,7 +48,7 @@ klientom, a awarie samego procesu engine i kolejki wykrywają co minutę kontrol
 ### Kiedy przychodzi push
 Monitor w trybie szybkim zapisuje wynik do
 `/danaco-server/danaco-services/danaco-diagnostic/data/kontrole/e-kancelaria.json` (format: `dane/kontrole/README.md`
-usługi danaco-diagnostic). Usługa diagnostyki na danaco-server zamienia kontrolę w stanie `blad` w alarm krytyczny
+usługi danaco-diagnostic). Usługa diagnostyki na danaco-kvm-gra2 zamienia kontrolę w stanie `blad` w alarm krytyczny
 (obszar „Kontrola aplikacji”), a danaco-nexus wysyła od razu e-mail i powiadomienie push (dociera także wtedy, gdy
 danaco-server nie działa — wtedy przychodzi alarm braku łączności i alarm strony z zewnątrz). Po naprawie, gdy alarm
 nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
@@ -61,7 +61,7 @@ nie wraca przez 3 minuty, przychodzi osobne powiadomienie „Wraca do normy”.
 - Instalacja: `tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh` (podgląd), potem `--wykonaj`.
 
 ## Kto korzysta
-Jednostki `danaco-e-kancelaria-monitor.service` i `danaco-e-kancelaria-monitor-fast.service` (root) na danaco-server, usługa
+Jednostki `danaco-e-kancelaria-monitor.service` i `danaco-e-kancelaria-monitor-fast.service` (root) na danaco-kvm-gra2, usługa
 danaco-diagnostic (czyta wynik trybu szybkiego), właściciel (e-mail i push), koordynator wdrożeń.
 
 ## Wykaz
@@ -71,12 +71,12 @@ danaco-diagnostic (czyta wynik trybu szybkiego), właściciel (e-mail i push), k
 | `monitor_ekancelaria.py` | monitor: tryb pełny (e-mail) i szybki (wynik dla danaco-diagnostic) | agenci e-kancelarii | tak |
 | `test_monitor.py` | testy monitor bez sieci | agenci e-kancelarii | tak |
 
-Stan monitor na serwerze (poza repozytorium): `/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor/` — znaczniki ciszy e-maili, `bieg-engine`
+Stan monitor na serwerze (poza repozytorium): `/srv/projects/danaco-e-kancelaria/environments/production/data/monitor/` — znaczniki ciszy e-maili, `bieg-engine`
 (wynik ostatniego biegu), `bieg.blokada`, `szybka.json` (liczniki potwierdzeń trybu szybkiego), `generator.json`,
 `restarty.json`, `konta-cli`, `ostatni-bieg`.
 
 ## Sprzątanie
-W repozytorium nic nie jest czyszczone automatycznie. Stan w `/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/monitor/` monitor nadpisuje sam;
+W repozytorium nic nie jest czyszczone automatycznie. Stan w `/srv/projects/danaco-e-kancelaria/environments/production/data/monitor/` monitor nadpisuje sam;
 usunięcie `szybka.json` zeruje liczniki potwierdzeń. Wycofanie trybu szybkiego: wyłączyć
 `danaco-e-kancelaria-monitor-fast.timer` i usunąć przez `rm` plik `e-kancelaria.json` z `dane/kontrole/` diagnostyki (inaczej
 jego nieświeży wynik da alarm krytyczny o braku monitor).

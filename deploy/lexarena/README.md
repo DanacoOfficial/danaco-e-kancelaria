@@ -7,7 +7,7 @@ LexArena: produkcja `danaco-e-kancelaria-lexarena` (127.0.0.1:8798) i staging `d
 w `/etc/danaco/secrets/e-kancelaria-app/`.
 
 ## Kto korzysta
-- Silnik wydań: `sudo danaco-managed-deploy --project /danaco-server/danaco-projects/danaco-e-kancelaria --program lexarena …`
+- Silnik wydań: `sudo danaco-managed-deploy --project /srv/projects/danaco-e-kancelaria --program lexarena …`
   (do P11.7 `skrypty/release-danaco-core-lexarena.sh`).
 - Jednostki `systemd/danaco-e-kancelaria-lexarena.service` i `danaco-e-kancelaria-lexarena-staging.service` (czytają pliki env;
   instaluje je `steps/activate`).
@@ -19,7 +19,7 @@ w `/etc/danaco/secrets/e-kancelaria-app/`.
 | `release.conf`, `steps/{build,activate,check}`, `systemd/` | przepis wydania programu `lexarena` (opis `../README.md`) | admin | tak |
 | `konfiguracja.przyklad.env` | nazwy zmiennych z opisowymi wartościami `<...>` dla plików env LexAreny, proxy i engine LexAI Pro (bez sekretów) | sesja wydań | tak |
 
-### Instalacja plików env (sudo, na danaco-server)
+### Instalacja plików env (sudo, na danaco-kvm-gra2)
 Pliki env nie leżą w repozytorium. Zakłada je właściciel albo sesja z `sudo`, bez wypisywania wartości:
 1. `/etc/danaco/secrets/e-kancelaria-app/ekancelaria-lexarena.env` i `ekancelaria-lexarena-staging.env`: zawartość wg
    `konfiguracja.przyklad.env`, prawa jak `ekancelaria-analysis-service.env` (0640, `root:danaco-ekancelaria-lexai-pro`); `LEXARENA_ENGINE_SECRET` generowany

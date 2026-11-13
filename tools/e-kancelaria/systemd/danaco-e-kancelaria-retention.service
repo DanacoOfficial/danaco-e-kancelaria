@@ -1,6 +1,6 @@
 [Unit]
 Description=e-kancelaria.app — retencja danych (RODO): wyniki, przebiegi i sprawy engine, transkrypty CLI, PDF, dzienniki · Danaco Core CRS
-Documentation=file:/danaco-server/danaco-projects/danaco-e-kancelaria/repository/docs/RETENCJA-DANYCH.md
+Documentation=file:/srv/projects/danaco-e-kancelaria/repository/docs/RETENCJA-DANYCH.md
 
 [Service]
 Type=oneshot
@@ -17,4 +17,4 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
-ReadWritePaths=-/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine -/danaco-server/danaco-projects/danaco-e-kancelaria/environments/staging/data/engine -/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/witryna/dokumenty-pdf -/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy -/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/caddy
+ReadWritePaths=-/srv/projects/danaco-e-kancelaria/environments/production/data/engine -/srv/projects/danaco-e-kancelaria/environments/staging/data/engine -/srv/projects/danaco-e-kancelaria/environments/production/data/witryna/dokumenty-pdf -/srv/projects/danaco-e-kancelaria/environments/production/data/analysis-proxy -/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/caddy

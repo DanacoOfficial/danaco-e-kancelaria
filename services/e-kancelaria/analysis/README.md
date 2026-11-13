@@ -30,7 +30,7 @@ prowadzący prace nad engine i plugin.
 | produkcja | `danaco-e-kancelaria-analysis-service` | 8792 | `environments/production/analysis/current` → wydanie | `environments/production/data/engine` |
 
 Wydania (tylko do odczytu, silnik `danaco-managed-deploy --program analysis`, przepis `deploy/analysis/`):
-`/danaco-server/danaco-projects/danaco-e-kancelaria/releases/analysis/<RRRR-MM-DD>-<commit>/services/e-kancelaria/analysis/`
+`/srv/projects/danaco-e-kancelaria/releases/analysis/<RRRR-MM-DD>-<commit>/services/e-kancelaria/analysis/`
 z plikiem `WYDANIE` (wersja, commit, data); rejestr wydań i cofnięcia: `releases/analysis/rollback/releases.tsv`.
 Wyniki analiz kontrolnych: `build/analysis-kontrole/<wydanie>`. Wydania sprzed P11.7 (`releases/danaco-core-lexai-pro/`) i katalog
 cofnięcia z wariantem plugin 2.0.0 (`build/rollback-points-analysis/`, `tools/e-kancelaria/skrypty/rollback-points.sh --engine lista`) zostają do wglądu.
@@ -41,7 +41,7 @@ staging ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne 
 ## Cykl pracy
 1. Prace nad engine i plugin wyłącznie w tym katalogu; testy: `cd engine && python3 -m unittest discover -s . -p 'test_*.py' && python3 -m unittest discover -s testy`.
 2. Commit (i podniesienie `WERSJA`, jeśli zmienia się działanie), potem
-   `sudo danaco-managed-deploy --project /danaco-server/danaco-projects/danaco-e-kancelaria --program analysis --stage staging` —
+   `sudo danaco-managed-deploy --project /srv/projects/danaco-e-kancelaria --program analysis --stage staging` —
    wydanie z `main`, testy, staging na nowym wydaniu, kontrola (`/stan` zgodny z commitem, odpowiedź czatu przez Claude Code CLI).
 3. Sprawdzenie na staging (`tools/e-kancelaria/skrypty/analysis-staging.sh`):
    - `--check-analysis` — pełny bieg plugin na sprawie próbnej (do 30 min), wynik w `build/analysis-kontrole/<wydanie>`;

@@ -3,7 +3,7 @@
 ## Cel
 Cztery programy o rozłącznych cyklach wydań; każdy wydaje silnik z jednego commita repozytorium:
 
-    sudo danaco-managed-deploy --project /danaco-server/danaco-projects/danaco-e-kancelaria --program <program> --stage staging [--ref main]
+    sudo danaco-managed-deploy --project /srv/projects/danaco-e-kancelaria --program <program> --stage staging [--ref main]
     sudo danaco-managed-deploy --project … --program <program> --stage production --release <data>-<skrót>
     sudo danaco-managed-deploy --project … --program <program> --stage production --rollback [--release <wydanie>]
     danaco-managed-deploy --project … --program <program> --check

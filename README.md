@@ -2,11 +2,11 @@
 
 ## Cel
 Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/danaco-e-kancelaria`, gałąź `main`) w układzie monorepo
-(P11.7): witryna i Worker Cloudflare, usługi na danaco-server (proxy, generator PDF, engine LexAI Pro i LexArena),
+(P11.7): witryna i Worker Cloudflare, usługi na danaco-kvm-gra2 (proxy, generator PDF, engine LexAI Pro i LexArena),
 przepisy wydań silnikiem `danaco-managed-deploy --program` i narzędzia serwera.
 
 ## Kto korzysta
-Właściciel, konta admin i agent (praca nad kodem), silnik wydań (`deploy/<program>/` z wydawanego commita), jednostki
+Danaco Official, konta danaco-official i danaco-breakglass (praca nad kodem), silnik wydań (`deploy/<program>/` z wydawanego commita), jednostki
 narzędzi (`tools/e-kancelaria/systemd`).
 
 ## Wykaz

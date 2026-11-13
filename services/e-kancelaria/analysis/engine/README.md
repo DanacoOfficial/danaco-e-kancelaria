@@ -15,7 +15,7 @@ Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/p
 | `engine/server.py` | serwer HTTP: `/analiza`, `/asystent` (tryby `czat` i `wyszukiwanie`), `/poczta`, `/stan`; rotacja kont, cooldowns (także z dzienników zużycia LexAreny), usuwanie markdown z odpowiedzi czatu bez skracania |
 | `agents/<agent>/` | zestawy agentów (od 08.10.2026 zamiast `engine/prompt-*.md`): prompt systemowy i dopiski; opis: `agents/README.md` |
 | `engine/code_cli_config.py` | wiersz polecenia agenta z config Code CLI `e-kancelaria/<agent>` (`danaco-code-cli command`): program, argumenty, zmienne, limit czasu |
-| `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
+| `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-kvm-gra2 |
 | `engine/context_check.py` | context check każdego agenta na mock API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `engine/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, sandbox, polecenia CLI; context check przy `PROBA_KONTEKSTU=1`) |
 | `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `build/rollback-points-analysis/` (do P11.7 `releases/danaco-core-lexai-pro/rollback/`) |

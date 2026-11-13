@@ -1,5 +1,5 @@
 # Testy Danaco Core LexAI Pro: engine analiz e-kancelaria.app i plugin Danaco Core CRS 0.6.6 (KOD-WYDANIA-5, N-7).
-# Python 3.14 jak na danaco-server (usługa i venv plugin).
+# Python 3.14 jak na danaco-kvm-gra2 (usługa i venv plugin).
 name: danaco-core-lexai-pro
 
 on:

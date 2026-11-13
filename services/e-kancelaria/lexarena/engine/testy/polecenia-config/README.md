@@ -1,7 +1,7 @@
 # polecenia-config — migawka polecenia config Code CLI LexAreny
 
 ## Cel
-Wiersz polecenia config `e-kancelaria/lexarena` złożonego przez prawdziwe `danaco-code-cli render` na danaco-server, z podstawionymi
+Wiersz polecenia config `e-kancelaria/lexarena` złożonego przez prawdziwe `danaco-code-cli render` na danaco-kvm-gra2, z podstawionymi
 znacznikami `{PROGRAM}` (program Claude Code) i `{KATALOG}` (katalog konfiguracji config). Mock `engine/mock_code_cli.py` zwraca go
 w odpowiedzi na `danaco-code-cli command e-kancelaria/lexarena`, więc testy działają na realnym kształcie konfiguracji (model, narzędzia, zmienne, `RuntimeMaxSec`).
 

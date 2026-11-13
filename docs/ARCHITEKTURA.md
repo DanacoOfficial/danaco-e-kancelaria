@@ -10,12 +10,12 @@ date: 01.09.2026
 mark: Danaco Core CRS
 ---
 
-> **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-server
+> **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-kvm-gra2
 > (bez WireGuard, danaco-web, danaco-system, nginx): Caddy → aplikacja 3000 i proxy `/engine/*` 3100 → engine
 > `ekancelaria-analysis-service` 127.0.0.1:8792 (kod: składnik `services/e-kancelaria/analysis/` tego repozytorium, wydawany przez staging 8797 na produkcję; opis w `services/e-kancelaria/analysis/README.md`). API Anthropic jest nieaktywne:
 > Worker ma `ENGINE_TRYB="wylacznie"` (ponowienia CLI, bez przejścia na API), a czat avatara i omówienia idą do
 > engine `/asystent`. Konta CLI: profile `/var/lib/ekancelaria-analysis-service/profil-*`. Aktualny układ usług, portów
-> i dzienników: `/danaco-server/danaco-projects/danaco-e-kancelaria/README.md`.
+> i dzienników: `/srv/projects/danaco-e-kancelaria/README.md`.
 
 
 # Architektura engine równoległego

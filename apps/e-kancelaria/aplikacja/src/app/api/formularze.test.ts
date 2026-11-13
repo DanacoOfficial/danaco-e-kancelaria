@@ -75,7 +75,7 @@ describe("kontakt dla mediów bez klucza Resend", () => {
   });
 });
 
-describe("lista oczekujących LexArena", () => {
+describe("lista oczekujących LexArena (UI09)", () => {
   it("nieudany zapis w Workerze nie daje potwierdzenia ani wiadomości", async () => {
     odpowiedzWorkera = 500;
     const odp = await lista(zadanie("lexarena-waitlist", LISTA));

@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 # Katalog dziennika Caddy należy do użytkownika caddy (0750): grupa dodatkowa pozwala czytać go bez sudo.
-# Od 13.10.2026 (licznik Googlebota na koncie projektu): konto projektu danaco-e-kancelaria zamiast admin.
+# F5.1 (13.10.2026): konto projektu danaco-e-kancelaria zamiast admin.
 User=danaco-e-kancelaria
 Group=danaco-e-kancelaria
 SupplementaryGroups=caddy

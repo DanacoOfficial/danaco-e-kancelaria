@@ -8,7 +8,7 @@ indeksacji: ?dpl= z kodem poniżej 400 (regresja reguły 410), błędy /apple-ic
 Do boty-google-dobowo.tsv trafiają kody odpowiedzi dla każdego zweryfikowanego robota Google (Googlebot, AdsBot, Google-InspectionTool i inne);
 403, 429 i 5xx u prawdziwego robota oznaczają blokadę (np. po włączeniu proxy Cloudflare) i są liczone osobno.
 Bez --dzien liczy WSZYSTKIE brakujące doby (do 14 wstecz) aż do wczoraj, np. po przestoju serwera, i ostrzega o luce;
-wiersze liczonej doby zastępują dotychczasowe wiersze tej doby (powtórny bieg nie dubluje doby; ustalenie audytu o liczniku Googlebota po przestoju).
+wiersze liczonej doby zastępują dotychczasowe wiersze tej doby (powtórny bieg nie dubluje doby; SEO-26-8).
 Użycie: licznik-googlebota.py [--dziennik WZORZEC] [--wyjscie KATALOG] [--dzien RRRR-MM-DD]
 """
 import argparse

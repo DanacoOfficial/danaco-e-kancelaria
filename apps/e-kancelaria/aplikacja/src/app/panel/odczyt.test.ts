@@ -3,7 +3,7 @@ import { odczytKonta, odczytListy } from "./odczyt";
 
 const odp = (cialo: unknown, status = 200) => async () => new Response(JSON.stringify(cialo), { status });
 
-describe("odczyt danych panelu", () => {
+describe("odczyt danych panelu (UI06)", () => {
   it("tylko poprawne 200 z pustą tablicą to pusta historia", async () => {
     expect(await odczytListy(odp({ cases: [] }), "cases")).toEqual({ stan: "ok", dane: [] });
   });

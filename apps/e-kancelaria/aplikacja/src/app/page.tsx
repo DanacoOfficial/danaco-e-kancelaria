@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Dane usługi tylko tutaj; organizacja i witryna są w layoucie (dane strukturalne usługi tylko na stronie głównej).
+// Dane usługi tylko tutaj; organizacja i witryna są w layoucie (P-15).
 const legalServiceSchema = {
   "@context": "https://schema.org",
   "@type": "LegalService",
@@ -56,7 +56,7 @@ const legalServiceSchema = {
   name: "e-kancelaria.app",
   description: "Kancelaria pomocy prawnej online — analiza dokumentów, strategia działania i gotowe pisma procesowe",
   serviceType: ["Analiza prawna online", "Projekt pisma procesowego", "Baza przepisów DanacoLex"],
-  // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela: nazwy alternatywne, tematy i zasięg w danych strukturalnych, 12.10.2026): nazwy alternatywne, tematy i zasięg.
+  // Frazy w danych strukturalnych, nie w treści strony (decyzja właściciela R47): nazwy alternatywne, tematy i zasięg.
   alternateName: ["Kancelaria pomocy prawnej online", "Pomoc prawna online", "Analiza prawna online"],
   slogan: "Kancelaria pomocy prawnej online",
   knowsAbout: ["sprzeciw od nakazu zapłaty", "pozew o rozwód", "pozew o zapłatę", "pozew o alimenty", "odrzucenie spadku", "zachowek", "odwołanie od wypowiedzenia",

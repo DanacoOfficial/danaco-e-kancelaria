@@ -1,4 +1,4 @@
-"""Testy wyslij_poczte: naglowek Reply-To z adresu nadawcy formularza (wiadomości z formularzy przez proxy z Reply-To)."""
+"""Testy wyslij_poczte: naglowek Reply-To z adresu nadawcy formularza (BACK-12)."""
 
 import unittest
 from unittest import mock

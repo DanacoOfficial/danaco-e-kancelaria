@@ -185,7 +185,7 @@ przechodzeniu tabulatorem pierścień nie nadąża za ogniskiem.</div>
 {e(R["gdzie"])}. Pokrywają {e(R["co_pokrywaja"])}; nie pokrywają {e(R["czego_nie_pokrywaja"])}.</p>
 <ol class="zasady">{lista("redukcja")}</ol>
 <div class="uwaga uwaga--blad">Trzecia reguła jest tu najważniejsza i wynika wprost z ustalenia
-z tablicy „Warstwy i kolejność nakładania”: nagłówek strony cennika startuje z zerowym kryciem i czeka na skrypt.
+z tablicy B · 06: nagłówek strony cennika startuje z zerowym kryciem i czeka na skrypt.
 Wyłączenie ruchu nie może wyłączyć treści — element, który bez animacji zostaje przezroczysty,
 jest ukryty, nie animowany.</div>
 </section>
@@ -199,7 +199,7 @@ jest ukryty, nie animowany.</div>
 <div class="nad">Tokeny</div><h2>Cztery czasy, trzy krzywe, jedna reguła</h2>
 <div class="blok-css"><pre>{e(css())}</pre>
 <div class="stopka">{ZNAK_C}<span>Rozdział 5.4 — wskazanie ogniska z rozdziału 4.4,
-warstwy z 4.3, stan spoczynku z tablicy „Warstwy i kolejność nakładania”.</span></div></div>
+warstwy z 4.3, stan spoczynku z tablicy B · 06.</span></div></div>
 </section>
 
 {metryczka(U, "ruch/ustalenia.json")}

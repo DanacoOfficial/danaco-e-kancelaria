@@ -3,7 +3,7 @@ import { wylogujWWorkerze } from "./wylogowanie";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("wylogowanie", () => {
+describe("wylogowanie (UI08)", () => {
   it("2xx potwierdza wylogowanie", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ok: true })));
     expect(await wylogujWWorkerze()).toBeNull();

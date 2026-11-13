@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { BASE_PLANS } from "@/data/plans";
 
-// Strony w src/app poza poradnikami: zdania z ceną „od 149 zł” nie mogą obiecywać pisma bez jego ceny (ustalenie audytu o cenach w treściach stron).
+// Strony w src/app poza poradnikami: zdania z ceną „od 149 zł” nie mogą obiecywać pisma bez jego ceny (UI05).
 function strony(katalog: string): string[] {
   return readdirSync(katalog).flatMap((n) => {
     const p = path.join(katalog, n);
@@ -12,7 +12,7 @@ function strony(katalog: string): string[] {
   });
 }
 
-describe("ceny w treściach stron zgodne z katalogiem pakietów", () => {
+describe("ceny w treściach stron zgodne z katalogiem pakietów (UI05)", () => {
   const basic = BASE_PLANS.find((p) => p.id === "basic")!;
   const pro = BASE_PLANS.find((p) => p.id === "pro")!;
 

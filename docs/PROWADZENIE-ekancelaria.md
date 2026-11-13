@@ -60,9 +60,9 @@ piec zawieszonych spraw przeliczonych + konta, baza LEX w engine, strefa `/przep
 (6 kodeksow, 73 art.), strefa konta osiagalna, polityka prywatnosci, zastrzezenia YMYL
 na poradnikach, tytuly 143->8, wlasciwosc sadu, limity zalacznikow, procedura wdrozenia.
 
-Czeka na Operatora: identyfikator GA4, panel Stripe, decyzja Demo/premium,
-tresc wiadomosci do 2 klientow, polozenie danych, limit Workera, token
-hostingu, kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
+Czeka na Operatora: identyfikator GA4 (A1), panel Stripe (A3), decyzja Demo/premium (A2),
+tresc wiadomosci do 2 klientow (A5), polozenie danych (E4), limit Workera (E5), token
+hostingu (E6), kwoty i sygnatury prawne F1/F3/F4 i pelne F2 (weryfikacja prawnika).
 
 Po punkcie kontrolnym obserwacji D-4: reszta nurtu D i skalowanie stron miejskich.
 

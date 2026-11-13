@@ -1,4 +1,4 @@
-# Testy Danaco Core LexAI Pro: engine analiz e-kancelaria.app i plugin Danaco Core CRS 0.6.6 (testy silnika i wtyczki, wprowadzenie CI w GitHub Actions).
+# Testy Danaco Core LexAI Pro: engine analiz e-kancelaria.app i plugin Danaco Core CRS 0.6.6 (KOD-WYDANIA-5, N-7).
 # Python 3.14 jak na danaco-server (usługa i venv plugin).
 name: danaco-core-lexai-pro
 
@@ -24,7 +24,7 @@ jobs:
       - name: Rotacja kont, klasyfikacja odmów, scalanie zleceń, HTTP (bez CLI i sieci)
         run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis/engine -p 'test_*.py' -v
       # Katalog testy/ nie jest pakietem (bez __init__.py), więc discovery od engine go pomija: osobny krok,
-      # ten sam co w deploy/analysis/steps/build (audyt 08.10.2026, ustalenie o pomijaniu katalogu testy/; do przejścia projektu na układ monorepo release-danaco-core-lexai-pro.sh).
+      # ten sam co w deploy/analysis/steps/build (audyt 08.10.2026, OPS-05; do P11.7 release-danaco-core-lexai-pro.sh).
       - name: Kolejka, zakres pakietów i nagłówek sprawy (engine/testy)
         run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis/engine/testy -p 'test_*.py' -v
 

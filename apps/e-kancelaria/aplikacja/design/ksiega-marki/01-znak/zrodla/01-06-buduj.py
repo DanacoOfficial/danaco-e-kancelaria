@@ -105,7 +105,7 @@ td.szara{color:var(--tekst3);font-size:12.5px}
 <p class="podpis" style="font-size:12.5px;color:var(--tekst3);margin-top:14px;text-align:center">
 Najwęższy prześwit leży w punkcie ({POL["x_j"]}, {POL["y_j"]}) — w miejscu, gdzie ramię litery
 „k” schodzi do jej nogi. Ma {NAJW} jednostki szerokości.</p></div>
-<div class="uwaga uwaga--blad"><b>Poprawka do tablicy „Konstrukcja znaku i wielkości minimalne”.</b>
+<div class="uwaga uwaga--blad"><b>Poprawka do tablicy C · 01.</b>
 Minimum offsetowe wyliczyłem tam na {WYM["minima"][3]["wielkosc"]:g} mm z wysokości litery „e”.
 Pomiar prześwitu pokazuje, że to za mało: przy tej wielkości najwęższy kanał ma
 {NAJW / 50.2 * WYM["minima"][3]["wielkosc"]:.3f} mm, a offset zamyka kanały poniżej mniej więcej
@@ -154,7 +154,7 @@ Wpis wchodzi do rejestru rozbieżności.</div>
 #
 # pierwsza wersja pomiaru liczyła serie białych pikseli w wierszach
 # i dawała 1 piksel — łapała wygładzone krawędzie zamiast prawdziwych kanałów</pre>
-<div class="stopka">{ZNAK_C}<span>Rozdział 1.6 — poprawia minimum offsetowe z tablicy „Konstrukcja znaku i wielkości minimalne”;
+<div class="stopka">{ZNAK_C}<span>Rozdział 1.6 — poprawia minimum offsetowe z tablicy C · 01;
 warianty jednobarwne z rozdziału 1.3.</span></div></div>
 </section>
 

@@ -10,13 +10,13 @@ subsumpcje, draft_pisma, audit_wynik, ...) DanacoIndex automatycznie wywołuje
 ten moduł, który silently regeneruje cztery artefakty:
 
   1. **dashboard.html** — interaktywna mapa sprawy (HTML w przeglądarce)
-     Generator: skrypty/generator_dashboard.py (legacy v8.2.1, działa na architekturze workflow-driven (6 modułów Danaco))
+     Generator: skrypty/generator_dashboard.py (legacy v8.2.1, działa na A2)
   
   2. **MAPA_AKT.md** — mapa akt (markdown, esencja sprawy)
-     Generator: natywny dla architektury workflow-driven (ta funkcja niżej)
+     Generator: natywny A2 (ta funkcja niżej)
   
   3. **KARTA_KONTROLNA.md** — karta kontrolna teczki
-     Generator: natywny dla architektury workflow-driven (ta funkcja niżej)
+     Generator: natywny A2 (ta funkcja niżej)
 
 Komponenty meta (znacznik_czasu, etap, numer_punktu_kontrolnego) NIE wyzwalają
 regeneracji — to tylko bookkeeping.
@@ -138,7 +138,7 @@ def regeneruj_mape_akt(root: str, sygnatura: str, silent: bool = True) -> bool:
     except Exception:
         dashboard_ok = False
     
-    # 2. MAPA_AKT.md — natywny generator architektury workflow-driven
+    # 2. MAPA_AKT.md — natywny generator A2
     md_ok = _generuj_mape_akt_md(root, sygnatura)
     
     return dashboard_ok or md_ok
@@ -316,7 +316,7 @@ def regeneruj_karte_kontrolna(root: str, sygnatura: str, silent: bool = True) ->
                 'gate5': 'Gate 5 — ZARZUTY APELACYJNE',
             }[nazwa]
             gate_dict = audit.get(nazwa, {})
-            # Gate 5 może w ogóle nie istnieć (gdy operator pominął kreator zarzutów apelacyjnych (DanacoZarzuty) dla
+            # Gate 5 może w ogóle nie istnieć (gdy operator pominął R3 dla
             # niezaskarżeniowego profilu) — wtedy traktujemy jako OK (nieaktywne)
             if not gate_dict and nazwa == 'gate5':
                 continue

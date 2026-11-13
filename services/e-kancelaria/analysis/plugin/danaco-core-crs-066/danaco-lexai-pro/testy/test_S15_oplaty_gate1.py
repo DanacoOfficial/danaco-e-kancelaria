@@ -1,7 +1,7 @@
 """
-Test regresyjny sprintu zamknięcia pozostałych luk audytu — DanacoKoszty w Gate 1 (luka DanacoKoszty w Gate 1, v8.3.15).
+Test regresyjny S15 — DanacoKoszty w Gate 1 (W5, v8.3.15).
 
-Zamyka lukę „DanacoKoszty w Gate 1”: DanacoKoszty (455 linii kalkulatora UKSC) istniał, ale
+Zamyka lukę W5: DanacoKoszty (455 linii kalkulatora UKSC) istniał, ale
 nie był wpięty w Audit. Po v8.3.15 Gate 1 wywołuje DanacoKoszty informacyjnie:
 
 - Brak pola oplata_uiszczona ani wniosek_o_zwolnienie_z_kosztow → ostrzeżenie

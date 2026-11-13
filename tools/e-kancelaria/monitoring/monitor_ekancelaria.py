@@ -39,10 +39,10 @@ ODSTEP_BIEGU_S = 900
 ODSTEP_BIEGU_PO_BLEDZIE_S = 300
 ASYSTENT_ENGINE = "http://127.0.0.1:8792/asystent"
 _KAT_SEKRETOW = "/etc/danaco/secrets/e-kancelaria-app"
-# Plik sekretów usługi analiz (nazwa pliku bez zmian przy zmianie nazw jednostek na danaco-e-kancelaria-*; dawne nazwy -engine/-silnik usunięte po przełączeniu).
+# Plik sekretów usługi analiz (nazwa pliku bez zmian w P10.3; dawne nazwy -engine/-silnik usunięte po przełączeniu).
 ENV_ANALIZ_CLI = f"{_KAT_SEKRETOW}/ekancelaria-analysis-service.env"
 _KAT_KONFIGURACJI = "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/config"
-# ścieżki danych (bez sekretów); wartości z tego pliku wygrywają; dawna nazwa pliku do końca przełączenia (etap zamknięcia planu zmiany nazw)
+# ścieżki danych (bez sekretów); wartości z tego pliku wygrywają; dawna nazwa pliku do końca przełączenia (E13)
 ENV_SCIEZKI_ENGINE = next((p for p in (f"{_KAT_KONFIGURACJI}/sciezki-engine.env", f"{_KAT_KONFIGURACJI}/sciezki-silnik.env")
                            if os.path.exists(p)), f"{_KAT_KONFIGURACJI}/sciezki-engine.env")
 # Wiersz polecenia kontroli kont (program, model, ustawienia, zmienne) pochodzi z config Code CLI w danaco-config.
@@ -67,7 +67,7 @@ OKNO_BLEDOW_WORKERA_S = 3600
 ENV_WITRYNY = "/etc/danaco/secrets/e-kancelaria-app/ekancelaria.env"
 WORKER = "https://api.e-kancelaria.app"
 _KAT_DZIENNIKOW = "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production"
-# Dziennik proxy analiz: nazwa według słownika, a do końca przełączenia (etap zamknięcia planu zmiany nazw) także dawne nazwy i katalog `mosty`.
+# Dziennik proxy analiz: nazwa według słownika, a do końca przełączenia (E13) także dawne nazwy i katalog `mosty`.
 DZIENNIK_PROXY = next((p for p in (f"{_KAT_DZIENNIKOW}/proxy/ekancelaria-analysis-proxy.log",
                                    f"{_KAT_DZIENNIKOW}/proxy/ekancelaria-engine-proxy.log",
                                    f"{_KAT_DZIENNIKOW}/mosty/ekancelaria-most.log") if os.path.exists(p)),
@@ -103,7 +103,7 @@ USLUGI = [
     "danaco-lex-repo", "danaco-caddy", "danaco-postgresql-18",
 ]
 # Dawne nazwy jednostek: usługa liczy się jako działająca, gdy działa jednostka pod nową albo pod dawną nazwą.
-# Jednostki e-kancelarii mają od zmiany nazw jednostek (14.10.2026) wyłącznie nazwy danaco-e-kancelaria-* (jedno okno, bez aliasów).
+# Jednostki e-kancelarii mają od P10.3 (14.10.2026) wyłącznie nazwy danaco-e-kancelaria-* (jedno okno, bez aliasów).
 DAWNE_NAZWY = {
     "danaco-lex-mcp-ekancelaria": ("danaco-lex-most-ekancelaria",),
     "danaco-lex-query": ("danaco-lex-zapytania",),
@@ -128,7 +128,7 @@ def pobierz(adres, cialo=None, limit=25, naglowki=None):
         with urllib.request.urlopen(zad, timeout=limit) as odp:
             return odp.status, odp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as blad:
-        # Zapis przyczyny nieudanego biegu (23.10.2026): treść błędu niesie kod i opis engine (np. 503 z /asystent) — trafia do alarmu.
+        # N3 (23.10.2026): treść błędu niesie kod i opis engine (np. 503 z /asystent) — trafia do alarmu.
         try:
             return blad.code, blad.read(20_000).decode("utf-8", "replace")
         except OSError:
@@ -464,7 +464,7 @@ def kontrola_zasobow(sprawy):
 
 
 def kontrola_systemu(sprawy):
-    """Swap i oczekujący restart po aktualizacji jądra (ustalenie o stanie swapu i oczekującym restarcie)."""
+    """Swap i oczekujący restart po aktualizacji jądra (INFRA-6)."""
     pamiec = {}
     with open("/proc/meminfo", encoding="utf-8") as f:
         for wiersz in f:
@@ -580,7 +580,7 @@ WAZNOSC_WYNIKU_S = 300
 PROG_POTWIERDZEN = 2
 # Kolejka stoi, gdy analizy czekają, a żadna nie jest w toku, przez 5 kolejnych przebiegów (5 min).
 PROGI_POTWIERDZEN = {"kolejka": 5}
-# Ważność ostatniego pomiaru kontroli (audyt 08.10.2026, ustalenie o utracie obserwacji): kontrola, która tyle czasu nie dała wyniku
+# Ważność ostatniego pomiaru kontroli (audyt 08.10.2026, OPS-07): kontrola, która tyle czasu nie dała wyniku
 # (np. /internal/sprawy odpowiada 401 albo 500 przy zielonym /health), jest zgłaszana jako utrata obserwacji,
 # zamiast powtarzać stare „ok”. Próbny bieg idzie co ODSTEP_BIEGU_S, więc ma dłuższą ważność.
 WAZNOSC_POMIARU_S = 15 * 60
@@ -769,7 +769,7 @@ def kontrole_szybkie(pamiec, teraz):
 def potwierdz(wyniki, pamiec, teraz):
     """Kontrole dla danaco-diagnostic: `blad` po wymaganej liczbie kolejnych nieudanych przebiegów, poza tym `ok`.
     Kontrola nierozstrzygnięta w tym przebiegu zachowuje poprzedni werdykt, ale najwyżej przez WAZNOSC_POMIARU_S
-    od ostatniego pomiaru: potem jest zgłaszana jako utrata obserwacji (ustalenie audytu 08.10.2026)."""
+    od ostatniego pomiaru: potem jest zgłaszana jako utrata obserwacji (OPS-07)."""
     liczniki = pamiec.setdefault("liczniki", {})
     for klucz, (nazwa, problem) in wyniki.items():
         if problem is None:

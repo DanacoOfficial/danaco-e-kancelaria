@@ -1,5 +1,5 @@
 // Anulowanie subskrypcji w Stripe — wspólne dla webhooka witryny i trasy wewnętrznej wołanej przez Worker
-// (decyzja z audytu 26.10.2026: zdarzenia Stripe wprost do Workera; klucz Stripe jest wyłącznie w witrynie).
+// (D12: zdarzenia Stripe wprost do Workera; klucz Stripe jest wyłącznie w witrynie).
 export const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
 
 export type Relation = "related" | "unrelated" | "error";

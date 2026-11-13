@@ -279,7 +279,7 @@ export async function handleTerminKonsultacji(id: string, request: Request, env:
     .filter((t): t is string => typeof t === "string" && !Number.isNaN(Date.parse(t)) && Date.parse(t) > Date.now())
     .slice(0, 3);
   const forma = FORMY.includes(body.forma as typeof FORMY[number]) ? body.forma as string : "";
-  // Forma pisemna nie wymaga terminu: odpowiedź przychodzi e-mailem (ustalenie audytu z 19.10.2026: strona terminu konsultacji).
+  // Forma pisemna nie wymaga terminu: odpowiedź przychodzi e-mailem (KONW-6).
   if (!forma || (!terminy.length && forma !== "pisemna")) {
     return json({ error: "Podaj co najmniej jeden przyszły termin i formę konsultacji", kod: "brak_terminu" }, 400);
   }

@@ -1,5 +1,5 @@
 """
-Testy: korelacje krossdok w compas.py + integracja DanacoProc z workflow.
+Testy S5: korelacje krossdok w compas.py + integracja DanacoProc z workflow.
 
 Pokrywa:
 - waliduj_korelacje_entity_tracking (Operacja A)

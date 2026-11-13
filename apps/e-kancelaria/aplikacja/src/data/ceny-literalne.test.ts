@@ -5,7 +5,7 @@ import { ADDONS, BASE_PLANS, PREMIUM_PLAN, ROZBUDOWA_ANALIZY, planPoId } from ".
 import { faqItems } from "./faq";
 import { CENY_DOKUPIEN } from "../../../worker/src/lib/oferta";
 
-// Zgłoszenia audytu sprzedaży z 09.10.2026 (cena rozbudowy analizy, ceny w FAQ): cena wpisana tekstem obok nazwy produktu musi być ceną z katalogu (plans.ts i Worker).
+// SALES-01/02: cena wpisana tekstem obok nazwy produktu musi być ceną z katalogu (plans.ts i Worker).
 const SRC = join(__dirname, "..");
 
 function pliki(katalog: string): string[] {
@@ -75,7 +75,7 @@ describe("ceny wpisane tekstem zgodne z katalogiem", () => {
   });
 });
 
-// Zgłoszenie audytu z 19.10.2026 o cenach zaszytych w stronach: ceny pakietów w kodzie witryny pochodzą z data/plans.ts, nie z literałów.
+// SPRZ-10: ceny pakietów w kodzie witryny pochodzą z data/plans.ts, nie z literałów.
 const CENY_PAKIETOW_W_TEKSCIE = ["basic", "pro", "pakiet-sprawy"].map((id) => planPoId(id).price).join("|");
 const LITERAL_CENY = new RegExp(`(od )?(${CENY_PAKIETOW_W_TEKSCIE}) zł|price: (${["basic", "pro"].map((id) => planPoId(id).price).join("|")})\\b`, "g");
 

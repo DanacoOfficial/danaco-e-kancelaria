@@ -1100,7 +1100,7 @@ export default function Wyszukiwarka({ zapytaniePoczatkowe }: { zapytaniePoczatk
                             {k.autor && <span className="text-[var(--color-text-muted)]"> · {k.autor}</span>}
                           </p>
                         </div>
-                        {/* Pełna treść tylko z doczytu dopasowanego do tego trafienia (ustalenie audytu o doczycie dopasowanym do trafienia). */}
+                        {/* Pełna treść tylko z doczytu dopasowanego do tego trafienia (INT-07-03). */}
                         {k.tresc_pelna && !k.brak_pelnej ? (
                           <Tresc
                             tekst={k.tresc_pelna}

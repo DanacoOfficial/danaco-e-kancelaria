@@ -436,7 +436,7 @@ function ZgloszeniePage({ konto }: { konto?: KontoKreatora }) {
   // weryfikacji, więc kreator zakłada wtedy nową (wymusNowa — po odmowie kasy dla zapisanej sprawy).
   const saveCaseToWorker = async (wymusNowa = false): Promise<{ caseId: string; accessToken: string } | null> => {
     // Zmiana opisu, kategorii albo listy plików po pierwszym zapisie nie trafiała do sprawy w Workerze,
-    // a płatność uruchamiała analizę starej treści (szkic zgłoszenia wznawiany tylko przy niezmienionej treści): zmieniona treść zakłada nową sprawę.
+    // a płatność uruchamiała analizę starej treści (UI02): zmieniona treść zakłada nową sprawę.
     let tresc = odciskTresci({
       categoryId: kategoria, subtypeId, answers: odpowiedziSprawy, email,
       pliki: files.map((u) => ({ name: u.file.name, size: u.file.size, lastModified: u.file.lastModified, description: u.description })),

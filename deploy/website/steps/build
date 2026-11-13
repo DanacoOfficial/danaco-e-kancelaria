@@ -30,11 +30,11 @@ krok() { printf '\n== website/build: %s\n' "$1"; }
 krok "1. daty zmian z historii commita ${DANACO_COMMIT:0:8}"
 # daty-zmian.mjs czyta historię git: drzewo commita dostaje repozytorium i indeks tego commita (bez plików z dysku).
 GD=$(git -C "$REPO" rev-parse --absolute-git-dir)
-# Plik indeksu w build/ projektu (TMPDIR konta wydań pod sudo bywa nieustawiony albo cudzy — grupa B przejścia na układ monorepo: jednostki, Caddy i rejestry).
+# Plik indeksu w build/ projektu (TMPDIR konta wydań pod sudo bywa nieustawiony albo cudzy — P11 grupa B).
 mkdir -p "$P/build"
 # Własny katalog tymczasowy budowy: odziedziczony TMPDIR (np. …/accounts/root/tmp, 0700 root) jest dla konta wydań
 # niezapisywalny, a vitest 5 zakłada w os.tmpdir() katalog <losowy>/ssr przed załadowaniem plików testów
-# (EACCES → wszystkie pliki *.test.ts „0 test”, okno przejścia na układ monorepo 14.10.2026). Node i next build też piszą do os.tmpdir().
+# (EACCES → wszystkie pliki *.test.ts „0 test”, okno P11.7 14.10.2026). Node i next build też piszą do os.tmpdir().
 TMPDIR=$(mktemp -d "$P/build/website-tmp.XXXXXX")
 export TMPDIR
 trap '"$KOSZ_RM" -rf -- "$TMPDIR" >/dev/null 2>&1 || true' EXIT
@@ -107,10 +107,10 @@ krok "5. złożenie wydania"
 mkdir -p "$WYJSCIE/.next"
 rsync -a "$APL/.next/standalone/" "$WYJSCIE/"
 rsync -a "$APL/.next/static" "$WYJSCIE/.next/"
-# Pliki /_next/static wydań z ostatnich 7 dni (układ 12.2.1: environments/<etap>/releases/website, wydania sprzed przejścia na układ monorepo
+# Pliki /_next/static wydań z ostatnich 7 dni (układ 12.2.1: environments/<etap>/releases/website, wydania sprzed P11.7
 # w build/legacy-releases/e-kancelaria; dawny układ releases/ do przebudowy projektu): strony z pamięci Cloudflare
 # i Google odwołują się do starych skrótów, a bez nich dostawały 404 (GSC 10.10). Nazwy zawierają skrót treści, więc
-# --ignore-existing niczego nie nadpisuje; okno liczy się po czasie modyfikacji plików (ustalenie audytu: katalog .next/static po scaleniu dziedziczył czas ostatniego źródła i wydanie wypadało z okna wcześniej niż po 7 dniach).
+# --ignore-existing niczego nie nadpisuje; okno liczy się po czasie modyfikacji plików (audyt W2-09).
 for ZS in "$P"/environments/*/releases/website/20*/.next/static "$P"/build/legacy-releases/e-kancelaria/20*/.next/static \
 	"$P"/releases/website/20*/.next/static "$P"/releases/e-kancelaria/20*/.next/static; do
 	[ -d "$ZS" ] || continue

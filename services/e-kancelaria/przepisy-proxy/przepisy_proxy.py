@@ -31,12 +31,12 @@ PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
 # Limity czasu 8/25 s (bylo 3/6 s): mediana wyszukiwania w API LEX to ~5,5 s, a odczyt
 # przepisu pod obciazeniem bazy przekraczal 3 s — proxy odpowiadal 504, choc API konczylo
 # prace (naprawy po audycie LEX 05.09.2026, poz. 4.1). Semafor API czeka do 30 s.
-# Od 08.10.2026 (audyt: całkowity limit czasu żądania) limit jest CAŁKOWITY: obejmuje oczekiwanie na semafor i odpowiedź API,
+# Od 08.10.2026 (audyt, INT-07-04) limit jest CAŁKOWITY: obejmuje oczekiwanie na semafor i odpowiedź API,
 # więc klient (aplikacja/src/lib/przepisy.ts: 9/26 s) dostaje odpowiedź proxy przed własnym limitem.
 LIMIT_SZYBKI_S = float(os.environ.get("PROXY_LIMIT_SZYBKI", "8"))
 LIMIT_SZUKAJ_S = float(os.environ.get("PROXY_LIMIT_SZUKAJ", "25"))
 MIN_NA_API_S = 1.0
-# Rozdzial dwoch uslug AI (zmiana „rozdział usług AI”, § 5.2): ten proxy obsluguje WYSZUKIWARKE. Nazwa
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten proxy obsluguje WYSZUKIWARKE. Nazwa
 # uslugi wchodzi do kazdego wiersza dziennika, zeby zuzycia wyszukiwarki nie
 # dalo sie pomylic z zuzyciem analizy prawnej, ktora idzie proxy na 3100.
 USLUGA = os.environ.get("PROXY_USLUGA", "wyszukiwarka")
@@ -118,7 +118,7 @@ class Obsluga(BaseHTTPRequestHandler):
             dlugosc = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             dlugosc = -1
-        # Nienumeryczny albo ujemny Content-Length konczyl watek wyjatkiem (etap 2 bezpieczeństwa: odporność proxy na błędny nagłówek Content-Length).
+        # Nienumeryczny albo ujemny Content-Length konczyl watek wyjatkiem (BEZ-7).
         if dlugosc < 0 or dlugosc > 20_000:
             self._odp(413, {"ok": False, "kod": "zly_rozmiar"})
             return

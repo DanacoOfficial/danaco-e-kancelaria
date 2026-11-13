@@ -2,7 +2,7 @@
 
 ## Cel
 Jedno repozytorium projektu e-kancelaria.app (GitHub `DanacoGroup/danaco-e-kancelaria`, gałąź `main`) w układzie monorepo
-(po przejściu projektu na układ monorepo): witryna i Worker Cloudflare, usługi na danaco-server (proxy, generator PDF, engine LexAI Pro i LexArena),
+(P11.7): witryna i Worker Cloudflare, usługi na danaco-server (proxy, generator PDF, engine LexAI Pro i LexArena),
 przepisy wydań silnikiem `danaco-managed-deploy --program` i narzędzia serwera.
 
 ## Kto korzysta
@@ -24,7 +24,7 @@ narzędzi (`tools/e-kancelaria/systemd`).
 | `docs/` | dokumentacja projektu (architektura, niezawodność, procedura wdrożenia, retencja, zmiana nazw 10.2026) | admin | tak |
 | `.github/` | kontrole GitHub (kontrole jakości witryny, testy LexAI Pro) | admin | tak |
 
-Kopie robocze git (`git worktree`) agentów i sesji leżą poza repozytorium w `../worktrees/` (do przejścia projektu na układ monorepo `.claude/worktrees/`).
+Kopie robocze git (`git worktree`) agentów i sesji leżą poza repozytorium w `../worktrees/` (do P11.7 `.claude/worktrees/`).
 
 ## Sprzątanie
 Bez plików roboczych w repozytorium; budowy, pamięć zależności i rollback points żyją w `../../build/`, wydania w

@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Głęboki health dla monitorów (ustalenia audytu: kontrola strony głównej w pamięci Cloudflare, stały status „ok”, zależności): 200 tylko wtedy, gdy działają Worker z bazą D1,
+ * Głęboki health dla monitorów (TECH-11, TECH-12, BACK-15): 200 tylko wtedy, gdy działają Worker z bazą D1,
  * proxy analiz, engine analiz i generator PDF; inaczej 503 z listą zależności. Bez pamięci podręcznej
  * (Cloudflare i Next) i bez danych kont: z każdej zależności wraca tylko ok, opis i czas.
  */

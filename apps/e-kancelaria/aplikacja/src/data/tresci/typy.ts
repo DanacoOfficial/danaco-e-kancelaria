@@ -61,11 +61,11 @@ export interface WzorPisma {
   zrodla: string[];
 }
 
-/** Sprawa (poradnik), której części „jak przygotować pismo samodzielnie” i „przykładowy wzór” pochodzą z rejestru wzorów. */
+/** Sprawa (poradnik), której część B i C pochodzi z rejestru wzorów. */
 export interface SprawaZPismami {
   slug: string;
-  /** Wzory w kolejności ważności; pierwszy jest rozwijany w częściach „jak przygotować pismo samodzielnie” i „przykładowy wzór”. */
+  /** Wzory w kolejności ważności; pierwszy jest rozwijany w części B i C. */
   pisma: string[];
-  /** Zdanie wprowadzające część „jak przygotować pismo samodzielnie”. */
+  /** Zdanie wprowadzające część B. */
   wprowadzenie: string;
 }

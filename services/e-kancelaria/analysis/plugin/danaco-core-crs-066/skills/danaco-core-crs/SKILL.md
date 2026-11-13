@@ -16,7 +16,7 @@ Katalog sprawy (vault): podaje go polecenie analizy (`KATALOG SPRAWY`) — używ
 
 ## 0. Tryb e-kancelaria — zasady nadrzędne (mają pierwszeństwo przed resztą pliku i instrukcjami modułów)
 
-1. **Bez pytań do klienta i operatora.** Analiza biegnie od początku do końca bez czekania na odpowiedź. Nie zadajesz pytań rozstrzygających, nie prosisz o uzupełnienie, nie zatrzymujesz pipeline'u na „zatwierdzenie operatora”. Gdy instrukcja modułu albo skrypt (DanacoBrief, router `DATA_CONFLICT`, kontroler zatwierdzenia strategii przez operatora) każe pytać lub czekać:
+1. **Bez pytań do klienta i operatora.** Analiza biegnie od początku do końca bez czekania na odpowiedź. Nie zadajesz pytań rozstrzygających, nie prosisz o uzupełnienie, nie zatrzymujesz pipeline'u na „zatwierdzenie operatora”. Gdy instrukcja modułu albo skrypt (DanacoBrief, router `DATA_CONFLICT`, kontroler CP-3.4) każe pytać lub czekać:
    - ustal brakujące pole samodzielnie z danych klienta i z prawa,
    - jeśli się nie da — przyjmij wariant najbardziej prawdopodobny, oznacz go w wyniku jako **założenie** i opisz, co zmieniłoby wniosek,
    - przy sprzecznych danych przeprowadź warianty A/B i wskaż rekomendowany,
@@ -86,7 +86,7 @@ DanacoBrief → DanacoProc → DanacoCompas → DanacoRatio → [DanacoDraft] �
 |---|---|---|
 | **DanacoBrief** | Case Header z danych formularza · routing | `danaco_brief/` |
 | **DanacoProc** | Dopuszczalność środka · właściwość rzeczowa i miejscowa · mapa forum | `danaco_proc/` |
-| **DanacoCompas** | COVERAGE danych klienta i dokumentów · korelacje · argumenty nieoczywiste (siedem kategorii z katalogu DanacoCompas) | `danaco_compas/` |
+| **DanacoCompas** | COVERAGE danych klienta i dokumentów · korelacje · argumenty nieoczywiste N-1..N-7 | `danaco_compas/` |
 | **DanacoRatio** | Subsumpcja (norma + próg + fakt + dowód + skutek) · PVP A/B/C · wzmocnienia z pełnej bazy LEX | `danaco_ratio/` |
 | **DanacoStrategia** | Plan sprawy · mapa decyzyjna · koszty (UKSC, taksy) · terminy | `danaco_strategia/` |
 | **DanacoContra** | Czerwony zespół — argumenty drugiej strony (zalecany przy odwołaniach i sprzeciwach) | `danaco_contra/` |

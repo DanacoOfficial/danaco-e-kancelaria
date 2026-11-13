@@ -1,4 +1,4 @@
-"""Testy EMERGENCY fast-path (sesja EMERGENCY fast-path, Danaco LexAI Pro 8.3.10)."""
+"""Testy EMERGENCY fast-path (Sesja S9, Danaco LexAI Pro 8.3.10)."""
 import sys
 import io
 from pathlib import Path

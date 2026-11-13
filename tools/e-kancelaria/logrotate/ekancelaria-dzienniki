@@ -1,4 +1,4 @@
-# e-kancelaria.app (rotacja dzienników mostów i zużycia AI, 07.10.2026): rotacja dzienników proxy i zużycia AI w /danaco-server/danaco-services/logs.
+# e-kancelaria.app (INFRA-5, 07.10.2026): rotacja dzienników proxy i zużycia AI w /danaco-server/danaco-services/logs.
 # Instalacja: /etc/logrotate.d/ekancelaria-dzienniki (tools/e-kancelaria/skrypty/instaluj-infrastrukture.sh); uruchamia logrotate.timer.
 # Pisarze otwierają plik przy każdym wpisie (analysis_proxy.py, przepisy_proxy.py: open "a"; aplikacja: appendFile;
 # generator PDF: WatchedFileHandler otwiera plik ponownie po zmianie nazwy),

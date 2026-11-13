@@ -1,7 +1,7 @@
 """
-Test regresyjny sprintu aktywacji DanacoStyl — Gate 6 DanacoStyl wpięty w pipeline audytu (v8.3.14).
+Test regresyjny S14 — Gate 6 DanacoStyl wpięty w pipeline audytu (v8.3.14).
 
-Zamyka lukę „DanacoStyl wpięty w Audit”: przed v8.3.14 DanacoStyl był martwym kodem, mimo że SKILL.md
+Zamyka lukę K1: przed v8.3.14 DanacoStyl był martwym kodem, mimo że SKILL.md
 deklarował go jako moduł produkcyjny ("39 zwrotów zakazanych", "skala siły
 zarzutu 1-5", "lista kontrolna 8 pkt"). Po v8.3.14 Gate 6 jest aktywny w
 audicie i raportuje pełen raport jakości pisma.

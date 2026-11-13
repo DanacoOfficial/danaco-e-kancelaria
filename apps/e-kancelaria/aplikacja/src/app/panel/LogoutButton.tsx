@@ -6,7 +6,7 @@ import { wylogujWWorkerze } from "./wylogowanie";
 import { adresSerwisu } from "@/lib/strefa-klienta";
 
 /**
- * Wylogowanie z potwierdzeniem Workera (UI08): przejście na stronę główną dopiero po odpowiedzi 2xx.
+ * Wylogowanie z potwierdzeniem Workera: przejście na stronę główną dopiero po odpowiedzi 2xx.
  * Wcześniej `finally` przekierowywał także po błędzie, a sesja na serwerze mogła nadal działać.
  */
 export default function LogoutButton() {

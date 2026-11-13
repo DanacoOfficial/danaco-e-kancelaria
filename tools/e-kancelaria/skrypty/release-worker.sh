@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016,SC2029  # polecenia ssh i $CF rozwija celowo dopiero danaco-nexus
-# Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (KOD-WYDANIA-13).
+# Wdrożenie Workera lexai-worker (api.e-kancelaria.app) wyłącznie z zatwierdzonego commita (ustalenie dotyczące kodu wydania).
 #
 #   release-worker.sh              podgląd kroków
 #   release-worker.sh --test-run      kontrole (tsc, vitest) i wrangler deploy --dry-run; Cloudflare bez zmian
@@ -52,21 +52,21 @@ fi
 ZD=$(ssh "$NEXUS" 'mktemp -d /tmp/ekancelaria-worker.XXXXXX' </dev/null)
 [[ "$ZD" == /tmp/ekancelaria-worker.* ]] || blad "nie powstał katalog na $NEXUS" 3
 trap 'ssh "$NEXUS" "rm -rf $ZD" </dev/null' EXIT
-# Monorepo (P11.7): kod Workera w apps/e-kancelaria/worker; na nexusie jako $ZD/worker (--strip-components=2).
+# Układ monorepo (po przejściu projektu): kod Workera w apps/e-kancelaria/worker; na nexusie jako $ZD/worker (--strip-components=2).
 git -C "$REPO" archive "$SHA" apps/e-kancelaria/worker | ssh "$NEXUS" "tar -x --strip-components=2 -C $ZD"
 echo "== Kontrole (tsc, vitest)"
 ssh "$NEXUS" "cd $ZD/worker && npm ci --ignore-scripts --no-audit --no-fund >/dev/null && npx tsc --noEmit && VITE_CONFIG_NATIVE_IGNORE_WARNING=true npx vitest run" </dev/null
 
 if [ "$TRYB" = --test-run ]; then
   echo "== wrangler deploy --dry-run"
-  # pipefail w zdalnej powłoce: błąd wranglera nie może zniknąć za kodem 0 polecenia tail (OPS-03).
+  # pipefail w zdalnej powłoce: błąd wranglera nie może zniknąć za kodem 0 polecenia tail (kontrola po wdrożeniu Workera).
   ssh "$NEXUS" "bash -o pipefail -c 'cd $ZD/worker && WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run --outdir dist 2>&1 | tail -15'" </dev/null \
     || blad "wrangler deploy --dry-run nieudany" 4
   echo "Test run zaliczony; wdrożenie: $0 --wykonaj"
   exit 0
 fi
 
-# Kontrola po wdrożeniu (OPS-03): /health 200 z bazą D1 i / 200, z kilkoma ponowieniami na propagację wersji.
+# Kontrola po wdrożeniu (ustalenie audytu o kontroli po wdrożeniu Workera): /health 200 z bazą D1 i / 200, z kilkoma ponowieniami na propagację wersji.
 kontrola_workera() {
   local proba tresc kod_glowny
   for proba in 1 2 3 4 5; do

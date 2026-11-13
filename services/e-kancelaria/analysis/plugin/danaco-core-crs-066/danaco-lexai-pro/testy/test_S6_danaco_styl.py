@@ -1,5 +1,5 @@
 """
-Testy DanacoStyl — linguistic linter (Sesja S6, Danaco LexAI Pro 8.3.7).
+Testy DanacoStyl — linguistic linter (sesja linguistic lintera, Danaco LexAI Pro 8.3.7).
 """
 
 import sys

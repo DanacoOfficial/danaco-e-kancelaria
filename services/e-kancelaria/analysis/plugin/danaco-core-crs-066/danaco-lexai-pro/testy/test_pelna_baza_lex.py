@@ -1,7 +1,7 @@
 """Pełna baza Danaco LEX zamiast wbudowanej mini-bazy (e-kancelaria, 07.10.2026).
 
-Zastępuje testy R0 (separacja archiwów bazy_publiczne/bazy_chronione) i S1
-(układ katalogów SA/karne mini-bazy) — tych baz we wtyczce już nie ma.
+Zastępuje testy separacji archiwów bazy_publiczne/bazy_chronione oraz
+układu katalogów SA/karne mini-bazy — tych baz we wtyczce już nie ma.
 Testy oznaczone `na_zywo` pytają proxy lex-baza-prawa (127.0.0.1:8013).
 """
 import sys

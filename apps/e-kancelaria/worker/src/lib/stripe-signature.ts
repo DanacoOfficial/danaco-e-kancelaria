@@ -1,4 +1,4 @@
-// Weryfikacja nagłówka Stripe-Signature (D12): `t=<s>,v1=<hex>[,v1=…]`, HMAC-SHA256(sekret, `${t}.${ciało}`).
+// Weryfikacja nagłówka Stripe-Signature (decyzja z audytu 26.10.2026: webhook Stripe wprost do Workera): `t=<s>,v1=<hex>[,v1=…]`, HMAC-SHA256(sekret, `${t}.${ciało}`).
 // Kilka v1 = rotacja sekretu; wystarczy zgodność jednego. Tolerancja 300 s chroni przed powtórką.
 export const SIGNATURE_TOLERANCE_S = 300;
 

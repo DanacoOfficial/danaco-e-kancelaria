@@ -1,5 +1,5 @@
 """
-Testy DanacoStrategia (Sesja S7, Danaco LexAI Pro 8.3.8).
+Testy DanacoStrategia (sesja planu długoterminowego sprawy, Danaco LexAI Pro 8.3.8).
 """
 import sys
 from pathlib import Path

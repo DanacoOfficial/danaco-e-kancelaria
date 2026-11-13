@@ -1,4 +1,4 @@
-"""Testy Dashboard CLI + wersjonowania pism (Sesja S12, Danaco LexAI Pro 8.3.12)."""
+"""Testy Dashboard CLI + wersjonowania pism (sesja dashboardu CLI i wersjonowania pism, Danaco LexAI Pro 8.3.12)."""
 import sys
 import argparse
 from pathlib import Path

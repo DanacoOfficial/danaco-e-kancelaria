@@ -128,7 +128,7 @@ proporcje i odległości od krawędzi zgadzają się z tym, co pójdzie do druka
 
 <section>
 <div class="nad">Wielkości minimalne</div><h2>Skąd biorą się liczby przy znaku</h2>
-<p class="lead">Te wartości nie są przyjęte — wynikają z pomiaru obrysu znaku w tablicy C · 01.
+<p class="lead">Te wartości nie są przyjęte — wynikają z pomiaru obrysu znaku w tablicy „Konstrukcja znaku i wielkości minimalne”.
 Obrys stanowi {WYM["udzial_obrysu"]} % szerokości znaku, więc każda technika druku wyznacza
 własne minimum.</p>
 <div class="przewin"><table>
@@ -167,7 +167,7 @@ niezależnie od cyfr.</div>
 # minimum offsetowe                     {[m for m in WYM["minima"] if m["jednostka"] == "mm"][0]["wielkosc"]:g} mm
 # minimum dla tłoczenia                 12 mm
 # minimum dla haftu                     20 mm</pre>
-<div class="stopka">{ZNAK_C}<span>Rozdział 6.4 — korzysta z pomiaru znaku z tablicy C · 01
+<div class="stopka">{ZNAK_C}<span>Rozdział 6.4 — korzysta z pomiaru znaku z tablicy „Konstrukcja znaku i wielkości minimalne”
 i z papieru firmowego z rozdziału 6.1.</span></div></div>
 </section>
 

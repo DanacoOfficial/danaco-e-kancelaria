@@ -316,7 +316,7 @@ class TestProxy(unittest.TestCase):
         self.assertEqual((kod, dane["kod"]), (400, "brak_sprawy"))
 
     def test_json_innego_typu_od_engine_wraca_jako_blad_kontraktu(self):
-        # INT-07-06: HTTP 200 z [] nie przerywa wątku, Worker dostaje błąd i może od razu ponowić bieg.
+        # Błędna odpowiedź engine jako błąd 502: HTTP 200 z [] nie przerywa wątku, Worker dostaje błąd i może od razu ponowić bieg.
         for tresc in ([], None, 7, "napis"):
             self.engine.odpowiedzi.put((200, tresc))
             with mock.patch.object(self.proxy.time, "sleep"):
@@ -326,7 +326,7 @@ class TestProxy(unittest.TestCase):
             self.assertEqual(json.loads(odeslane)["kod"], "zla_odpowiedz_engine", tresc)
 
     def test_wynik_czeka_w_kolejce_doreczen_i_trafia_do_workera_po_awarii(self):
-        # INT-07-01: trzy błędy Workera nie porzucają wyniku; monitor widzi sprawę jako trwającą.
+        # Trwałość wyników: trzy błędy Workera nie porzucają wyniku; monitor widzi sprawę jako trwającą.
         for _ in range(3):
             self.worker.odpowiedzi.put((503, {"ok": False}))
         self.engine.odpowiedzi.put((200, {"ok": True, "wynik": {"findings": ["a"]}}))
@@ -352,7 +352,7 @@ class TestProxy(unittest.TestCase):
         self.assertEqual(len(self.pliki("odrzucone")), 1)
 
     def test_zlecenie_przyjete_przed_restartem_wraca_do_engine(self):
-        # INT-07-01: zlecenie zapisane przed 202 jest liczone po restarcie proxy i doręczane Workerowi.
+        # Trwałość zleceń: zlecenie zapisane przed 202 jest liczone po restarcie proxy i doręczane Workerowi.
         cialo = b'{"sprawa_id":"s15","kategoria":"x"}'
         plik = self.proxy.przyjmij_zlecenie(cialo, "s15", "p-15")
         self.assertTrue(plik and os.path.isfile(plik))

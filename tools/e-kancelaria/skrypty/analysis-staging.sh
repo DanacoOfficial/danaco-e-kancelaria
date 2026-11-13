@@ -7,12 +7,12 @@
 #   analysis-staging.sh --check-analysis      pełna analiza próbna na staging (pełny bieg plugin, do 30 min); wynik
 #                                             w build/analysis-kontrole/<wydanie> — deploy/analysis/steps/check produkcji
 #                                             przyjmuje tylko wydanie z ostatnim wynikiem „zaliczona” albo „pominieta”
-#   analysis-staging.sh --pomin-kontrole POWÓD  świadome pominięcie analizy kontrolnej (poprawka awaryjna, okno P11.7)
+#   analysis-staging.sh --pomin-kontrole POWÓD  świadome pominięcie analizy kontrolnej (poprawka awaryjna, okno przejścia projektu na układ monorepo)
 #   analysis-staging.sh --podlacz [MINUTY]    chwilowe podłączenie staging do aplikacji (domyślnie 30 min): zlecenia
 #                                             /analiza i /asystent produkcji obsługuje staging
 #   analysis-staging.sh --odlacz              koniec podłączenia przed czasem
 #
-# Dawny release-danaco-core-lexai-pro.sh (do P11.7) robił też wydanie i przełączenie; te tryby zastąpił silnik.
+# Dawny release-danaco-core-lexai-pro.sh (do przejścia projektu na układ monorepo) robił też wydanie i przełączenie; te tryby zastąpił silnik.
 set -euo pipefail
 
 KORZEN=/danaco-server/danaco-projects/danaco-e-kancelaria

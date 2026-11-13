@@ -14,7 +14,7 @@ Wydanie dla silnika e-kancelaria.app (decyzja właściciela z 07.10.2026: wersja
 - `danaco_lex/navigator.py`: LexNavigator pyta pełną bazę Danaco LEX przez most MCP `lex-baza-prawa` (`DANACO_LEX_MCP_URL`, domyślnie 127.0.0.1:8013). API 8.3.15 bez zmian; klucze orzeczeń `lex:<id>`; nowe metody `orzeczenie`, `orzeczenie_istnieje`, `wiernosc_cytatu`. Brak zapasu: niedostępna baza → `LexNiedostepny` / tryb `brak_baz`.
 - `danaco_audit/walidatory_lex.py`: sygnatury i tezy sprawdzane w pełnej bazie; niedostępna baza blokuje (`LEX_NIEDOSTEPNA`) zamiast ostrzegać.
 - Wtyczka Claude Code: `.claude-plugin/plugin.json`, skill `skills/danaco-core-crs/SKILL.md` w trybie e-kancelaria (bez pytań, wyjście JSON, prawo tylko z pełnej bazy).
-- Testy: usunięte R0 i S1 (dotyczyły układu mini-bazy), dodany `test_pelna_baza_lex.py`; 915 testów przechodzi.
+- Testy: usunięte testy oddzielenia kodu analizy od chronionych baz LEX i testy reorganizacji orzeczeń karnych sądów apelacyjnych (dotyczyły układu mini-bazy), dodany `test_pelna_baza_lex.py`; 915 testów przechodzi.
 
 ---
 
@@ -181,8 +181,8 @@ Wersja **0.6.2** · 3 maja 2026 r.
 
 ## Co nowego w 0.6.2 — Sprint S15: zamknięcie pozostałych luk audytu
 
-Patch release zamykający 6 pozostałych luk z audytu v0.6.0: K2, K4, W2, W3, W5, W6.
-Razem ze Sprintem S14 (0.6.1) — wszystkie 12 z 12 luk audytu zamknięte.
+Patch release zamykający 6 pozostałych luk z audytu v0.6.0: LEX_TRACE w Gate 3, walidatory korelacji w Compas, Strategia/Mowa/Egzekucja w workflow, Gate 5 KRYTYCZNA dla zaskarżeń, DanacoKoszty w Gate 1, DanacoContra jako opcjonalny etap.
+Razem ze sprintem aktywacji DanacoStyl i audytu szczerości (0.6.1) — wszystkie 12 z 12 luk audytu zamknięte.
 
 ### Zmiany silnika (v8.3.14 → v8.3.15)
 
@@ -199,13 +199,13 @@ Razem ze Sprintem S14 (0.6.1) — wszystkie 12 z 12 luk audytu zamknięte.
 
 - `workflow.py optional [--sygnatura X]` — listuje opcjonalne moduły (Contra/Strategia/Mowa/Egzekucja),
   z sygnaturą pokazuje kontekst dostępności + flagę ⭐ REKOMENDOWANY dla pasującego profilu pisma
-- `audit.py --rygor-styl {liberalny,rygor,sciezka_sn}` (z S14)
+- `audit.py --rygor-styl {liberalny,rygor,sciezka_sn}` (ze sprintu aktywacji DanacoStyl i audytu szczerości)
 - `strategia.py --root --sygnatura --profil --data-startu` — generuj plan długoterminowy
 - `mowa.py --tryb {plan_przesluchan,mowa_koncowa,pelne}` — przesłuchania i mowa końcowa
 - `egzekucja.py --tryb {klauzula,wniosek_komornik,skarga_767,oplata}` — pisma egzekucyjne
 - `styl.py --sygnatura X | --plik Y` — standalone walidacja stylu pisma
 
-### Nowe testy regresyjne (Sprint S15)
+### Nowe testy regresyjne (sprint zamknięcia pozostałych luk audytu)
 
 Pięć plików × 26 testów:
 - `test_S15_lex_trace_persystencja.py` (4 testy)
@@ -214,7 +214,7 @@ Pięć plików × 26 testów:
 - `test_S15_oplaty_gate1.py` (6 testów)
 - `test_S15_workflow_optional.py` (8 testów)
 
-Pełen suit: **924 PASS, 1 skipped** (894 baseline + 4 S14 + 26 S15). Run time: ~22s.
+Pełen suit: **924 PASS, 1 skipped** (894 baseline + 4 testy sprintu aktywacji DanacoStyl i audytu szczerości + 26 testów sprintu zamknięcia pozostałych luk audytu). Run time: ~22s.
 
 ### Pliki release v0.6.2
 
@@ -223,7 +223,7 @@ Pełen suit: **924 PASS, 1 skipped** (894 baseline + 4 S14 + 26 S15). Run time: 
 - `silnik.tar.gz`: rozpakowane w `danaco-lexai-pro/`
 - `bazy.tar.gz`: bez zmian (Sprint baz LEX planowany v0.7+)
 
-### Stan po Sprincie S15
+### Stan po sprincie zamknięcia pozostałych luk audytu
 
 Wszystkie 12 luk audytu v0.6.0 zamknięte. Pipeline ekosystemu jest spójny —
 każdy moduł reklamowany w SKILL.md i wymieniony w `required_files` jest faktycznie
@@ -241,16 +241,16 @@ Wersja **0.6.1** · 3 maja 2026 r.
 ## Co nowego w 0.6.1 — Sprint S14: aktywacja DanacoStyl + audyt szczerości
 
 Patch release zamykający 4 z 6 krytycznych luk wykrytych w audycie v0.6.0:
-**K1** (DanacoStyl wpięty), **K3** (DocxBridge wpięty), **W1** (sync profili),
-**K5** (uczciwa dokumentacja stanu baz). Pozostałe luki K2 (LEX_TRACE w Gate 3),
-K4 (walidatory korelacji w Compas), W2/W3/W5/W6 — Sprint S15 (v0.6.2).
+**DanacoStyl wpięty w Audit**, **DocxBridge wpięty w Draft**, **profile per reżim (sync profili)**,
+**uczciwa dokumentacja stanu baz**. Pozostałe luki LEX_TRACE w Gate 3,
+walidatory korelacji w Compas, Strategia/Mowa/Egzekucja w workflow, Gate 5 KRYTYCZNA dla zaskarżeń, DanacoKoszty w Gate 1, DanacoContra jako opcjonalny etap — sprint zamknięcia pozostałych luk audytu (v0.6.2).
 
 ### Zmiany silnika (v8.3.13 → v8.3.14)
 
 | Luka | Status v0.6.0 | Status v0.6.1 |
 |---|---|---|
 | **K1** — DanacoStyl wpięty w Audit | ❌ dead code (mimo deklaracji w SKILL.md) | ✅ wpięty jako Gate 6 z 3 poziomami rygoru (liberalny / rygor / sciezka_sn) |
-| **K3** — DocxBridge wpięty w Draft | ❌ szablon A-J nieużywany | ✅ DocxBridge → szablon A-J → fallback python-docx → fallback Markdown |
+| **K3** — DocxBridge wpięty w Draft | ❌ pełny szablon pisma z sekcjami od komparycji do bibliografii nieużywany | ✅ DocxBridge → pełny szablon pisma z sekcjami od komparycji do bibliografii → fallback python-docx → fallback Markdown |
 | **W1** — Profile per reżim | ❌ rozjazd Audit ↔ Draft (np. `pracowniczy:odwolanie` blokowany w Audit Gate 0 mimo art. 264 KP) | ✅ pełna synchronizacja Audit ↔ Draft, dodane `oswiadczenie` i `skarga_kasacyjna` we wszystkich reżimach gdzie dopuszczalne |
 | **K5** — Dokumentacja stanu baz | ❌ deklarowano "34 komentarze, 21 linii, 16635 art." gdy faktycznie 1 komentarz, 10 linii | ✅ uczciwe liczby w SKILL.md, README.md, version.json, PACKAGE.json |
 
@@ -259,7 +259,7 @@ K4 (walidatory korelacji w Compas), W2/W3/W5/W6 — Sprint S15 (v0.6.2).
 W `audit_wynik['gate6']` każda sprawa otrzymuje:
 - **`raport_8pkt`** — 8 punktów listy kontrolnej DanacoStyl: 1) teza bezwzględna,
   2) konkluzje akapitów, 3) zdanie aplikacyjne, 4) brak fraz zakazanych, 5) argument
-  N-1..N-7, 6) pinpointy D-XX/karty, 7) most argumentacyjny, 8) teza w petitum
+  nieoczywisty z katalogu DanacoCompas, 6) pinpointy D-XX/karty, 7) most argumentacyjny, 8) teza w petitum
 - **`sila_zarzutow`** — skala 1-5 per zarzut z `zarzuty_apelacji` z konkretnymi
   rekomendacjami wzmocnienia
 - **`procent_mostu_argumentacyjnego`** — % akapitów ≥200 znaków z mostem
@@ -280,7 +280,7 @@ python3 audit.py --root <vault> --sygnatura "..." --rygor-styl rygor
 python3 audit.py --root <vault> --sygnatura "..." --rygor-styl sciezka_sn
 ```
 
-### Nowe testy regresyjne (Sprint S14)
+### Nowe testy regresyjne (sprint aktywacji DanacoStyl i audytu szczerości)
 
 `testy/test_S14_gate6_styl.py` — 4 nowe testy. Pełen suit: **898 PASS, 1 skipped**
 (894 baseline + 4 nowe). Run time: 18s.
@@ -294,15 +294,15 @@ python3 audit.py --root <vault> --sygnatura "..." --rygor-styl sciezka_sn
 - `silnik.tar.gz`: rozpakowane w `danaco-lexai-pro/`
 - `bazy.tar.gz`: bez zmian (Sprint baz LEX planowany v0.7+)
 
-### Co planowane w Sprint S15 (v0.6.2)
+### Co planowane w sprincie zamknięcia pozostałych luk audytu (v0.6.2)
 
-- **K2** — LEX_TRACE w Gate 3 + persystencja `nav.trace[]` w vault per sygnatura
-- **K4** — walidatory korelacji w `uruchom_compas` (entity_tracking, timeline,
+- LEX_TRACE w Gate 3 + persystencja `nav.trace[]` w vault per sygnatura
+- walidatory korelacji w `uruchom_compas` (entity_tracking, timeline,
   cross_statements, argumenty_nieoczywiste)
-- **W2** — Strategia/Mowa/Egzekucja w workflow.py (etapy po AUDIT_OK)
-- **W3** — Gate 5 KRYTYCZNA dla zaskarżeń (zamiast WYSOKA)
-- **W5** — DanacoKoszty w Gate 1 (walidacja opłaty UKSC)
-- **W6** — DanacoContra opcjonalny etap między Ratio a Draft
+- Strategia/Mowa/Egzekucja w workflow.py (etapy po AUDIT_OK)
+- Gate 5 KRYTYCZNA dla zaskarżeń (zamiast WYSOKA)
+- DanacoKoszty w Gate 1 (walidacja opłaty UKSC)
+- DanacoContra opcjonalny etap między Ratio a Draft
 
 ---
 
@@ -333,8 +333,8 @@ Symulowane pismo z 4 halucynacjami → **4/4 zablokowane** przez Gate 3+4.
 
 ### Pozostałe zmiany
 
-- **Test count: 713 → 739** (poprawiona deklaracja w `version.json` — była 517, a faktycznie testów było 713; teraz +26 nowych testów dla L1–L4 = 739)
-- `ZNANE_OGRANICZENIA.md` zaktualizowane: nazewnictwo stron (R1 dobiera per reżim), 55 konfiguracji terminów (R4), nowa sekcja o anti-halucynacji w Gate 3+4
+- **Test count: 713 → 739** (poprawiona deklaracja w `version.json` — była 517, a faktycznie testów było 713; teraz +26 nowych testów dla czterech luk anti-halucynacji (sygnatura, marker hipotezy, nieistniejący przepis, cytat tezy) = 739)
+- `ZNANE_OGRANICZENIA.md` zaktualizowane: nazewnictwo stron (moduł profili ról stron procesowych dobiera per reżim), 55 konfiguracji terminów (DanacoTerminy Pro), nowa sekcja o anti-halucynacji w Gate 3+4
 
 ### Bumps wersji
 
@@ -406,9 +406,9 @@ Wersja **0.5.0** · 1 maja 2026 r.
 
 ---
 
-## Co nowego w 0.5.0 — wykonanie ROADMAPY R0–R10
+## Co nowego w 0.5.0 — wykonanie ROADMAPY (jedenaście pozycji opisanych poniżej)
 
-Wersja 0.5.0 zamyka pełny ROADMAP-owy zakres jedenastu pozycji R0–R10 zaplanowanych po 0.4.6:
+Wersja 0.5.0 zamyka pełny ROADMAP-owy zakres jedenastu pozycji roadmapy (od oddzielenia kodu analizy od chronionych baz LEX po potok budowania) zaplanowanych po 0.4.6:
 
 ### Silnik analizy (rozszerzenia)
 
@@ -419,13 +419,13 @@ Wersja 0.5.0 zamyka pełny ROADMAP-owy zakres jedenastu pozycji R0–R10 zaplano
 
 ### Bramki jakości
 
-- **R5 — DanacoAudit Report.** Nowy moduł `danaco_audit/raport.py` generujący executive summary po audycie w dwóch formatach: `AUDIT_REPORT.md` (do notatki kancelaryjnej) oraz `AUDIT_REPORT.html` (responsywny, drukowalny). Heurystyka pewności 0–100 % (50 pp z bramek + 40 pp z listy kontrolnej + 10 pp z rejestru argumentów) i kolor-kod ZIELONY/ŻÓŁTY/CZERWONY. Pole „najmocniejszy argument" (najdłuższy ATUT_WLASNY z dokumentem), „najbardziej ryzykowny akapit" (heurystyka po flagach „swobodna ocena", „pokrzywdzony", „linia orzecznicza"), oraz „najprawdopodobniejszy kontrargument" (zasilane przez R2).
+- **R5 — DanacoAudit Report.** Nowy moduł `danaco_audit/raport.py` generujący executive summary po audycie w dwóch formatach: `AUDIT_REPORT.md` (do notatki kancelaryjnej) oraz `AUDIT_REPORT.html` (responsywny, drukowalny). Heurystyka pewności 0–100 % (50 pp z bramek + 40 pp z listy kontrolnej + 10 pp z rejestru argumentów) i kolor-kod ZIELONY/ŻÓŁTY/CZERWONY. Pole „najmocniejszy argument" (najdłuższy ATUT_WLASNY z dokumentem), „najbardziej ryzykowny akapit" (heurystyka po flagach „swobodna ocena", „pokrzywdzony", „linia orzecznicza"), oraz „najprawdopodobniejszy kontrargument" (zasilane przez DanacoContra).
 - **R8 — Gate 5 (zarzuty apelacyjne).** DanacoAudit rozszerzony o szóstą bramkę aktywującą się przy profilach zaskarżeniowych. Walidacja siedmiowymiarowa: fragment_wyroku, format przepisu, wplyw_na_wynik, spójność petitum z zarzutami, granice zaskarżenia (apelacja/kasacja musi określać „w części co do pkt 2" / „w całości"), brak duplikatów, hierarchia mat → proc.
 - **R4 — DanacoTerminy Pro.** Tabela `TERMINY_USTAWOWE` rozszerzona z 21 do 55 konfiguracji profil + reżim. Nowe pozycje: apelacja od wyroku zaocznego, sprzeciw od wyroku zaocznego, skarga o wznowienie postępowania (3 miesiące, art. 407 KPC), zażalenie na koszty, wniosek o przywrócenie terminu, skarga konstytucyjna, skarga do ETPCz (4 miesiące po Protokole 15), odwołanie ZUS, skarga na bezczynność, sprzeciw od orzeczenia lekarza orzecznika ZUS, pozew o przywrócenie do pracy (21 dni), zarzuty od nakazu zapłaty, i inne. Nowa funkcja `sprawdz_termin_pro()` zwracająca status (pewny/wymaga_weryfikacji/ryzykowny/krytyczny), pewnosc_pct uwzględniającą sposób doręczenia (ZPO_OSOBISCIE / AWIZO / PROFIL_ZAUFANY / PORTAL_INFORMACYJNY_SADU), dies_a_quo i dies_ad_quem, alerty (weekend, święto), zalecenia operatora (dla ETPCz wyczerpanie środków, dla skargi konstytucyjnej obowiązek adwokata).
 
 ### Dashboard i UX
 
-- **R7 — Pasek Pro w dashboardzie.** Nowa sekcja w `dashboard.html` integrująca dane z R5 (ocena ZIELONY/ŻÓŁTY/CZERWONY z pewnością %) i R4 (status terminu z Gate 1). Trzy kolumny 40/35/25 prezentujące najmocniejszy argument, najprawdopodobniejszy kontrargument przeciwnika i listę „do poprawy". Stopka z linkami do `AUDIT_REPORT.md` i `AUDIT_REPORT.html`. Renderuje się tylko gdy audit_report jest dostępny — bez audytu dashboard działa po staremu.
+- **R7 — Pasek Pro w dashboardzie.** Nowa sekcja w `dashboard.html` integrująca dane z DanacoAudit Report (ocena ZIELONY/ŻÓŁTY/CZERWONY z pewnością %) i DanacoTerminy Pro (status terminu z Gate 1). Trzy kolumny 40/35/25 prezentujące najmocniejszy argument, najprawdopodobniejszy kontrargument przeciwnika i listę „do poprawy". Stopka z linkami do `AUDIT_REPORT.md` i `AUDIT_REPORT.html`. Renderuje się tylko gdy audit_report jest dostępny — bez audytu dashboard działa po staremu.
 
 ### Pipeline i dystrybucja
 
@@ -435,7 +435,7 @@ Wersja 0.5.0 zamyka pełny ROADMAP-owy zakres jedenastu pozycji R0–R10 zaplano
 
 ## Stan techniczny
 
-- **713 testów regresyjnych** PASS (517 wcześniejszych + 196 nowych dla R0–R10). Wykonanie poniżej 17 sekund.
+- **713 testów regresyjnych** PASS (517 wcześniejszych + 196 nowych dla jedenastu pozycji roadmapy). Wykonanie poniżej 17 sekund.
 - Pełny pipeline `make smoke` przechodzi w 6 etapach + audyt z 6 bramkami (Gate 0–5).
 - Paczka `engine.skill` waży ~420 KB, paczka `full.skill` ~6 MB.
 - Wszystkie nowe moduły mają lokalizację względną (portable) z fallbackiem do `/mnt/skills/user/`.

@@ -324,7 +324,7 @@ NARZEDZIA_LEX = [
 # narzedzia dostepne w swoim srodowisku. Wylaczone celowo WebSearch i WebFetch
 # — engine nie wychodzi w internet, zrodlem prawa zostaje wylacznie baza LEX,
 # a dane klienta nie moga wyciec zapytaniem do sieci.
-# Zmiana 07.10.2026 (BEZ-1): Bash, Write i Edit zostaja tylko w postaci regul
+# Zmiana 07.10.2026 (izolacja biegu CLI): Bash, Write i Edit zostaja tylko w postaci regul
 # zawezonych do skryptow plugin i katalogu sprawy (reguly_uprawnien), a bieg
 # idzie w sandbox bwrap (polecenie_w_sandbox). Task i NotebookEdit wypadaja.
 # Zestaw narzędzi wbudowanych wybiera config e-kancelaria/lexaipro (danaco-config).
@@ -1167,7 +1167,7 @@ def wymogi_plikow_plugin(z_pismem: bool, z_contra: bool) -> list[str]:
 # Interpreter skryptów plugin (venv z python-docx i zależnościami engine LexAI Pro).
 PY_PLUGIN = os.environ.get("ENGINE_PY_PLUGIN", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/engine/crs/venv/bin/python")
 
-# Sandbox procesu CLI (BEZ-1, 07.10.2026). Model widzi system plikow tylko do
+# Sandbox procesu CLI (izolacja biegu CLI, 07.10.2026). Model widzi system plikow tylko do
 # odczytu, bez danych engine, sekretow /etc/danaco, katalogow projektow i innych
 # profili; zapis tylko w katalogu swojej sprawy, wlasnym profilu i ulotnym /tmp.
 # Wlasna przestrzen PID odcina /proc procesu engine (ENGINE_SECRET w environ).
@@ -2249,7 +2249,7 @@ SECRET_PATTERN = re.compile(r"(sk-ant-[A-Za-z0-9_-]+|Bearer\s+\S+)", re.IGNORECA
 
 
 def log_failed_run(path: str, result: dict) -> str:
-    """N3 (23.10.2026): jedna linia dziennika na nieudany bieg; konto jako skrót SHA-256 nazwy profilu (bez adresu)."""
+    """Zalecenie „przyczyna 503 w monitorze i dzienniku engine” (23.10.2026): jedna linia dziennika na nieudany bieg; konto jako skrót SHA-256 nazwy profilu (bez adresu)."""
     opis = SECRET_PATTERN.sub("***", " ".join(str(result.get("opis") or "").split()))[:200].replace('"', "'")
     account = os.path.basename(str(result.get("konto") or result.get("profil") or "").rstrip("/"))
     short = hashlib.sha256(account.encode("utf-8")).hexdigest()[:10] if account else "-"

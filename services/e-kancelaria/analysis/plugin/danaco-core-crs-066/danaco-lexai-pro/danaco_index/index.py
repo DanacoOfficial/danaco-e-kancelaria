@@ -166,7 +166,7 @@ class DanacoIndex:
 
     def save_pismo_versioned(self, draft: dict) -> str:
         """
-        Zapisuje pismo z wersjonowaniem (S12 — Danaco LexAI Pro 8.3.12).
+        Zapisuje pismo z wersjonowaniem (sesja dashboardu CLI i wersjonowania pism — Danaco LexAI Pro 8.3.12).
         
         Każde wywołanie tworzy nowy katalog v{N}/ w pisma/ z draft.json.
         Pozwala śledzić iteracje pisma — operator widzi historię zmian.

@@ -26,7 +26,7 @@ START → Brief → Proc → Compas → Ratio → Draft → Audit → GOTOWE
 |---|---|---|
 | **DanacoBrief** | Wywiad o sprawie — sygnatura, reżim, rola, cel procesowy, tryb pracy | v8.3.1 |
 | **DanacoProc** | Walidator procedury — właściwość rzeczowa/miejscowa, dopuszczalność środka, mapa forum (11 SA + 46 SO + 16 WSA + NSA + SN) | v8.3.5 |
-| **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste N-1..N-7 | v8.3.6 |
+| **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste (siedem typów: zachowanie strony jako dowód, luka dowodowa przeciwnika, wewnętrzna sprzeczność pism, błąd kwalifikacyjny sądu I inst., argument systemowy/celowościowy, nadużycie prawa procesowego, venire contra factum proprium) | v8.3.6 |
 | **DanacoRatio** | Analiza prawna — subsumpcja (5-elementowa kotwica), PVP A/B/C, macierz ryzyka, auto-wzmocnienia z LEX, 7-warstwowa diagnostyka | v8.3.3 |
 | **DanacoDraft** | Kompilacja pisma (komparycja → petitum → uzasadnienie → DOCX) z walidatorem placeholderów i obowiązkową bibliografią | v8.3.3 |
 | **DanacoAudit** | Kontrole Gate 0–4 + 15-pkt lista kontrolna + walidacja LEX_TRACE + automatyczna walidacja terminów | v8.3.4 |

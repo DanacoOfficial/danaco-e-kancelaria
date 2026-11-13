@@ -1,5 +1,5 @@
 """
-Testy regresyjne R4 — DanacoTerminy Pro.
+Testy regresyjne DanacoTerminy Pro.
 
 Pokrycie 50+ konfiguracji × 4 scenariusze (pewny/wymaga_weryfikacji/ryzykowny/krytyczny).
 """
@@ -35,7 +35,7 @@ def test_apelacja_wszystkie_rezimy_oprocz_podatkowy():
         )
 
 
-# ─────────── Testy nowych konfiguracji R4 ───────────
+# ─────────── Testy nowych konfiguracji DanacoTerminy Pro ───────────
 
 def test_apelacja_zaoczna_cywilny():
     spec = termin_dla_profilu('apelacja_zaoczna', 'cywilny')
@@ -351,7 +351,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== R4 testy ({len(testy)}) ===")
+    print(f"=== testy DanacoTerminy Pro ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

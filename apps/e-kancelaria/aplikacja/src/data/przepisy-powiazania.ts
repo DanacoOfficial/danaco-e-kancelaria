@@ -1,4 +1,4 @@
-// Powiązania artykułów z listy jawnej z poradami i usługami (plan N-1, N-4).
+// Powiązania artykułów z listy jawnej z poradami i usługami.
 // Klucz: `${slugAktu}/${numer}`, np. "kodeks-rodzinny-i-opiekunczy/56".
 
 export type PowiazaniaArtykulu = {

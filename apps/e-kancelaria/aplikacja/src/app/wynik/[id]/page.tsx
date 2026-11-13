@@ -622,7 +622,7 @@ export default function WynikPage() {
                     </div>
                   )}
 
-                  {/* Wynik niepełny względem pakietu (ARCH-01): klient widzi braki zamiast pozoru kompletności. */}
+                  {/* Wynik niepełny względem pakietu (ustalenie audytu o wyniku niepełnym): klient widzi braki zamiast pozoru kompletności. */}
                   {braki.length > 0 && (
                     <div role="alert" className="mb-6 p-4 rounded-xl border-2 border-[var(--color-error)]/40 bg-[var(--color-error)]/5">
                       <p className="text-sm font-semibold mb-1 text-[var(--color-error)]">

@@ -1,5 +1,5 @@
 """
-Testy walidatorów inżynierskich z Sesji S2 (Danaco LexAI Pro 8.3.3).
+Testy walidatorów inżynierskich z sesji ich implementacji (Danaco LexAI Pro 8.3.3).
 
 Pokrywa 4 nowe walidatory:
 - waliduj_brak_placeholderow (draft.py)

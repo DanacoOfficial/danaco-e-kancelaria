@@ -30,7 +30,7 @@ import { opisArtykulu, schematFaq, tytulArtykulu, zbudujTrescArtykulu } from "@/
 import { breadcrumbSchema, jsonLdString } from "@/lib/schema";
 import { BASE_PLANS } from "@/data/plans";
 
-// Cena i pakiet z pismem z katalogu oferty: przy „od 149 zł” nie obiecujemy zakresu droższych pakietów (UI05).
+// Cena i pakiet z pismem z katalogu oferty: przy „od 149 zł” nie obiecujemy zakresu droższych pakietów (ustalenie audytu o cenach w treściach stron).
 const CENA_ANALIZY = Math.min(...BASE_PLANS.map((p) => p.price));
 const PAKIET_PISMA = BASE_PLANS.find((p) => p.id === "pro") ?? BASE_PLANS[BASE_PLANS.length - 1];
 

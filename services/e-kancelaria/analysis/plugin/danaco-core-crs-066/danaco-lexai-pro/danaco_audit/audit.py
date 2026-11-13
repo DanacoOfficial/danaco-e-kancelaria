@@ -64,7 +64,7 @@ from danaco_index.index import DanacoIndex
 
 
 # Profile dopuszczalne per reżim (Gate 0)
-# v8.3.14 — synchronizacja z DOZWOLONE_PROFILE z DanacoDraft (zamknięcie luki W1)
+# v8.3.14 — synchronizacja z DOZWOLONE_PROFILE z DanacoDraft (zamknięcie luki synchronizacji PROFILE_PER_REZIM ↔ DOZWOLONE_PROFILE)
 PROFILE_PER_REZIM = {
     'cywilny': {'pozew', 'apelacja', 'zazalenie', 'skarga_kasacyjna',
                 'odpowiedz_na_pozew', 'sprzeciw', 'wniosek', 'oswiadczenie'},
@@ -116,7 +116,7 @@ class AuditError(RuntimeError):
 def gate0_rezim(naglowek: dict, draft: dict) -> dict:
     """Gate 0 — zgodność profilu pisma z reżimem sprawy + zgodność roli strony.
 
-    Po R1 sprawdzamy też, czy `naglowek.rola_strony` jest na liście dozwolonych
+    Po wprowadzeniu profili ról stron procesowych per reżim sprawdzamy też, czy `naglowek.rola_strony` jest na liście dozwolonych
     ról dla danego reżimu (oskarżony+karny OK, oskarżony+cywilny FAIL).
     """
     rezim = naglowek.get('rezim')
@@ -132,7 +132,7 @@ def gate0_rezim(naglowek: dict, draft: dict) -> dict:
             f"W reżimie {rezim} dopuszczalne profile: {sorted(dozwolone)}"
         )
 
-    # R1: walidacja roli per reżim
+    # profile ról stron procesowych: walidacja roli per reżim
     if rola and rezim:
         try:
             from danaco_wspolne.role_stron import (
@@ -168,7 +168,7 @@ def gate1_dopuszczalnosc(naglowek: dict, draft: dict) -> dict:
     3. **Kalkulację opłaty sądowej (DanacoKoszty)** — sprawdza spójność z
        deklarowaną kwotą uiszczoną lub obecnością wniosku o zwolnienie.
        Walidacja informacyjna — niezgodność = ostrzeżenie, nie blokada.
-       (W5: profilaktyka błędów typu „pismo z błędną opłatą → wezwanie sądu")
+       (DanacoKoszty w Gate 1: profilaktyka błędów typu „pismo z błędną opłatą → wezwanie sądu")
     4. Walidację deklaratywną (operator potwierdza terminy gdy daty brak)
     """
     profil = draft.get('profil_pisma')
@@ -225,7 +225,7 @@ def gate1_dopuszczalnosc(naglowek: dict, draft: dict) -> dict:
             'Walidacja terminów niedostępna — operator potwierdza terminy i legitymację'
         )
 
-    # 3. W5: walidacja opłaty sądowej (DanacoKoszty) — informacyjna
+    # 3. walidacja opłaty sądowej (DanacoKoszty) — informacyjna
     ostrzezenia_oplaty = []
     try:
         from danaco_koszty.koszty import oblicz_oplate_cywilna, oblicz_oplate_administracyjna
@@ -352,7 +352,7 @@ def gate3_prawo(idx: DanacoIndex) -> dict:
     """Gate 3 — prawo i autorytet: cytowane normy mają formę, orzecznictwo ma sygnatury.
 
     Od v8.3.0: dodatkowo waliduje ISTNIENIE sygnatur w bazie LEX (orzecznictwo)
-    i ISTNIENIE przepisów w bazie kodeksów (anti-halucynacja L1+L3+L4).
+    i ISTNIENIE przepisów w bazie kodeksów (anti-halucynacja — istnienie sygnatur, istnienie przepisów, zgodność tezy z bazą).
     """
     subsumpcje_obj = idx.load('subsumpcje') or {'lista': []}
     problemy = []
@@ -376,7 +376,7 @@ def gate3_prawo(idx: DanacoIndex) -> dict:
                     f"Wzmocnienie #{i}: orzeczenie bez sygnatury"
                 )
 
-    # L1+L3+L4: istnienie sygnatur i przepisów w pełnej bazie LEX. Każda kontrola osobno;
+    # walidacja sygnatur, przepisów i tezy: istnienie sygnatur i przepisów w pełnej bazie LEX. Każda kontrola osobno;
     # przerwana kontrola (baza, transport, zła odpowiedź) daje blokadę NIEZWERYFIKOWANE.
     try:
         from danaco_audit.walidatory_lex import (
@@ -433,7 +433,7 @@ def gate4_formalia_narracyjnosc(draft: dict, idx: DanacoIndex = None) -> dict:
 
     Od v8.3.0: dodatkowo deep-lint przez walidator_pisma — wykrywa markery
     hipotez orzeczniczych, identyfikatory wewnętrzne (D001, AR-1, Gate 0-4)
-    oraz markery do_weryfikacji w skompilowanym piśmie (anti-halucynacja L2).
+    oraz markery do_weryfikacji w skompilowanym piśmie (anti-halucynacja — deep-lint pisma).
     """
     problemy = []
 
@@ -463,7 +463,7 @@ def gate4_formalia_narracyjnosc(draft: dict, idx: DanacoIndex = None) -> dict:
     if znalezione_hedge:
         problemy.append(f"Hedging w narracji: {znalezione_hedge}")
 
-    # ── L2 — Deep-lint anti-halucynacja (markery hipotez, wewnętrzne ID) ──────
+    # ── Deep-lint anti-halucynacja (markery hipotez, wewnętrzne ID) ──────
     ostrzezenia = []
     if idx is not None:
         try:
@@ -505,7 +505,7 @@ def gate4_formalia_narracyjnosc(draft: dict, idx: DanacoIndex = None) -> dict:
 
 def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
     """
-    Gate 5 — walidacja zarzutów apelacyjnych (R8).
+    Gate 5 — walidacja zarzutów apelacyjnych (szósta bramka, walidacja siedmiowymiarowa).
 
     Aktywuje się gdy profil pisma jest w PROFILE_ZASKARZENIOWE (apelacja,
     kasacja, zażalenie, skarga kasacyjna, skarga WSA, sprzeciw). Dla
@@ -531,7 +531,7 @@ def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
         return {
             'ok': True,
             'gate': 'GATE_5_ZARZUTY',
-            'opis': 'DanacoZarzuty (R3) nieobecna — Gate 5 pomija walidację.',
+            'opis': 'DanacoZarzuty (kreator zarzutów apelacyjnych) nieobecna — Gate 5 pomija walidację.',
         }
 
     if profil not in PROFILE_ZASKARZENIOWE:
@@ -552,16 +552,16 @@ def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
     else:
         zarzuty = []
 
-    # ── Tryb łagodny: gdy operator nie uruchomił DanacoZarzuty (R3) ──
+    # ── Tryb łagodny: gdy operator nie uruchomił DanacoZarzuty (kreator zarzutów apelacyjnych) ──
     # zarzuty_apelacji w ogóle nie istnieje → Gate 5 wystawia OSTRZEŻENIE
-    # nieblokujące, żeby zachować zgodność wsteczną z pre-R8 pipelinem.
+    # nieblokujące, żeby zachować zgodność wsteczną z pipelinem sprzed szóstej bramki (Gate 5).
     if z_vault is None:
         return {
             'ok': True,  # nieblokujące
             'gate': 'GATE_5_ZARZUTY',
             'aktywna': False,
             'opis': (
-                f"Gate 5: DanacoZarzuty (R3) nie była uruchomiona. "
+                f"Gate 5: DanacoZarzuty (kreator zarzutów apelacyjnych) nie była uruchomiona. "
                 f"Dla profilu '{profil}' zalecane jest wcześniejsze uruchomienie "
                 f"DanacoZarzuty w celu walidacji struktury zarzutów."
             ),
@@ -569,7 +569,7 @@ def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
 
     problemy = []
 
-    # Wymiar 1-3 + 6 — używa walidatora R3
+    # Wymiar 1-3 + 6 — używa walidatora kreatora zarzutów apelacyjnych
     problemy.extend(waliduj_liste_zarzutow(zarzuty, rezim))
 
     # Wymiar 4: petitum spójne z zarzutami — sprawdzamy czy liczba wniosków
@@ -625,7 +625,7 @@ def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
         )
 
     if problemy:
-        # W3: rozróżnienie KRYTYCZNA vs WYSOKA — konstrukcyjne braki zarzutów
+        # Gate 5 KRYTYCZNA dla błędów konstrukcyjnych: rozróżnienie KRYTYCZNA vs WYSOKA — konstrukcyjne braki zarzutów
         # (brak fragment_wyroku, brak przepisu, brak wpływu) blokują KRYTYCZNIE,
         # bo to wymaganie ustawowe (art. 368 KPC, art. 427 KPK, art. 176 PPSA).
         # Estetyczne uchybienia (hierarchia mat/proc, granice zaskarżenia jako brak
@@ -661,7 +661,7 @@ def gate5_zarzuty(idx: DanacoIndex, naglowek: dict, draft: dict) -> dict:
 def gate6_styl(idx: DanacoIndex, draft: dict, naglowek: dict,
                rygor_styl: str = 'liberalny') -> dict:
     """
-    Gate 6 — DanacoStyl (Sprint S14, v8.3.14).
+    Gate 6 — DanacoStyl (sprint aktywacji DanacoStyl i audytu szczerości, v8.3.14).
 
     Wpina linguistic linter w pipeline audytu — funkcjonalność dotąd martwa
     (DanacoStyl istniał w katalogu, lecz nie był wywoływany przez Audit).
@@ -1035,7 +1035,7 @@ def uruchom_audit(root: str, sygnatura: str, force: bool = False,
     idx.save('lista_kontrolna', lista)
     idx.save('_meta_blokady_aktywne', {'blokady_aktywne': blokady_aktywne})
 
-    # ── R5: Generowanie raportu jakości ──
+    # ── Generowanie raportu jakości ──
     raport_sciezki = {}
     try:
         from danaco_audit.raport import (
@@ -1047,7 +1047,7 @@ def uruchom_audit(root: str, sygnatura: str, force: bool = False,
     except Exception as exc:
         # Raport jest niekrytyczny — błąd nie blokuje audytu, ale logujemy
         sys.stderr.write(
-            f"[Audit/R5] Ostrzeżenie: nie udało się wygenerować raportu: {exc}\n"
+            f"[Audit/raport jakości] Ostrzeżenie: nie udało się wygenerować raportu: {exc}\n"
         )
 
     if ostateczna_zgodnosc:

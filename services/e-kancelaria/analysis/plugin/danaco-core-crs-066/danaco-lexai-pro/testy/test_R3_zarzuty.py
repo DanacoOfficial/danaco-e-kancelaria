@@ -1,5 +1,5 @@
 """
-Testy regresyjne R3 — DanacoZarzuty.
+Testy regresyjne DanacoZarzuty.
 
 Pokrycie: 6 reżimów × walidacja typów + duplikaty + integracja z vault.
 """
@@ -344,7 +344,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== R3 testy ({len(testy)}) ===")
+    print(f"=== testy DanacoZarzuty ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

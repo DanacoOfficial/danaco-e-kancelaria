@@ -315,7 +315,7 @@ def waliduj_macierz_ryzyka(macierz: list) -> list[str]:
 def waliduj_pvp(pvp: dict) -> list[str]:
     """Walidacja Planu Przewagi Procesowej (PVP A/B/C).
 
-    R9: pole `ocena_ryzyka` w wariantach PVP jest też walidowane wartościowo —
+    Od wersji 0.5.0 (smoke test e2e): pole `ocena_ryzyka` w wariantach PVP jest też walidowane wartościowo —
     musi być z DOZWOLONE_PROFILE_RYZYKA (NISKI/ŚREDNI/WYSOKI/KRYTYCZNY).
     Walidacja akceptuje też formy żeńskie/nijakie (NISKIE→NISKI, ŚREDNIA→ŚREDNI)
     przez normalizator enumów.
@@ -333,7 +333,7 @@ def waliduj_pvp(pvp: dict) -> list[str]:
             if not war.get(pole):
                 problemy.append(f"PVP wariant {klucz}: brak pola '{pole}'")
 
-        # R9: walidacja wartości ocena_ryzyka
+        # Od wersji 0.5.0 (smoke test e2e): walidacja wartości ocena_ryzyka
         ocena = war.get('ocena_ryzyka', '')
         if ocena:
             try:

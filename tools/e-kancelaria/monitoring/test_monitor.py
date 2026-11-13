@@ -615,7 +615,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
         self.assertNotIn("sprawy", {k["klucz"] for k in wynik["kontrole"]})
 
     def test_utrata_obserwacji_po_czasie_waznosci_zamiast_starego_ok(self):
-        # OPS-07: jeden udany pomiar spraw, potem /internal/sprawy stale zawodzi przy zdrowym /health.
+        # Utrata obserwacji: jeden udany pomiar spraw, potem /internal/sprawy stale zawodzi przy zdrowym /health.
         self.przebieg(1_000_000)
         mock.patch.object(A, "pobierz_worker", side_effect=RuntimeError("Worker → HTTP 401")).start()
         self.assertNotIn("sprawy", self.bledy(self.przebieg(1_000_060)))  # pojedynczy błąd jest tolerowany
@@ -638,7 +638,7 @@ class TestTrybuSzybkiego(unittest.TestCase):
 
 
 class HttpErrorBodyTest(unittest.TestCase):
-    """N3 (23.10.2026): przy HTTP 503 z engine alarm podaje kod i opis z treści odpowiedzi."""
+    """Zapis przyczyny nieudanego biegu (23.10.2026): przy HTTP 503 z engine alarm podaje kod i opis z treści odpowiedzi."""
 
     def test_fetch_keeps_error_body(self):
         import io

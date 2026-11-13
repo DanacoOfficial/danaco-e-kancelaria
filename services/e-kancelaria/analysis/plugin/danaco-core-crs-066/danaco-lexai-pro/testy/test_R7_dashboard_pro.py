@@ -1,5 +1,5 @@
 """
-Testy regresyjne R7 — Pasek Pro w dashboardzie.
+Testy regresyjne Pasek Pro w dashboardzie.
 
 Sprawdzamy że dashboard zawiera nowe sekcje gdy audit_report jest dostępny.
 """
@@ -137,7 +137,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== R7 testy ({len(testy)}) ===")
+    print(f"=== testy paska Pro w dashboardzie ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

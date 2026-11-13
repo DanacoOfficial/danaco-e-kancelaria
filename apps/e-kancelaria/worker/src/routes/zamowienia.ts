@@ -165,7 +165,7 @@ export async function handleDokupienie(request: Request, env: Env): Promise<Resp
   const ipSkrot = ip ? (await sha256Hex(`zgody|${ip}`)).slice(0, 16) : null;
   const zapisZgod = JSON.stringify({ ...zgody, ip_skrot: ipSkrot, czas: now });
 
-  // Ponowne wejście w kasę dla tego samego dokupienia (SPRZ-15) wraca do nieopłaconej sprawy zamiast
+  // Ponowne wejście w kasę dla tego samego dokupienia (ustalenie audytu z 19.10.2026: dwie równoległe sprawy dokupienia tego samego dodatku) wraca do nieopłaconej sprawy zamiast
   // tworzyć kolejną: opis i zgody są aktualizowane, a w bazie zostaje jedna sprawa oczekująca.
   const istniejaca = await env.DB.prepare(
     `SELECT id, access_token FROM cases
@@ -279,7 +279,7 @@ export async function handleTerminKonsultacji(id: string, request: Request, env:
     .filter((t): t is string => typeof t === "string" && !Number.isNaN(Date.parse(t)) && Date.parse(t) > Date.now())
     .slice(0, 3);
   const forma = FORMY.includes(body.forma as typeof FORMY[number]) ? body.forma as string : "";
-  // Forma pisemna nie wymaga terminu: odpowiedź przychodzi e-mailem (KONW-6).
+  // Forma pisemna nie wymaga terminu: odpowiedź przychodzi e-mailem (ustalenie audytu z 19.10.2026: strona terminu konsultacji).
   if (!forma || (!terminy.length && forma !== "pisemna")) {
     return json({ error: "Podaj co najmniej jeden przyszły termin i formę konsultacji", kod: "brak_terminu" }, 400);
   }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoZarzuty — moduł zarządzania zarzutami zaskarżenia (R3).
+DanacoZarzuty — moduł zarządzania zarzutami zaskarżenia (pozycja planu ROADMAP: kreator zarzutów apelacyjnych).
 
 Aktywuje się gdy `profil_pisma` jest w PROFILE_ZASKARZENIOWE — wówczas między
 Ratio a Draftem operator buduje strukturę zarzutów zgodną z konwencjami
@@ -410,7 +410,7 @@ def uruchom_zarzuty(root: str, sygnatura: str,
         'profil': profil,
     })
 
-    # Klasyfikuj zarzuty (procesowe vs materialne) — przyda się R8
+    # Klasyfikuj zarzuty (procesowe vs materialne) — przyda się bramce Gate 5 (zarzuty apelacyjne)
     typy_dla_rezimu = TYPY_ZARZUTOW.get(rezim, {})
     materialne = sum(1 for z in zarzuty
                      if not typy_dla_rezimu.get(_norm_typ(z.get('typ', '')), {}).get('wymaga_wplywu', False))

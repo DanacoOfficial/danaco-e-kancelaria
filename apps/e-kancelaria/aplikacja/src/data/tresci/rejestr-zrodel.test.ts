@@ -5,7 +5,7 @@ import { PORADNIK_KATEGORII, SPRAWY_Z_PISMAMI, WZORY, WZORY_KATEGORII, wzorPoSlu
 import { USTALENIA_REDAKCYJNE, ZRODLA } from "./zrodla";
 import type { WzorPisma } from "./typy";
 
-// R11 (§ 3 pkt 4): każdy przepis, termin, opłata i wymóg formalny w poradnikach i wzorach ma źródło w bazie danaco-lex
+// Decyzja z rejestru decyzji z 08.10.2026 (§ 3 pkt 4): każdy przepis, termin, opłata i wymóg formalny w poradnikach i wzorach ma źródło w bazie danaco-lex
 // (rejestr `zrodla.ts`: identyfikator bazy, początek obowiązywania, data odczytu). Test pilnuje spójności rejestru z treścią.
 
 const ART = /art\.\s*(\d+[⁰¹²³⁴⁵⁶⁷⁸⁹]*)/g;

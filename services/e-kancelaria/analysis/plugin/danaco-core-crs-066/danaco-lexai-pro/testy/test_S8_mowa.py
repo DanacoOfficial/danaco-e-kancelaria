@@ -1,4 +1,4 @@
-"""Testy DanacoMowa (Sesja S8, Danaco LexAI Pro 8.3.9)."""
+"""Testy DanacoMowa (sesja planu przesłuchań i mowy końcowej, Danaco LexAI Pro 8.3.9)."""
 import sys
 from pathlib import Path
 import pytest

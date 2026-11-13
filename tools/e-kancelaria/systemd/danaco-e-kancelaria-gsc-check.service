@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-# F5.1 (13.10.2026): konto projektu danaco-e-kancelaria zamiast admin. Klucz konta usługi Search Console czytany lokalnie
+# Od 13.10.2026 (kontrola GSC na koncie projektu): konto projektu danaco-e-kancelaria zamiast admin. Klucz konta usługi Search Console czytany lokalnie
 # (/etc/danaco/secrets/api/google-search-console.json, ACL u:danaco-e-kancelaria:r); tylko odczyt Search Console.
 User=danaco-e-kancelaria
 Group=danaco-e-kancelaria

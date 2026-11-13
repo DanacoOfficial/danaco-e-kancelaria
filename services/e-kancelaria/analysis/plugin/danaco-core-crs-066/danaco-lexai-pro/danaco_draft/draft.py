@@ -400,7 +400,7 @@ def uruchom_draft(
         'zalaczniki': zalaczniki or [],
     }
 
-    # NOWE walidatory v8.3.3 (S2):
+    # NOWE walidatory v8.3.3 (sesja implementacji walidatorów inżynierskich):
     # 1. Brak placeholderów szablonu
     placeholdery = waliduj_brak_placeholderow(draft_pre)
     if placeholdery:

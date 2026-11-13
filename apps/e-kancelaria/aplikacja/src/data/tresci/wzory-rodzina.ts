@@ -1,6 +1,6 @@
 /**
  * Wzory pism: alimenty, rozwód, spadki (faza 2, 12.10.2026).
- * Każdy przepis, termin i opłata ma źródło w `zrodla.ts` (odczyt w bazie danaco-lex 12.10.2026, R11).
+ * Każdy przepis, termin i opłata ma źródło w `zrodla.ts` (odczyt w bazie danaco-lex 12.10.2026, decyzja § 3 pkt 4 rejestru decyzji z 08.10.2026).
  * Wzory są ogólne: dane fikcyjne, pola `{n|etykieta}` do uzupełnienia, brak argumentacji dobranej do konkretnej sprawy.
  */
 

@@ -1,4 +1,4 @@
-"""Testy izolacji biegu CLI (etap 2, BEZ-1): środowisko, reguły uprawnień, bwrap, odporność dziennika."""
+"""Testy izolacji biegu CLI (etap 2 bezpieczeństwa: izolacja biegu CLI): środowisko, reguły uprawnień, bwrap, odporność dziennika."""
 
 import importlib.util
 import os

@@ -1056,7 +1056,7 @@ class TestAudytu20261008(CzystyStan):
 
 
 class FailedRunLogTest(unittest.TestCase):
-    """N3 (23.10.2026): nieudany bieg zostawia w dzienniku jedną linię z kodem, opisem i skrótem konta."""
+    """Zalecenie „przyczyna 503 w monitorze i dzienniku engine” (23.10.2026): nieudany bieg zostawia w dzienniku jedną linię z kodem, opisem i skrótem konta."""
 
     def test_line_has_code_description_and_account_hash(self):
         with mock.patch("builtins.print") as wypis:

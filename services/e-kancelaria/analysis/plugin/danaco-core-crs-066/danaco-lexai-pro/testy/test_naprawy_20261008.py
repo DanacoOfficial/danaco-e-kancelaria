@@ -1,5 +1,5 @@
 """
-Testy regresyjne napraw z 08.10.2026 (audyt AI-01…AI-17 i przegląd historii wtyczki).
+Testy regresyjne napraw z 08.10.2026 (audyt z 08.10.2026 i przegląd historii wtyczki).
 
 Bez bazy LEX: nawigator dostaje atrapę klienta MCP (`KlientAtrapa`), która odpowiada
 jak proxy lex-baza-prawa albo zgłasza LexNiedostepny od wskazanego wywołania.
@@ -78,7 +78,7 @@ def podmien_nawigator(monkeypatch):
     return _podmien
 
 
-# ─── AI-01: przerwana weryfikacja nie przechodzi Gate 3 ─────────────────────
+# ─── przerwana weryfikacja nie przechodzi Gate 3 ─────────────────────
 
 def test_ai01_awaria_po_statusie_blokuje_sygnature():
     nav = LexNavigator(klient=KlientAtrapa(awaria_od=2))
@@ -126,7 +126,7 @@ def test_ai01_artykul_z_fraza_nie_znaleziono_w_tresci_istnieje():
     assert waliduj_przepisy(idx, nav) == []
 
 
-# ─── AI-02: audyt scalonego wyniku obejmuje cytowania z treści pisma ────────
+# ─── audyt scalonego wyniku obejmuje cytowania z treści pisma ────────
 
 def _wynik(uzasadnienie, rulings=None, sprawa=None, legal='art. 471 k.c.'):
     return {
@@ -203,7 +203,7 @@ def test_hedging_bez_falszywych_trafien():
         ['prawdopodobnie', 'chyba']
 
 
-# ─── AI-04: trace dopasowuje konkretne źródło i udane pobranie ─────────────
+# ─── trace dopasowuje konkretne źródło i udane pobranie ─────────────
 
 def test_ai04_trace_niezwiazany_i_nieudany_zglasza_ostrzezenia():
     trace = [
@@ -245,7 +245,7 @@ def test_ai01_brak_przypisu_nie_przerywa_wyszukiwania():
     assert LexNavigator(klient=Klient()).znajdz_orzeczenia_dla_przepisu('art. 471 k.c.') == ['lex:8']
 
 
-# ─── AI-07: uszkodzony vault nie jest nadpisywany ──────────────────────────
+# ─── uszkodzony vault nie jest nadpisywany ──────────────────────────
 
 def test_ai07_uszkodzony_vault_wstrzymuje_zapis(tmp_path):
     idx = DanacoIndex(str(tmp_path), 'I C 7/26')
@@ -257,7 +257,7 @@ def test_ai07_uszkodzony_vault_wstrzymuje_zapis(tmp_path):
     assert not list(idx.vault_path.parent.glob('*.tmp'))
 
 
-# ─── AI-09: zmiana pisma unieważnia wcześniejszy audyt ─────────────────────
+# ─── zmiana pisma unieważnia wcześniejszy audyt ─────────────────────
 
 def test_ai09_nowy_draft_uniewaznia_audyt(tmp_path):
     from workflow import detect_etap
@@ -295,7 +295,7 @@ def test_wtyczka_bez_szablonow_i_sciezki_docx_pisma():
     assert 'def generuj_pismo' not in zrodlo and 'choices=["mapa", "karta"]' in zrodlo
 
 
-# ─── AI-11: komendy CLI Mowy i Egzekucji ───────────────────────────────────
+# ─── komendy CLI Mowy i Egzekucji ───────────────────────────────────
 
 def _cli(skrypt, *argumenty):
     env = {**os.environ, 'DANACO_NO_REGEN': '1'}
@@ -327,7 +327,7 @@ def test_ai11_skarga_bez_czynnosci_kontrolowany_blad(tmp_path):
     assert wynik.returncode == 2 and '--czynnosc' in wynik.stderr
 
 
-# ─── AI-12: rejestry w natywnym formacie ───────────────────────────────────
+# ─── rejestry w natywnym formacie ───────────────────────────────────
 
 def test_ai12_snapshot_i_are_czytaja_natywne_rejestry():
     from rejestr_argumentow import Argument, ArgumentRegister
@@ -347,7 +347,7 @@ def test_ai12_snapshot_i_are_czytaja_natywne_rejestry():
         build_snapshot({}, {'inne': []}, [])
 
 
-# ─── AI-13: Contra sprawdza identyfikatory i pokrycie subsumpcji ───────────
+# ─── Contra sprawdza identyfikatory i pokrycie subsumpcji ───────────
 
 def test_ai13_contra_obce_id_i_brak_pokrycia():
     from danaco_contra.contra import waliduj_macierz_kontrargumentow
@@ -360,7 +360,7 @@ def test_ai13_contra_obce_id_i_brak_pokrycia():
     assert sum('tylko 0 kontrargumentów' in p for p in problemy) == 3
 
 
-# ─── AI-14 / AI-15: Intake i regeneracja mapy akt ──────────────────────────
+# ─── Intake i regeneracja mapy akt ──────────────────────────
 
 def test_ai14_pusty_plik_wymaga_weryfikacji(tmp_path):
     from danaco_intake.intake import przygotuj_dokument
@@ -381,7 +381,7 @@ def test_ai15_mapa_akt_z_lista_faktow(tmp_path):
     assert 'Strony zawarły umowę.; Termin minął.' in (idx.danaco_path / 'MAPA_AKT.md').read_text(encoding='utf-8')
 
 
-# ─── AI-16: brak ścieżki rekonstrukcji ─────────────────────────────────────
+# ─── brak ścieżki rekonstrukcji ─────────────────────────────────────
 
 def test_ai16_brak_sciezki_trafia_do_eliminacji():
     from wzmacnianie import compile_architecture
@@ -392,7 +392,7 @@ def test_ai16_brak_sciezki_trafia_do_eliminacji():
     assert 'Brak ścieżki rekonstrukcji' in wynik
 
 
-# ─── AI-17: rola „pełnomocnik” po normalizacji ─────────────────────────────
+# ─── rola „pełnomocnik” po normalizacji ─────────────────────────────
 
 def test_ai17_naglowek_waliduje_sie_dwukrotnie():
     from danaco_brief.brief import waliduj_naglowek

@@ -42,7 +42,7 @@ class MockApi(BaseHTTPRequestHandler):
 
 def uruchom(obsluga):
     # Kolejka listen jak w API instytucji (128): domyślne 5 z socketserver przy 30 połączeniach naraz
-    # gubiło pojedyncze połączenie (ECONNRESET, ok. 1/3 przebiegów także sprzed P11.7).
+    # gubiło pojedyncze połączenie (ECONNRESET, ok. 1/3 przebiegów także sprzed przejścia projektu na układ monorepo).
     klasa = type("SerwerTestowy", (ThreadingHTTPServer,), {"request_queue_size": 128})
     serwer = klasa(("127.0.0.1", 0), obsluga)
     threading.Thread(target=serwer.serve_forever, daemon=True).start()

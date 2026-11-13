@@ -14,7 +14,7 @@ ETAPY = ("stan faktyczny", "dowody", "podstawa prawna", "wysokość roszczenia",
          "terminy i skutki procesowe", "wnioski końcowe")
 ROLE = {"uzytkownik": "Uczestnik", "sedzia": "Sędzia", "przeciwnik": "Pełnomocnik przeciwnika"}
 # Te same granice co w Workerze (worker/src/routes/lexarena.ts: MAKS_BRIEF, MAKS_ODPOWIEDZI); dłuższy tekst Worker
-# odrzuca jawnym błędem, więc engine niczego tu po cichu nie obcina (rozpoznanie L-8, 13.10.2026).
+# odrzuca jawnym błędem, więc engine niczego tu po cichu nie obcina (rozpoznanie: koniec cichego obcinania w LexArenie, 13.10.2026).
 MAKS_OPIS = 20000
 MAKS_ODPOWIEDZ = 5000
 PYTANIE_NA_LISCIE = 160

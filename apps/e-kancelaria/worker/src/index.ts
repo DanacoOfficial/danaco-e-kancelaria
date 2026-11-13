@@ -40,7 +40,7 @@ export interface Env {
   AI: Ai;                      // Cloudflare Workers AI (tylko do embeddingów bge-m3)
   FRONTEND_URL: string;
   WORKER_SECRET: string;
-  STRIPE_WEBHOOK_SECRET_WORKER?: string; // sekret endpointu Stripe → Worker (D12): wrangler secret put STRIPE_WEBHOOK_SECRET_WORKER
+  STRIPE_WEBHOOK_SECRET_WORKER?: string; // sekret endpointu Stripe → Worker (decyzja z audytu 26.10.2026: webhook Stripe wprost do Workera): wrangler secret put STRIPE_WEBHOOK_SECRET_WORKER
   ENGINE_TRYB?: string;    // wylaczony | cien | pierwszy | wylacznie
   ENGINE_URL?: string;     // adres proxy, np. https://e-kancelaria.app
   PLIKI_WYMAGAJA_TOKENU?: string; // "1" = wgranie pliku wymaga tokenu dostepu sprawy
@@ -649,7 +649,7 @@ const obsluga = {
       try { await ponowPowiadomieniaONiepowodzeniu(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_niepowodzenia", err); }
       // Wiadomość „wynik gotowy”, której wysyłka się nie udała (API-06).
       try { await ponowPowiadomieniaOWyniku(env); } catch (err) { await bladDziennika(env, "cron_powiadomienia_wyniku", err); }
-      // Potwierdzenie zamówienia, którego wysyłka się nie udała (SPRZ-4).
+      // Potwierdzenie zamówienia, którego wysyłka się nie udała (ustalenie audytu z 19.10.2026: potwierdzenie zamówienia bez ponowienia przy błędzie wysyłki).
       try { await ponowPotwierdzeniaZamowien(env); } catch (err) { await bladDziennika(env, "cron_potwierdzenia_zamowien", err); }
       // Opłacona konsultacja bez rekordu albo bez wysłanych powiadomień (API-05).
       try { await odtworzKonsultacje(env); } catch (err) { await bladDziennika(env, "cron_konsultacje_odtworzenie", err); }

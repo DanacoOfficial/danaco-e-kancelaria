@@ -154,7 +154,7 @@ poleceniem. Czerwony pasek to stan bieżący, zielona kreska — cel.</p>
 {literaly()}
 </table></div>
 <div class="uwaga">Siedem najczęstszych literałów to biel przy sześciu stopniach krycia
-i złoto przy jednym. Warstwa apli z tablicy B · 02 pokrywa wszystkie siedem czterema tokenami.
+i złoto przy jednym. Warstwa apli z tablicy „Skala barw i pomiar kontrastu” pokrywa wszystkie siedem czterema tokenami.
 Pierwszy etap migracji nie zmienia ani jednego piksela — dokłada tokeny, żeby następne
 etapy miały po co sięgać.</div>
 </section>

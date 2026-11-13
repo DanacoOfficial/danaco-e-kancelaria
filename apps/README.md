@@ -9,7 +9,7 @@ Budowa wydania (`deploy/steps/build`), sesje rozwoju.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis | Danaco Agent (G3) | tak |
+| `README.md` | ten opis | Danaco Agent (pakiet uzupełnienia luk: README katalogów funkcjonalnych) | tak |
 | `e-kancelaria/` | produkt `e-kancelaria`: `aplikacja/` (e-kancelaria.app), `statyczne/`, `worker/` | sesje rozwoju | tak |
 
 ## Sprzątanie

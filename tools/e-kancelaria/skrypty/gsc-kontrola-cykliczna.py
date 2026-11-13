@@ -7,7 +7,7 @@ pozycje fraz marki i usług (ze stroną, którą Google pokazuje), kliknięcia i
 robotów Google. Adresy z gsc-lista-kontrolna.tsv są sprawdzane w każdym biegu; dla każdej zmiany skrypt zapamiętuje datę wdrożenia
 (wdrozenia-zmian.json) i dopisuje jej stan do historia-listy.tsv.
 
-Metodyka (od 27.10.2026, SEO-26-2, SEO-26-20):
+Metodyka (od 27.10.2026, ustalenia audytu o zaniżaniu widoczności przez kontrolę cykliczną i o metodyce kontroli):
   * kliknięcia, wyświetlenia, CTR i pozycja 7 d i 28 d z zapytania Search Analytics BEZ wymiarów (zapasowo: wymiar `date`
     zsumowany). Wiersze wymiaru `query` pomijają zapytania anonimizowane i zaniżały sumy kilkanaście razy;
   * marka = zapytania pasujące do MARKA_WZOR (granica słowa), „pozostałe” = suma bez wymiarów minus marka;

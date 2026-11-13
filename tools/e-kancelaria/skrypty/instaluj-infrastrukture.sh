@@ -3,7 +3,7 @@
 # monitor, szybka kontrola, retencja, kontrola Search Console, licznik Googlebota), rotacja dzienników (logrotate),
 # monitor stanu /usr/local/sbin/danaco-e-kancelaria-monitor.py (tryb pełny i szybki) i retencja plików
 # /usr/local/sbin/danaco-e-kancelaria-retention.py.
-# Od P11.7 jednostki programów (witryna, proxy i generator PDF, LexAI Pro, LexArena) instaluje deploy/<program>/steps/activate
+# Od przejścia projektu na układ monorepo jednostki programów (witryna, proxy i generator PDF, LexAI Pro, LexArena) instaluje deploy/<program>/steps/activate
 # przy wydaniu silnikiem (danaco-managed-deploy --program), a witrynę Caddy — danaco-config (import z repozytorium konfiguracji).
 # Bez flagi: pokazuje różnice repozytorium -> /etc i niczego nie zmienia.
 # --wykonaj: instalacja, daemon-reload, włączenie timerów. Bez kopii *.przed-* obok plików (historia jest w git).

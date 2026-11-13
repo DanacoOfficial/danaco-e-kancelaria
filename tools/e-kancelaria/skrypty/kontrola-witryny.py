@@ -42,7 +42,7 @@ def main(argv=None):
     ap.add_argument("--min-adresow", type=int, default=1, help="najmniej adresów w mapach (zanik tras = błąd)")
     a = ap.parse_args(argv)
     sciezki, bledy, info, tytuly = [], defaultdict(list), {}, Counter()
-    # Pokrycie jest kontrolą samo w sobie (audyt 08.10.2026, OPS-06): indeks i każdy segment mapy muszą odpowiedzieć 200
+    # Pokrycie jest kontrolą samo w sobie (audyt 08.10.2026, ustalenie o pokryciu kontroli witryny): indeks i każdy segment mapy muszą odpowiedzieć 200
     # z co najmniej jednym <loc>, inaczej „zero błędów” znaczyłoby tylko „nic nie sprawdzono”.
     st, indeks = pobierz(a.baza, "/sitemap-index.xml")
     mapy = re.findall(r"<loc>([^<]+)</loc>", indeks) if st == 200 else []

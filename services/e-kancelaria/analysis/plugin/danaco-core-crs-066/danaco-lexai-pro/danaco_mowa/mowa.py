@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoMowa — plan przesłuchań i mowa końcowa (Sesja S8 / Danaco LexAI Pro 8.3.9).
+DanacoMowa — plan przesłuchań i mowa końcowa (sesja „DanacoMowa: plan przesłuchań i mowa końcowa” / Danaco LexAI Pro 8.3.9).
 
 Moduł aktywowany na etapie postępowania dowodowego i końcowego:
 - Plan przesłuchań świadków/stron (cele, pytania, wnioski o uznanie za niewiarygodne)

@@ -1,7 +1,7 @@
 """
-Test regresyjny S15 — walidatory korelacji w uruchom_compas (K4, v8.3.15).
+Test regresyjny sprintu zamknięcia pozostałych luk audytu — walidatory korelacji w uruchom_compas (luka walidatorów korelacji w Compas, v8.3.15).
 
-Zamyka lukę K4 z audytu v0.6.0: walidatory waliduj_korelacje_entity_tracking,
+Zamyka lukę „walidatory korelacji w Compas” z audytu v0.6.0: walidatory waliduj_korelacje_entity_tracking,
 waliduj_korelacje_timeline, waliduj_korelacje_cross_statement,
 waliduj_argumenty_nieoczywiste istniały w compas.py, ale uruchom_compas
 nie przyjmował ich danych ani ich nie wywoływał.

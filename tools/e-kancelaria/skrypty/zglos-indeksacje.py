@@ -7,7 +7,7 @@ dla zwykłych stron zgłoszenia URL_UPDATED nie przyspieszają indeksacji, więc
      (zglos-indeksacje-RRRR-MM-DD.json). Adresów NIE zapisuje jako „zgłoszone”, bo nic nie jest wysyłane;
   2. zgłasza do Search Console (sitemaps.submit; zakres `auth/webmasters`) tylko te mapy (indeks i segmenty), których
      treść zmieniła się od ostatniego zgłoszenia (skrót SHA-256 pliku), których Search Console nie zna albo które
-     w Search Console mają errors>0 lub isPending. Mapy bez zmian nie są zgłaszane codziennie (SEO-26-7, SEO-26-20).
+     w Search Console mają errors>0 lub isPending. Mapy bez zmian nie są zgłaszane codziennie (ustalenia audytu o indeksie map i metodyce kontroli).
 
 Tryby listy:
   ADRES ...      wskazane adresy;

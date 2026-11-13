@@ -2,7 +2,7 @@
 
 **Szósty (ostatni krytyczny) moduł** w łańcuchu — wywoływany po DanacoDraft. Realizuje **siedem kontroli jakości (Gate 0–6)**, 12 mechanizmów blokad, walidatory LEX_TRACE, dopasowanie twierdzeń, taksonomie błędów i twierdzeń, kontrolę trybu źródła oraz 15-punktową listę kontrolną.
 
-**v8.3.14 (S14):** dodany **Gate 6 — DanacoStyl** (linguistic linter) z trzema poziomami rygoru.
+**v8.3.14 (sprint aktywacji DanacoStyl i audytu szczerości):** dodany **Gate 6 — DanacoStyl** (linguistic linter) z trzema poziomami rygoru.
 
 ## Cel modułu
 
@@ -55,7 +55,7 @@ Walidacja terminów wykonywana automatycznie przez `terminy.py` dla 21 konfigura
 
 - Każda powołana norma ma formę przepisu (`art.` lub `§`)
 - Orzecznictwo (gdy używane) ma sygnaturę
-- Walidatory anti-halucynacja (L1, L3, L4) — sprawdzenie istnienia sygnatur w bazie LEX; sygnatura spoza bazy daje wyłącznie ostrzeżenie (`NOT_FOUND`, `SYGNATURA_POZA_BAZA`), dla wszystkich sądów, i nie blokuje pisma
+- Walidatory anti-halucynacja (istnienie sygnatur, istnienie przepisów, zgodność tezy z bazą) — sprawdzenie istnienia sygnatur w bazie LEX; sygnatura spoza bazy daje wyłącznie ostrzeżenie (`NOT_FOUND`, `SYGNATURA_POZA_BAZA`), dla wszystkich sądów, i nie blokuje pisma
 - **LEX_TRACE — walidacja obserwowalności cytowań** (ostrzeżenie). Każda
   sygnatura/przepis cytowane w piśmie powinny mieć odpowiadające wywołanie
   nawigatora bazy LEX w `vault/<sygnatura>/_lex_trace.json` (persystowane
@@ -72,7 +72,7 @@ Pełna struktura: komparycja kompletna, petitum z ≥1 wnioskiem, uzasadnienie �
 
 Niezgodność = blokada **WYSOKA**.
 
-### Gate 5 — ZARZUTY APELACYJNE (R8)
+### Gate 5 — ZARZUTY APELACYJNE (szósta bramka, walidacja siedmiowymiarowa)
 
 Aktywuje się dla profili zaskarżeniowych (apelacja, zazalenie, skarga_kasacyjna, skarga_wsa, sprzeciw, kasacja). Sprawdza 7 wymiarów struktury zarzutów: fragment_wyroku, przepis, wpływ_na_wynik, petitum spójne z zarzutami, granice zaskarżenia, brak duplikatów (Levenshtein), hierarchia mat→proc.
 
@@ -87,9 +87,9 @@ Aktywuje się dla profili zaskarżeniowych (apelacja, zazalenie, skarga_kasacyjn
 | Hierarchia mat→proc (estetyka) | WYSOKA | tak |
 | Granice zaskarżenia (estetyka) | WYSOKA | tak |
 
-### Gate 6 — DANACOSTYL (NOWA, v8.3.14, S14)
+### Gate 6 — DANACOSTYL (NOWA, v8.3.14, sprint aktywacji DanacoStyl)
 
-**Linguistic linter wpięty w pipeline po naprawie luki K1 z audytu v0.6.0.** Przed v8.3.14 DanacoStyl był martwym kodem mimo deklaracji w SKILL.md.
+**Linguistic linter wpięty w pipeline po naprawie luki „DanacoStyl jako martwy kod” z audytu v0.6.0.** Przed v8.3.14 DanacoStyl był martwym kodem mimo deklaracji w SKILL.md.
 
 Sprawdza cztery wymiary jakości stylistycznej:
 1. **Zwroty zakazane** (39 fraz katalogu `danaco_styl/zwroty_i_wzorce.json`):

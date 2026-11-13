@@ -8,7 +8,7 @@ w `/etc/danaco/secrets/e-kancelaria-app/`.
 
 ## Kto korzysta
 - Silnik wydań: `sudo danaco-managed-deploy --project /danaco-server/danaco-projects/danaco-e-kancelaria --program lexarena …`
-  (do P11.7 `skrypty/release-danaco-core-lexarena.sh`).
+  (do przejścia projektu na układ monorepo `skrypty/release-danaco-core-lexarena.sh`).
 - Jednostki `systemd/danaco-e-kancelaria-lexarena.service` i `danaco-e-kancelaria-lexarena-staging.service` (czytają pliki env;
   instaluje je `steps/activate`).
 - Proxy (`services/e-kancelaria/analysis-proxy`) i engine LexAI Pro dostają dopisane zmienne (`PROXY_LEXARENA_ENGINE_*`, `ENGINE_ZUZYCIE_INNE`).

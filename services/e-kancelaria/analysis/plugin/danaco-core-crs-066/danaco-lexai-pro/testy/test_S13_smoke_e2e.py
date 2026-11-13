@@ -1,5 +1,5 @@
 """
-Smoke test E2E (Sesja S13, Danaco LexAI Pro 8.3.13 / Danaco Core CRS v0.6.0).
+Smoke test E2E (sesja integracji końcowej v0.6.0, Danaco LexAI Pro 8.3.13 / Danaco Core CRS v0.6.0).
 
 Scenariusze:
 1. Sprawa cywilna (pozew o zapłatę 87 500 zł — SR Cieszyn)

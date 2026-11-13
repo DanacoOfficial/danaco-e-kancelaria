@@ -18,7 +18,7 @@ Proxy `ekancelaria-analysis-proxy` (3100, `/engine/analiza`, `/engine/zlec`, `/p
 | `engine/mock_code_cli.py` i `engine/testy/polecenia-config/` | mock polecenia `danaco-code-cli` dla testów i migawki wierszy poleceń składanych na danaco-server |
 | `engine/context_check.py` | context check każdego agenta na mock API: co faktycznie trafia do modelu, wykrywanie obcych treści |
 | `engine/test_izolacja_agentow.py` | testy izolacji agentów (zestawy, sandbox, polecenia CLI; context check przy `PROBA_KONTEKSTU=1`) |
-| `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `build/rollback-points-analysis/` (do P11.7 `releases/danaco-core-lexai-pro/rollback/`) |
+| `plugin/danaco-core-crs-066/` | plugin Danaco Core CRS 0.6.6 (aktywna); wariant 2.0.0 usunięty z repozytorium 08.10.2026, zachowany w katalogu cofnięcia `build/rollback-points-analysis/` (do przejścia projektu na układ monorepo `releases/danaco-core-lexai-pro/rollback/`) |
 | `plugin/.../.claude-plugin/plugin.json` | manifest plugin (musi być w repozytorium; wyjątek w `.gitignore`) |
 
 ## Izolacja agentów (od 08.10.2026)
@@ -127,7 +127,7 @@ przed wynikiem modelu. PESEL i obce klucze są usuwane przy przyjęciu zlecenia:
 
 Testy: `cd engine && python3 -m unittest discover -s testy`.
 
-## Izolacja biegu CLI (od 07.10.2026, BEZ-1)
+## Izolacja biegu CLI (od 07.10.2026)
 - Każdy bieg (analiza i asystent) idzie w sandbox `bwrap` (`ENGINE_SANDBOX=bwrap`, `ENGINE_BWRAP`; brak programu = kod `brak_sandbox`).
   System plików tylko do odczytu; ukryte: `/var/lib` (dane engine, inne profile, wyniki, przebiegi), `/etc/danaco`, katalogi `/danaco-*`,
   `/srv`, `/home`, `/root`, `/run`. Widoczne: kod engine, plugin, venv plugin, konfiguracja MCP, Claude Code.

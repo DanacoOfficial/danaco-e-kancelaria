@@ -5,7 +5,7 @@ import { zapiszZdarzenie } from "../lib/dziennik";
 import { alertOperatora } from "../lib/alert-operatora";
 import { processStripeEvent } from "./webhook";
 
-// D12: POST /stripe/webhook — zdarzenia Stripe wprost do Workera (endpoint we_1UV1M0KLr7WwrdozlEhAF6OL),
+// Decyzja z audytu 26.10.2026: POST /stripe/webhook — zdarzenia Stripe wprost do Workera (endpoint we_1UV1M0KLr7WwrdozlEhAF6OL),
 // bez zależności od danaco-server. Droga przez witrynę (POST /webhook) zostaje zapasowa na okres przejściowy.
 
 type StripeEvent = { id?: string; type?: string; data?: { object?: Record<string, unknown> } };

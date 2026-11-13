@@ -227,7 +227,7 @@ class Komparycja(unittest.TestCase):
         self.assertEqual([r for r, _ in k2["strony"]], ["Strona", "Strona przeciwna"])
 
     def test_bez_roli_klienta_nic_nie_jest_nadpisywane_po_kolejnosci(self):
-        # INT-07-05: klient pozwany, komparycja zaczyna się od powoda, wynik engine bez roli klienta.
+        # Rola klienta w komparycji: klient pozwany, komparycja zaczyna się od powoda, wynik engine bez roli klienta.
         kompar = KOMPARYCJA.replace("Pozwany: [imię i nazwisko], [adres zamieszkania], PESEL: [numer PESEL]\n\nPowód: [pełna firma powoda], [adres siedziby powoda]",
                                     "Powód: [pełna firma powoda]\n\nPozwany: [imię i nazwisko], [adres zamieszkania]")
         sprawa = dict(SPRAWA, strona_klienta=None, strona_przeciwna=None)

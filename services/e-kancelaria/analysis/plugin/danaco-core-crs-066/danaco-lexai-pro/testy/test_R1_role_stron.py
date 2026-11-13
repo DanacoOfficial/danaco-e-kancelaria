@@ -1,5 +1,5 @@
 """
-Testy regresyjne R1 — profile ról stron procesowych per reżim.
+Testy regresyjne profile ról stron procesowych per reżim.
 
 6 reżimów × walidacja ról + pisma per reżim = pokrycie głównej macierzy.
 """
@@ -251,7 +251,7 @@ def test_brief_wykrywa_niespojnosc_oskarzony_cywilny():
     # listę globalną; "oskarżony" jest na niej, ale potem cross-validation
     # powinien się odpalić).
     # Problem: globalna lista DOZWOLONE_ROLE może akceptować 'oskarżony',
-    # ale cross-walidacja R1 powinna go odrzucić.
+    # ale cross-walidacja profili ról stron powinna go odrzucić.
     blad_o_roli_lub_rezimie = any(
         ('rola' in p.lower() or 'reżim' in p.lower() or 'oskarż' in p.lower())
         for p in problemy
@@ -326,7 +326,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== R1 testy regresyjne ({len(testy)}) ===")
+    print(f"=== testy profili ról stron regresyjne ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

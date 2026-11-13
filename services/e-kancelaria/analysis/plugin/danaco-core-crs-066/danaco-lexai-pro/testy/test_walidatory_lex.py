@@ -1,5 +1,5 @@
 """
-Testy walidatorów anti-halucynacja v8.3.0 (luki L1, L2, L3, L4).
+Testy walidatorów anti-halucynacja v8.3.0 (luki: istnienie sygnatur, deep-lint pisma, istnienie przepisów, zgodność tezy).
 
 Pokrywa:
   L1: walidacja istnienia sygnatur orzeczeń w bazie LEX
@@ -103,7 +103,7 @@ class TestParserNormy:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# L1 — walidacja istnienia sygnatur
+# walidacja istnienia sygnatur
 # ═════════════════════════════════════════════════════════════════════════════
 
 class TestWalidacjaOrzecznictwa_L1:
@@ -194,7 +194,7 @@ class TestWalidacjaOrzecznictwa_L1:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# L4 — walidacja zgodności tezy
+# walidacja zgodności tezy
 # ═════════════════════════════════════════════════════════════════════════════
 
 class TestWalidacjaTezy_L4:
@@ -267,7 +267,7 @@ class TestWalidacjaTezy_L4:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# L3 — walidacja istnienia przepisów
+# walidacja istnienia przepisów
 # ═════════════════════════════════════════════════════════════════════════════
 
 class TestWalidacjaPrzepisow_L3:
@@ -326,7 +326,7 @@ class TestWalidacjaPrzepisow_L3:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# L2 — deep-lint pisma
+# deep-lint pisma
 # ═════════════════════════════════════════════════════════════════════════════
 
 class TestDeepLintPisma_L2:

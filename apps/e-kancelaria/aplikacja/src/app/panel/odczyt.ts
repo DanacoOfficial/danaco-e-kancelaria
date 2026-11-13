@@ -1,4 +1,4 @@
-/** Odczyt panelu: awaria (5xx, czas, sieć, zły JSON) to „niedostepny”, nigdy pusta lista (UI06). */
+/** Odczyt panelu: awaria (5xx, czas, sieć, zły JSON) to „niedostepny”, nigdy pusta lista. */
 export type Odczyt<T> =
   | { stan: "ok"; dane: T }
   | { stan: "brak_dostepu" }

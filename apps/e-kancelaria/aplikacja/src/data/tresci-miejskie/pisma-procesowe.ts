@@ -1,4 +1,4 @@
-// Treści stron /pisma-procesowe/<miasto> (plan N-11). Wypełniane w orkiestracji WF-2.
+// Treści stron /pisma-procesowe/<miasto>. Wypełniane w orkiestracji.
 import type { TresciTematu } from "./typ";
 
 export const TRESCI: TresciTematu = {};

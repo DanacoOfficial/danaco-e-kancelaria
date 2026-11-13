@@ -1,4 +1,4 @@
-// Szkic zgłoszenia: zapisana sprawa jest wznawiana tylko przy niezmienionej treści analizy (UI02).
+// Szkic zgłoszenia: zapisana sprawa jest wznawiana tylko przy niezmienionej treści analizy.
 
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";
 
@@ -16,7 +16,7 @@ export interface TrescSprawy {
   email: string;
   pliki: ReadonlyArray<{ name: string; size: number; lastModified: number; description?: string }>;
   plikiKonta?: readonly string[];
-  /** Pakiet i dodatki: zmiana pakietu zakłada nową sprawę zgodną z kasą (SPRZ-13). */
+  /** Pakiet i dodatki: zmiana pakietu zakłada nową sprawę zgodną z kasą (zmiana pakietu po założeniu sprawy aktualizuje plan). */
   plan?: string | null;
   dodatki?: readonly string[];
 }

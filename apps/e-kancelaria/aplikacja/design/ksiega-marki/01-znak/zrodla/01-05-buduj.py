@@ -86,7 +86,7 @@ jest używany na ciemnym pasku i na jasnej stronie.</p>
     <p>Do jedności. Zieleń 400 przy wymaganych 4,5 : 1 dla tekstu.</p></div>
   <div class="karta"><div class="glowa">Końcówka .app na kremie</div>
     <div class="liczba zla">2,86</div>
-    <p>Złoto 500 — ta sama wartość, która zdecydowała o wycofaniu kafla w tablicy C · 01.</p></div>
+    <p>Złoto 500 — ta sama wartość, która zdecydowała o wycofaniu kafla w tablicy „Konstrukcja znaku i wielkości minimalne”.</p></div>
   <div class="karta"><div class="glowa">Odstęp w propozycji</div>
     <div class="liczba">{P.ODSTEP}</div>
     <p>Jednostki — dwa marginesy wewnętrzne znaku. Liczba wyprowadzona, nie dobrana.</p></div>
@@ -142,7 +142,7 @@ jest używany na ciemnym pasku i na jasnej stronie.</p>
 <div class="uwaga"><b>Odstęp równa się dwóm marginesom wewnętrznym znaku.</b>
 Margines wewnętrzny wynosi {WYM["margines_wewnetrzny"]["lewy"]} jednostki — to odległość
 od zewnętrznej krawędzi obrysu do skrajnej litery w sygnecie. Podwojona daje {P.ODSTEP}.
-Ta sama liczba wyznacza pole ochronne w tablicy C · 01, więc złożenie poziome i pole ochronne
+Ta sama liczba wyznacza pole ochronne w tablicy „Konstrukcja znaku i wielkości minimalne”, więc złożenie poziome i pole ochronne
 mówią jednym językiem: <b>odstęp obok znaku to dwa razy odstęp w jego środku</b>.
 Wersja produkcyjna ma w tym miejscu 22,31 jednostki, czyli o dwa procent więcej — różnica
 jest niewidoczna, ale liczba nie ma uzasadnienia.</div>
@@ -167,8 +167,8 @@ poziomy(wysokosc=64, tlo="mono-czarny")
 # odstęp nie jest stałą wpisaną w plik:
 ODSTEP = MARGINES_WEWN * 2 == {P.ODSTEP}     # {WYM["margines_wewnetrzny"]["lewy"]} × 2
 SZEROKOSC pola = {P.SZEROKOSC} jednostki przy wysokości 64</pre>
-<div class="stopka">{ZNAK_C}<span>Rozdział 1.5 — margines wewnętrzny z tablicy C · 01,
-barwy z pomiaru w B · 02, zakaz kafla z rejestru, wpis 1.</span></div></div>
+<div class="stopka">{ZNAK_C}<span>Rozdział 1.5 — margines wewnętrzny z tablicy „Konstrukcja znaku i wielkości minimalne”,
+barwy z pomiaru w tablicy „Skala barw i pomiar kontrastu”, zakaz kafla z rejestru, wpis 1.</span></div></div>
 </section>
 
 {metryczka(U, "poziomy/ustalenia.json")}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 DanacoEgzekucja — wnioski egzekucyjne, klauzule, zażalenia komornicze
-(Sesja S11 / Danaco LexAI Pro 8.3.11).
+(sesja „DanacoEgzekucja: wnioski egzekucyjne i komornicze” / Danaco LexAI Pro 8.3.11).
 
 Moduł aktywowany po prawomocności orzeczenia — strona wygrana wszczyna
 egzekucję, strona przegrana broni się przed nią.

@@ -5,7 +5,7 @@ import { cancelSubscription, refundRelatesToSubscription, SUBSCRIPTION_ID } from
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// D12: Worker odbiera zdarzenia Stripe wprost (POST /stripe/webhook), a klucz Stripe jest tylko w witrynie.
+// Decyzja audytu z 26.10.2026 o webhooku Stripe: Worker odbiera zdarzenia Stripe wprost (POST /stripe/webhook), a klucz Stripe jest tylko w witrynie.
 // Po zwrocie za abonament (charge) albo przy drugiej opłaconej sesji (bez charge) Worker prosi tu o anulowanie.
 // Dostęp wyłącznie z sekretem Workera; wynik: cancelled | unrelated, błąd Stripe → 502 (Worker odpowie Stripe 502).
 function secretMatches(given: string | null): boolean {

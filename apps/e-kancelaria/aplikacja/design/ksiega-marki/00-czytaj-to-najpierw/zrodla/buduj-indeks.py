@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tablica D · 02 — architektura księgi marki.
+"""Tablica „Architektura marki” — architektura księgi marki.
 Stan każdego rozdziału liczony z dysku przez inwentarz.py, nie deklarowany ręcznie."""
 import json, html, pathlib, sys
 
@@ -114,7 +114,7 @@ td.miara{color:var(--tekst3);font-size:11.5px;white-space:nowrap}
 .legenda2{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:12.5px;color:var(--tekst2)}
 """ + f"""</style></head><body><div class="owij">
 
-<div class="nad">Tablica D · 02 — szkic roboczy</div>
+<div class="nad">Tablica „Architektura marki” — szkic roboczy</div>
 <h1>Architektura księgi marki</h1>
 <p class="lead">{e(S["zasada"])} Stan każdego rozdziału w tej tabeli nie jest deklaracją —
 liczy go skrypt, przeglądając katalog roboczy i sprawdzając, czy rozdział ma źródło danych,

@@ -191,7 +191,7 @@ TERMINY_USTAWOWE = {
         'uwagi': 'Termin na odwołanie do sądu od decyzji ZUS/KRUS',
     },
 
-    # ── R4: rozszerzenia ──
+    # ── rozszerzenia tabeli TERMINY_USTAWOWE (z 21 do 55 konfiguracji) ──
 
     # CYWILNE — dodatkowe konfiguracje
     ('apelacja_zaoczna', 'cywilny'): {
@@ -699,7 +699,7 @@ def sprawdz_termin(
 
 
 # ============================================================================
-# R4: sprawdz_termin_pro — rozszerzone API z analizą sposobu doręczenia
+# sprawdz_termin_pro — rozszerzone API z analizą sposobu doręczenia
 # ============================================================================
 
 # Sposoby doręczenia → wpływ na pewność daty zdarzenia.

@@ -87,7 +87,7 @@ describe("webhook Stripe → Worker", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).id).toBe("ekancelaria.kwota_niezgodna:evt_1");
   });
 
-  it("N2: wygasła sesja zamówienia abonamentu trafia do Workera (zwolnienie rezerwacji adresu)", async () => {
+  it("wygasła sesja zamówienia abonamentu trafia do Workera (zwolnienie rezerwacji adresu)", async () => {
     const res = await POST(zadanie({
       id: "evt_wyg", type: "checkout.session.expired",
       data: { object: { id: "cs_wyg", status: "expired", metadata: { zamowienieId: "z-1", produktId: "b2b-starter" } } },

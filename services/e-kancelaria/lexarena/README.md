@@ -26,7 +26,7 @@ właściciel i agenci prowadzący prace nad symulatorem.
 | produkcja | `danaco-e-kancelaria-lexarena` | 8798 | `environments/production/lexarena/current` → wydanie | `environments/production/data/lexarena` |
 
 Jednostki, przepis wydania i wzór konfiguracji usług leżą w `deploy/lexarena/` (silnik `danaco-managed-deploy --program lexarena`;
-do P11.7 `infrastruktura/` i `skrypty/release-danaco-core-lexarena.sh`); ten katalog zawiera wyłącznie kod i prompty engine.
+do przejścia projektu na układ monorepo `infrastruktura/` i `skrypty/release-danaco-core-lexarena.sh`); ten katalog zawiera wyłącznie kod i prompty engine.
 
 ## Cykl pracy
 1. Prace nad engine i promptami wyłącznie w tym katalogu. Testy (z katalogu `engine/`, bez zapisu `__pycache__`):

@@ -1,5 +1,5 @@
 """
-Testy DanacoProc — walidator procedury (Sesja S4, Danaco LexAI Pro 8.3.5).
+Testy DanacoProc — walidator procedury (sesja walidatora procedury, Danaco LexAI Pro 8.3.5).
 
 Pokrywa:
 - Mapa forum: 11 SA + 46 SO + 16 WSA + NSA + SN

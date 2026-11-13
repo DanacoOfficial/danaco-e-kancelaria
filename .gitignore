@@ -37,7 +37,7 @@ dziennik/
 logi/
 *.log
 
-# --- P-2 (07.09.2026, wada W-14) --------------------------------------------
+# --- Wykluczenia sekretów i danych spraw (07.09.2026) --------------------------
 .env-*
 *.env-*
 konfiguracja.env
@@ -57,11 +57,11 @@ logi/
 # znacznik zadania w toku (plugin danaco-praca) — nie do repozytorium
 .danaco/
 
-# Kopie robocze agentów Claude Code (git worktree): od P11.7 poza repozytorium w ../worktrees/
+# Kopie robocze agentów Claude Code (git worktree): od przejścia projektu na układ monorepo poza repozytorium w ../worktrees/
 # (repositories/worktrees projektu); wpis zostaje dla kopii zakładanych jeszcze w starym miejscu.
 .claude/worktrees/
 
-# Uzupełnienie wg wzorca template-monorepo z danaco-config (F11.4, 14.10.2026)
+# Uzupełnienie wg wzorca template-monorepo z danaco-config (reguły dla danych, wydań, środowisk i sekretów, 14.10.2026)
 .pnpm-store/
 .venv-*/
 /target/

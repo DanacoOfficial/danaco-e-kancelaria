@@ -274,7 +274,7 @@ def zloz_strony(wiersze, h):
         return wiersze
     # Rola strony tylko z danych (wynik engine, dane pisma), nigdy z kolejności wierszy komparycji: przy
     # nieznanej roli klienta jego dane nadpisywały pierwszy wiersz (np. powoda, gdy klient jest pozwanym)
-    # — audyt 08.10.2026, INT-07-05. Bez roli wiersze z tekstu zostają z lukami do uzupełnienia.
+    # — audyt 08.10.2026, ustalenie o roli klienta w komparycji. Bez roli wiersze z tekstu zostają z lukami do uzupełnienia.
     rola_kl = etykieta_roli(kl.rola)
     rola_pr = etykieta_roli(pr.rola) or PRZECIWNE.get(rdzen_roli(rola_kl), "")
     wynik, uzyto_kl, uzyto_pr = [], False, False

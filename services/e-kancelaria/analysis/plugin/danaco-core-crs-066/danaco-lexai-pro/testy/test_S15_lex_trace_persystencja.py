@@ -1,7 +1,7 @@
 """
-Test regresyjny S15 — LEX_TRACE persystencja per sygnatura (K2, v8.3.15).
+Test regresyjny sprintu zamknięcia pozostałych luk audytu — LEX_TRACE persystencja per sygnatura (luka LEX_TRACE w Gate 3, v8.3.15).
 
-Zamyka lukę K2 z audytu v0.6.0: walidator `waliduj_lex_trace` istniał, ale
+Zamyka lukę „LEX_TRACE w Gate 3” z audytu v0.6.0: walidator `waliduj_lex_trace` istniał, ale
 nie był wywoływany w Audit Gate 3, a nawigator tworzony jako fresh instancja
 miał trace=[] przy każdym audycie. Po v8.3.15:
 

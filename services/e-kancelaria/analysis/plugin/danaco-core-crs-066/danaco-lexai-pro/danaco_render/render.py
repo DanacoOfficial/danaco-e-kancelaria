@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoRender — adaptacja raportu audytowego dla różnych odbiorców (R6).
+DanacoRender — adaptacja raportu audytowego dla różnych odbiorców (pozycja planu ROADMAP: tryby pełny/klient/sąd).
 
 Trzy widoki:
 - `render_dla_kancelarii(raport)` — pełny widok dla pełnomocnika/zespołu kancelarii
@@ -16,10 +16,10 @@ Trzy widoki:
 API:
     from danaco_render.render import render_dla_klienta, render_dla_kancelarii, render_dla_sadu
 
-Każda funkcja zwraca dict zgodny ze strukturą `audit_report` z R5, ale po
-filtracji. Renderery MD/HTML z R5 mogą działać na nim bez zmian.
+Każda funkcja zwraca dict zgodny ze strukturą `audit_report` z podsumowania wykonawczego audytu (`danaco_audit/raport.py`), ale po
+filtracji. Renderery MD/HTML z podsumowania wykonawczego audytu mogą działać na nim bez zmian.
 
-Uwaga (R6 — niska decyzja produktowa):
+Uwaga (tryby odbiorców — niska decyzja produktowa):
 - Moduł zwraca strukturę i dwa rendery (md + html). Pliki PDF e-kancelaria.app
   (raport i pismo) tworzy wyłącznie generator PDF (services/e-kancelaria/pdf-generator).
 """
@@ -207,9 +207,9 @@ def cli():
     from pathlib import Path
 
     ap = argparse.ArgumentParser(description='DanacoRender — adaptuj raport audytowy '
-                                              'dla różnych odbiorców (R6)')
+                                              'dla różnych odbiorców (tryby pełny/klient/sąd)')
     ap.add_argument('--raport-json', required=True,
-                    help='Ścieżka do audit_report.json (z R5)')
+                    help='Ścieżka do audit_report.json (z podsumowania wykonawczego audytu)')
     ap.add_argument('--audience', required=True,
                     choices=['kancelaria', 'klient', 'sad'],
                     help='Odbiorca')

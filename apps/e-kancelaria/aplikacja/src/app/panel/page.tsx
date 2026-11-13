@@ -123,7 +123,7 @@ export default async function PanelPage({ searchParams }: { searchParams?: Promi
 
   const cookieHeader = `ek_session=${session.value}`;
 
-  // Awaria odczytu to inny stan niż pusta lista (UI06): klient z historią zakupów nie może zobaczyć
+  // Awaria odczytu to inny stan niż pusta lista: klient z historią zakupów nie może zobaczyć
   // „Nie masz jeszcze zleceń” tylko dlatego, że Worker chwilowo nie odpowiedział.
   const [konto, sprawy, admin, odczytAbonamentu, stanKonta, zamowienia] = await Promise.all([
     odczytKonta<MeResponse>(() => pobierz("/users/me", cookieHeader)),

@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
     // (Rozbudowa analizy, Lex Boost, Lex Boost+) — jedna funkcja cennika z webhookiem.
     const dodatki = [...new Set(parsed.data.addons ?? [])];
     // Lex Boost+ zawiera cały zakres Lex Boost (data/plans.ts), więc oba naraz to podwójna opłata
-    // za ten sam przebieg — odrzucamy, zanim cennik zsumuje oba dodatki (ARCH-02).
+    // za ten sam przebieg — odrzucamy, zanim cennik zsumuje oba dodatki (ustalenie audytu o jednoczesnym zakupie Lex Boost i Lex Boost+).
     if (dodatki.includes("lex-boost") && dodatki.includes("lex-boost-plus")) {
       return NextResponse.json(
         { error: "Lex Boost+ zawiera już Lex Boost. Wybierz jeden z tych dodatków." },

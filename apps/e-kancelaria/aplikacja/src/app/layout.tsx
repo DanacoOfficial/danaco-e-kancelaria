@@ -35,7 +35,7 @@ const cormorantGaramond = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
-  // Bez wstępnego ładowania całej rodziny: 6 plików fontów w <head> opóźniało LCP (lab 4,2 s, P-20).
+  // Bez wstępnego ładowania całej rodziny: 6 plików fontów w <head> opóźniało LCP (lab 4,2 s; poprawka dla fontów).
   // Wstępnie ładuje się tylko waga h1 (700, podzbiór latin) przez osobną instancję poniżej.
   preload: false,
 });
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   // Bez canonical na poziomie layoutu: dziedziczyly go strony 404 i trasy bez wlasnego
-  // canonical, wskazujac strone glowna (P-23). Kazda strona indeksowana ma wlasny.
+  // canonical, wskazujac strone glowna (poprawka techniczna). Kazda strona indeksowana ma wlasny.
   // Bez tytułu, opisu i adresu OG: podstrony dziedziczyły je ze strony głównej
   // (07.10.2026). Obraz OG pochodzi z src/app/opengraph-image.png.
   openGraph: {
@@ -98,14 +98,14 @@ export const metadata: Metadata = {
   }),
 };
 
-// LegalService opisuje usługę, nie każdą podstronę — jest wyłącznie na stronie głównej (P-15).
+// LegalService opisuje usługę, nie każdą podstronę — jest wyłącznie na stronie głównej (dane strukturalne).
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://e-kancelaria.app/#organizacja",
   name: "e-kancelaria.app",
   // Samo „e-kancelaria” nosiły inne podmioty (m.in. e-Kancelaria GPF S.A. w upadłości): nazwa zawsze z domeną i spółką.
-  // „Kancelaria pomocy prawnej online” — podnazwa platformy i nazwa marki (decyzja właściciela 12.10.2026, R49).
+  // „Kancelaria pomocy prawnej online” — podnazwa platformy i nazwa marki (decyzja właściciela 12.10.2026 o podnazwie platformy).
   alternateName: ["e-kancelaria.app — Kancelaria pomocy prawnej online", "Kancelaria pomocy prawnej online", "e-kancelaria.app — platforma Danaco Holding Group"],
   slogan: "Kancelaria pomocy prawnej online",
   description: "e-kancelaria.app — kancelaria pomocy prawnej online: analiza sprawy, strategia i gotowe pisma procesowe.",

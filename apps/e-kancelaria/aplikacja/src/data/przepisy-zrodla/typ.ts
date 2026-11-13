@@ -1,4 +1,4 @@
-// Kontrakt danych źródłowych strefy przepisów (plan N-1, zasada budowy treści prawnych).
+// Kontrakt danych źródłowych strefy przepisów (zasada budowy treści prawnych).
 // Treść merytoryczna to dosłowne fragmenty źródeł; każdy fragment niesie pełny podpis.
 
 export type RodzajZrodla =

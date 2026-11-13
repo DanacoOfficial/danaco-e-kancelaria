@@ -151,7 +151,7 @@ rozeta_svg(R=9,  r=4, d=6, warstw=4)     #  9 ramion — pieczęć 24 mm
 # liczba ramion wynika z arytmetyki, nie z policzenia na rysunku:
 ramion(R, r) == R // gcd(R, r)</pre>
 <div class="stopka">{ZNAK_C}<span>Rozdział 5.3 — pomiar krycia jak w 5.1, zakaz wchodzenia
-w pole ochronne jak w C · 01.</span></div></div>
+w pole ochronne jak w tablicy „Konstrukcja znaku i wielkości minimalne”.</span></div></div>
 </section>
 
 </div></body></html>"""

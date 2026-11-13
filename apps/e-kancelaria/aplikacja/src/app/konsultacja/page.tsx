@@ -7,7 +7,7 @@ import { NAJTANSZY_PAKIET, PREMIUM_PLAN, planPoId } from "@/data/plans";
 import { CZAS_KONSULTACJI, FORMY_KONSULTACJI, KONSULTACJA, OKRES_PYTAN_KONSULTACJI, KROTKO_CZAS_ANALIZY, POCZATEK_LICZENIA } from "@/data/czas-realizacji";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 
-// Jedna kolejność zamówienia: formularz zgłoszenia; e-mail tylko na pytania przed zamówieniem (SALES-10).
+// Jedna kolejność zamówienia: formularz zgłoszenia; e-mail tylko na pytania przed zamówieniem (jedna kolejność zamówienia).
 const ADRES_ZAMOWIENIA_KONSULTACJI = `/zgloszenie?pakiet=${PREMIUM_PLAN.id}`;
 
 export const metadata: Metadata = {

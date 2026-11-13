@@ -11,7 +11,7 @@ import PotwierdzEmailPage from "./page";
 const strona = async (sp: Record<string, string>) =>
   renderToStaticMarkup(await PotwierdzEmailPage({ searchParams: Promise.resolve(sp) }));
 
-describe("/potwierdz-email (SEC-03)", () => {
+describe("/potwierdz-email (odsyłacz nie loguje sam)", () => {
   it("odsyłacz z tokenem pokazuje potwierdzenie z formularzem POST zamiast logować przekierowaniem", async () => {
     const html = await strona({ token: "abc123", purpose: "login" });
     expect(html).toContain('method="post"');

@@ -1,5 +1,5 @@
 """
-Testy regresyjne R6 — DanacoRender (3 widoki).
+Testy regresyjne DanacoRender (3 widoki).
 """
 
 import sys
@@ -213,7 +213,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== R6 testy ({len(testy)}) ===")
+    print(f"=== testy DanacoRender ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

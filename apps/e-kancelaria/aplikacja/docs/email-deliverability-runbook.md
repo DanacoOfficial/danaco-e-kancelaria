@@ -26,7 +26,7 @@ Resend wysyła emaile z `no-reply@e-kancelaria.app`, ale otrzymujące serwery wi
 
 ---
 
-## P0 — DO ZROBIENIA NATYCHMIAST (10 min, Cloudflare DNS)
+## DO ZROBIENIA NATYCHMIAST (10 min, Cloudflare DNS)
 
 ### Krok 1 — Zaktualizować SPF
 
@@ -60,7 +60,7 @@ Wyślij testowy email przez Resend (np. demo-link na własny Gmail) i sprawdź w
 
 ---
 
-## P1 — DO ZROBIENIA W CIĄGU 14 DNI (po monitoring period)
+## DO ZROBIENIA W CIĄGU 14 DNI (po monitoring period)
 
 ### Krok 4 — Podnieś DMARC z `p=none` do `p=quarantine`
 
@@ -96,7 +96,7 @@ v=DMARC1; p=reject; rua=mailto:dnaharnowicz@naharnowicz.com.pl; sp=reject; adkim
 
 ---
 
-## P2 — Opcjonalne (po stabilizacji)
+## Opcjonalne (po stabilizacji)
 
 ### DMARC Forensic Reports (`ruf=`)
 

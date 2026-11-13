@@ -30,7 +30,7 @@ describe("kontrakt dla kasy witryny: platnosc i rodzic", () => {
   });
 });
 
-describe("webhook: płatność niezgodna z cennikiem (SPRZ-6)", () => {
+describe("webhook: płatność niezgodna z cennikiem (ustalenie audytu z 19.10.2026: klient bez informacji przy niezgodnej kwocie lub planie)", () => {
   it("kwota niezgodna ustawia platnosc=do_wyjasnienia i wysyła jeden mail; powtórka nie wysyła drugiego; analiza nie rusza", async () => {
     const db = bazaD1();
     const id = dodajSprawe(db, { status: "pending", plan: "basic" });
@@ -53,7 +53,7 @@ describe("webhook: płatność niezgodna z cennikiem (SPRZ-6)", () => {
   });
 });
 
-describe("potwierdzenie zamówienia: ponawianie (SPRZ-4)", () => {
+describe("potwierdzenie zamówienia: ponawianie (ustalenie audytu z 19.10.2026: potwierdzenie zamówienia bez ponowienia przy błędzie wysyłki)", () => {
   function resend(dziala: { ok: boolean }) {
     const wywolania: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (wejscie: RequestInfo | URL, opcje?: RequestInit) => {
@@ -112,7 +112,7 @@ describe("potwierdzenie zamówienia: ponawianie (SPRZ-4)", () => {
   });
 });
 
-describe("POST /dokupienie: jedna sprawa na to samo dokupienie (SPRZ-15)", () => {
+describe("POST /dokupienie: jedna sprawa na to samo dokupienie (ustalenie audytu z 19.10.2026: dwie równoległe sprawy dokupienia tego samego dodatku)", () => {
   it("dwa wywołania zwracają ten sam caseId, w bazie jedna sprawa pending, opis jest aktualizowany", async () => {
     const db = bazaD1();
     const rodzic = dodajSprawe(db, {
@@ -130,7 +130,7 @@ describe("POST /dokupienie: jedna sprawa na to samo dokupienie (SPRZ-15)", () =>
   });
 });
 
-describe("statystyki wg stanu płatności (BACK-14)", () => {
+describe("statystyki wg stanu płatności (ustalenie audytu z 19.10.2026: statystyki liczą opłacone po sesji Stripe, nie po stanie płatności)", () => {
   it("liczy oplacone, oczekujące, zwrócone i do wyjaśnienia z kolumny platnosc", async () => {
     const db = bazaD1();
     dodajSprawe(db, { platnosc: "oplacona", stripe_session_id: "cs_1" });
@@ -148,7 +148,7 @@ describe("statystyki wg stanu płatności (BACK-14)", () => {
   });
 });
 
-describe("adres wznowienia kreatora (SPRZ-9)", () => {
+describe("adres wznowienia kreatora (ustalenie audytu z 19.10.2026: link w mailu o porzuconym zgłoszeniu gubi podtyp i pakiet)", () => {
   it("niesie topic, podtyp i pakiet", () => {
     const url = adresWznowienia("https://e-kancelaria.app", { category: "windykacja", subtype: "nakaz-zaplaty", plan_id: "basic" });
     expect(url).toBe("https://e-kancelaria.app/zgloszenie?topic=windykacja&podtyp=nakaz-zaplaty&pakiet=basic");
@@ -157,7 +157,7 @@ describe("adres wznowienia kreatora (SPRZ-9)", () => {
   });
 });
 
-describe("pliki text/plain (BACK-1)", () => {
+describe("pliki text/plain (ustalenie audytu z 19.10.2026: plik .txt z kreatora zawsze odrzucany przez Workera)", () => {
   const bajty = (t: string) => new TextEncoder().encode(t);
   it("przyjmuje UTF-8 z polskimi znakami, także urwany w środku znaku", () => {
     expect(zawartoscZgodnaZTypem("text/plain", bajty("Zażółć gęślą jaźń. Umowa najmu"))).toBe(true);

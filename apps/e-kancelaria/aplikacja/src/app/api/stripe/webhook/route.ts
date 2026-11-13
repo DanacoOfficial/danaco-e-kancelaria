@@ -54,7 +54,7 @@ async function przekazDoWorkera(ladunek: string, typ: string): Promise<Odpowiedz
 }
 
 // Anulowanie i kontrola powiązania zwrotu z subskrypcją (PŁ-06) są w @/lib/stripe-subscriptions — tej samej logiki
-// używa trasa /api/stripe/refund-subscription-cancel dla zdarzeń doręczanych wprost do Workera (D12).
+// używa trasa /api/stripe/refund-subscription-cancel dla zdarzeń doręczanych wprost do Workera (decyzja audytu z 26.10.2026 o webhooku Stripe).
 const ID_SUBSKRYPCJI = SUBSCRIPTION_ID;
 const POWIAZANIE = { related: "powiazany", unrelated: "niepowiazany", error: "blad" } as const;
 

@@ -205,8 +205,8 @@ _ALIASY_TRYBOW = {
     
     'intake': 'INTAKE', 'wczytanie': 'INTAKE',
     
-    # EMERGENCY (S9 — Danaco LexAI Pro 8.3.10): tryb dla terminów <48h.
-    # Pomija S7 (Strategia długoterminowa) i S8 (Mowa). Compas okrojony.
+    # EMERGENCY (sesja EMERGENCY fast-path — Danaco LexAI Pro 8.3.10): tryb dla terminów <48h.
+    # Pomija etap Strategii długoterminowej i etap Mowy. Compas okrojony.
     # Audit ograniczony do Gate 0-2.
     'emergency': 'EMERGENCY', 'pilne': 'EMERGENCY', 'natychmiast': 'EMERGENCY',
     'termin_pilny': 'EMERGENCY', 'awaria': 'EMERGENCY',

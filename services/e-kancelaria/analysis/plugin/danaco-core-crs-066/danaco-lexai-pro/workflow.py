@@ -157,10 +157,10 @@ def detect_etap(state: dict) -> str:
     return 'START'
 
 
-# ─── EMERGENCY fast-path (S9 / 8.3.10) ────────────────────────────────────────
+# ─── EMERGENCY fast-path (sesja „EMERGENCY fast-path w workflow”, Danaco LexAI Pro 8.3.10) ────────────────────────────────────────
 
-# Skrócona ścieżka dla terminów <48h: pomija S7 (Strategia długoterminowa)
-# i S8 (Mowa). Skupia się na minimum: Brief → Proc → Compas → Ratio → Draft → Audit
+# Skrócona ścieżka dla terminów <48h: pomija DanacoStrategia (Strategia długoterminowa)
+# i DanacoMowa (przesłuchania i mowa końcowa). Skupia się na minimum: Brief → Proc → Compas → Ratio → Draft → Audit
 EMERGENCY_ETAPY = {
     'START': 'BRIEF',
     'BRIEF_OK': 'PROC',
@@ -171,7 +171,7 @@ EMERGENCY_ETAPY = {
 }
 
 EMERGENCY_KOMUNIKAT_OSTRZEZENIE = (
-    "🚨 TRYB EMERGENCY (termin <48h): pomijamy DanacoStrategia (S7) i DanacoMowa (S8). "
+    "🚨 TRYB EMERGENCY (termin <48h): pomijamy DanacoStrategia (sesja „DanacoStrategia: plan długoterminowy sprawy”, Danaco LexAI Pro 8.3.8) i DanacoMowa (sesja „DanacoMowa: plan przesłuchań i mowa końcowa”, Danaco LexAI Pro 8.3.9). "
     "DanacoCompas okrojony do minimum (mapowanie akt bez pełnych korelacji). "
     "DanacoAudit ograniczony do Gate 0-2 (krytyczne walidatory). "
     "Po zamknięciu sprawy zaleca się sesję uzupełniającą w trybie REGULAR."
@@ -298,7 +298,7 @@ def cmd_list_projects(args) -> int:
 
 def cmd_dashboard(args) -> int:
     """
-    Dashboard CLI (S12): zbiorczy widok wszystkich spraw w vault.
+    Dashboard CLI (sesja „Dashboard CLI + wersjonowanie pism”, Danaco LexAI Pro 8.3.12): zbiorczy widok wszystkich spraw w vault.
 
     Pokazuje per sprawa:
     - sygnatura, reżim, etap, tryb_pracy
@@ -363,7 +363,7 @@ def cmd_dashboard(args) -> int:
 
 def cmd_versions(args) -> int:
     """
-    Listuje wersje pism dla danej sprawy (S12 — wersjonowanie).
+    Listuje wersje pism dla danej sprawy (sesja „Dashboard CLI + wersjonowanie pism”, Danaco LexAI Pro 8.3.12).
     Wersje przechowywane w {root}/{katalog}/pisma/v{N}/draft.json
     """
     if not args.sygnatura:
@@ -409,7 +409,7 @@ def cmd_versions(args) -> int:
 
 def cmd_optional(args) -> int:
     """
-    Listuje opcjonalne moduły rozszerzające dla bieżącej sprawy (W2/W6).
+    Listuje opcjonalne moduły rozszerzające dla bieżącej sprawy (DanacoStrategia, DanacoMowa i DanacoEgzekucja po AUDIT_OK; DanacoContra jako opcjonalny etap między Ratio a Draft).
 
     Pokazuje per moduł:
     - czy spełnia wymóg etapu (np. DanacoEgzekucja wymaga AUDIT_OK)
@@ -497,9 +497,9 @@ def main():
     
     sub.add_parser('list-projects', help='Lista spraw w vault')
     
-    sub.add_parser('dashboard', help='Dashboard zbiorczy wszystkich spraw (S12)')
+    sub.add_parser('dashboard', help='Dashboard zbiorczy wszystkich spraw (sesja „Dashboard CLI + wersjonowanie pism”, Danaco LexAI Pro 8.3.12)')
     
-    p_versions = sub.add_parser('versions', help='Lista wersji pism dla sprawy (S12)')
+    p_versions = sub.add_parser('versions', help='Lista wersji pism dla sprawy (sesja „Dashboard CLI + wersjonowanie pism”, Danaco LexAI Pro 8.3.12)')
     p_versions.add_argument('--sygnatura', required=True, help='Sygnatura sprawy')
 
     p_optional = sub.add_parser('optional',

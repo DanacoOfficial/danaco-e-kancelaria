@@ -8,7 +8,7 @@
 //    ma pierwszy wynik pokazac w 20 s, wiec ten proxy jest narzedziem do innego zadania.
 //  * Worker `/internal/lex-omowienie` odpowiada w okolo 3 s, ale jego zrodla NIE MA na
 //    zadnym z trzech serwerow (sprawdzone w etapie E3). Petli wielorundowej, walidatora
-//    U2 ani maszyny stanow nie da sie wlozyc do czarnej skrzynki, ktorej nie edytujemy.
+//    zgodnosci z rejestrem trafien ani maszyny stanow nie da sie wlozyc do czarnej skrzynki, ktorej nie edytujemy.
 //  * `danaco-lex-search-service.service` (dawniej `danaco-lex-silnik`, 127.0.0.1:8793) juz przeszukuje baze Danaco LEX przez
 //    MCP i oddaje zdania z kotwicami (pomiar z 05.09.2026 przez lacze WireGuard: RTT 25,9 ms,
 //    `GET /stan` 200 w 0,111 s; od przeprowadzki 15.09.2026 engine jest na tym samym serwerze). To jedyny engine, ktory robi to, czego wymaga specyfikacja.
@@ -52,9 +52,9 @@ export interface OdpowiedzEngine {
 }
 
 /**
- * Instrukcja granicy U5, doklejana do kazdego wywolania.
+ * Instrukcja granicy ustalania stanu prawnego, doklejana do kazdego wywolania.
  *
- * Regula U5 specyfikacji: model USTALA STAN PRAWNY, nie stosuje prawa do sytuacji
+ * Regula U5 specyfikacji o granicy ustalania stanu prawnego: model USTALA STAN PRAWNY, nie stosuje prawa do sytuacji
  * uzytkownika. Granicy miedzy bezplatna wyszukiwarka a platna analiza pilnuje ta
  * instrukcja, a nie sam baner na stronie — baner mowi czytelnikowi, instrukcja
  * wiaze model. Jedno bez drugiego nie wystarcza: baner nie powstrzyma modelu przed

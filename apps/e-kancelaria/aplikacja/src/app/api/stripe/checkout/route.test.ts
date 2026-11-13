@@ -157,7 +157,7 @@ describe("checkout — kontrola po stronie serwera", () => {
     expect(res.status).toBe(503);
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);
   });
-  it("odrzuca jednoczesny zakup Lex Boost i Lex Boost+ (ARCH-02)", async () => {
+  it("odrzuca jednoczesny zakup Lex Boost i Lex Boost+", async () => {
     const res = await POST(zadanie({ ...POPRAWNE, planId: "standard", amount: 73431, addons: ["lex-boost", "lex-boost-plus"] }));
     expect(res.status).toBe(400);
     expect(fetchMock.mock.calls.some(([a]) => String(a).includes("api.stripe.com"))).toBe(false);

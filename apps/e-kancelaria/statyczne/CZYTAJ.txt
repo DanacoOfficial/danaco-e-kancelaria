@@ -1,5 +1,5 @@
 Zasoby serwowane przez Caddy z pominięciem aplikacji Next.js (/etc/caddy/witryny/e-kancelaria.caddy, źródło
-w danaco-config, kopia w deploy/website/). Od P11.7 Caddy czyta ten katalog z wydania witryny
+w danaco-config, kopia w deploy/website/). Od przejścia projektu na układ monorepo Caddy czyta ten katalog z wydania witryny
 (environments/production/website/current/statyczne) — zmiana pliku działa po wydaniu deploy/website.
 
   apple-icon.png    trasa /apple-icon (dawniej zwracała 502)

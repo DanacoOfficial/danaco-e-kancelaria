@@ -27,7 +27,7 @@ TOKEN = os.environ.get("PROXY_TOKEN", "")
 # i kolejkę połączeń w gnieździe (request_queue_size 128), więc proxy nie dubluje jej semaforem. Proxy przyjmuje
 # żądanie, gdy serwer ma wolną pamięć (MemAvailable ≥ PROXY_PAMIEC_REZERWA_MB), jak services/e-kancelaria/analysis-proxy/analysis_proxy.py.
 PAMIEC_REZERWA_MB = int(os.environ.get("PROXY_PAMIEC_REZERWA_MB", "1024"))
-# Limit CAŁKOWITY żądania (audyt 08.10.2026: całkowity limit czasu żądania): oczekiwanie na semafor i odpowiedź API. Klient
+# Limit CAŁKOWITY żądania (INT-07-04): oczekiwanie na semafor i odpowiedź API. Klient
 # (aplikacja/src/lib/instytucje.ts) musi czekać dłużej niż ten limit, inaczej zdrowa, wolniejsza
 # odpowiedź proxy przychodzi po przerwaniu i wygląda jak awaria.
 LIMIT_S = float(os.environ.get("PROXY_LIMIT_S", "8"))
@@ -95,7 +95,7 @@ class Obsluga(BaseHTTPRequestHandler):
             dlugosc = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             dlugosc = -1
-        # Nienumeryczny albo ujemny Content-Length konczyl watek wyjatkiem (etap 2 bezpieczeństwa: odporność proxy na błędny nagłówek Content-Length).
+        # Nienumeryczny albo ujemny Content-Length konczyl watek wyjatkiem (BEZ-7).
         if dlugosc < 0 or dlugosc > MAKS_CIALO:
             self._odp(413, {"ok": False, "kod": "zly_rozmiar"})
             return

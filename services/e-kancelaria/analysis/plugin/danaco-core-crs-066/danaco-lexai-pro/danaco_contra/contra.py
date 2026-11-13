@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoContra — czerwony zespół subsumpcji (pozycja ROADMAPY wydania 0.5.0: DanacoContra — czerwony zespół).
+DanacoContra — czerwony zespół subsumpcji (R2).
 
 Aktywuje się między DanacoRatio a DanacoDraft. Dla każdej subsumpcji
 generuje listę kontrargumentów z 6 wymiarów (atak na premise, atak na

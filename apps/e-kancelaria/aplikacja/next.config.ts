@@ -117,7 +117,7 @@ const nextConfig: NextConfig = {
               // googleadservices i doubleclick sa wymagane przez tag konwersji
               // Google Ads: gtag.js dociaga z nich drugi skrypt i wysyla zgloszenia.
               // Bez nich tag laduje sie, ale konwersje nie docieraja.
-              // static.cloudflareinsights.com: beacon Cloudflare Web Analytics wstrzykiwany przez Cloudflare (błąd CSP w konsoli, ustalenie audytu 26.10 o blokadzie beaconu).
+              // static.cloudflareinsights.com: beacon Cloudflare Web Analytics wstrzykiwany przez Cloudflare (błąd CSP w konsoli, SEO-26-11).
               "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://js.stripe.com https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
@@ -127,10 +127,10 @@ const nextConfig: NextConfig = {
               "frame-src https://js.stripe.com https://hooks.stripe.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
-              // Ekran /potwierdz-email wysyła odsyłacz formularzem POST do Workera (świadome potwierdzenie odsyłacza logowania); Worker przekierowuje
+              // Ekran /potwierdz-email wysyła odsyłacz formularzem POST do Workera (SEC-03); Worker przekierowuje
               // na subdomenę strefy klienta albo na apex, a przeglądarka sprawdza form-action także dla przekierowań.
               "form-action 'self' https://api.e-kancelaria.app https://e-kancelaria.app https://login.e-kancelaria.app",
-              // Plugin przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (ustalenie o nagłówkach bezpieczeństwa).
+              // Plugin przeglądarki (object, embed, applet) nie są potrzebne nigdzie w witrynie (BEZ-10).
               "object-src 'none'",
             ].join("; "),
           },

@@ -3,7 +3,7 @@
 
 Odstęp między sygnetem a sygnaturą nie jest dobrany na oko — wynosi dwa razy
 margines wewnętrzny znaku (2 × 10,10 = 20,20 jednostki). Ta sama liczba, z której
-wynika pole ochronne w tablicy „Konstrukcja znaku i wielkości minimalne”, wyznacza więc także złożenie poziome.
+wynika pole ochronne w tablicy C · 01, wyznacza więc także złożenie poziome.
 
 Barwy sygnatury dobrane pomiarem, osobno dla podłoży jasnych i ciemnych.
 Wersja produkcyjna używa jednego pliku na obu — z zielenią 400 dającą 2,57 : 1
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, str(K.parent))
 from znak import RAMA, LITERA_E, LITERA_K   # noqa: E402
 
-MARGINES_WEWN = 10.10          # z pomiaru w tablicy „Konstrukcja znaku i wielkości minimalne”
+MARGINES_WEWN = 10.10          # z pomiaru w tablicy C · 01
 ODSTEP = round(MARGINES_WEWN * 2, 2)
 ZNAK_LEWA = 6.9                # zewnętrzna krawędź obrysu sygnetu
 ZNAK_PRAWA = 57.1

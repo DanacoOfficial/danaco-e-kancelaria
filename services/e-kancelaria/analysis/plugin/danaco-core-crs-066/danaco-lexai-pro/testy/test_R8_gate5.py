@@ -1,5 +1,5 @@
 """
-Testy regresyjne Gate 5 (zarzuty apelacyjne).
+Testy regresyjne R8 — Gate 5 (zarzuty apelacyjne).
 """
 
 import sys
@@ -197,7 +197,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== testy Gate 5 (zarzuty apelacyjne) ({len(testy)}) ===")
+    print(f"=== R8 testy ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

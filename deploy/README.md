@@ -1,4 +1,4 @@
-# deploy — przepisy wydań programów e-kancelaria.app (przejście projektu na układ monorepo; przepisy wydań silnikiem danaco-managed-deploy --program)
+# deploy — przepisy wydań programów e-kancelaria.app (P11.7, S-6 B)
 
 ## Cel
 Cztery programy o rozłącznych cyklach wydań; każdy wydaje silnik z jednego commita repozytorium:

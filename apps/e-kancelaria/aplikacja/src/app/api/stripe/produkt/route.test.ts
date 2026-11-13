@@ -70,7 +70,7 @@ describe("POST /api/stripe/produkt", () => {
     expect(new URLSearchParams(String(wywolania[1].opcje?.body)).get("expires_at")).toBe("1900000000");
   });
 
-  it("konflikt rezerwacji abonamentu nie jest przedstawiany jako opłacone zamówienie", async () => {
+  it("N3: konflikt rezerwacji abonamentu nie jest przedstawiany jako opłacone zamówienie", async () => {
     odpowiedzWorkera = new Response(JSON.stringify({ ok: false, kod: "ma_abonament" }), { status: 409 });
     const odp = await zadanie({ zamowienieId: ID, token: TOKEN });
     expect(odp.status).toBe(409);

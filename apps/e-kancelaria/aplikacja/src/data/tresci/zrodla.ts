@@ -1,5 +1,5 @@
 /**
- * Rejestr źródeł prawnych poradników i wzorów pism (decyzja właściciela § 3 pkt 4: każdy przepis, termin i opłata ze źródłem w bazie danaco-lex).
+ * Rejestr źródeł prawnych poradników i wzorów pism (decyzja właściciela § 3 pkt 4, R11).
  *
  * Każdy przepis, termin, opłata i wymóg formalny podany w `wzory.ts` i `sprawy.ts` odsyła tu do jednostki, którą 12.10.2026
  * odczytano w bazie danaco-lex (most przepisów 127.0.0.1:3200, trasa `artykul`): z obowiązującym tekstem jednolitym,

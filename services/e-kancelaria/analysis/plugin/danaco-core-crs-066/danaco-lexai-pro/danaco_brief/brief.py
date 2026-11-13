@@ -157,7 +157,7 @@ def waliduj_naglowek(naglowek: dict) -> list[str]:
     if cel and len(cel) < 15:
         problemy.append(f"Cel procesowy zbyt ogólny ({len(cel)} znaków). Sformułuj operacyjnie.")
 
-    # ── Profile ról stron procesowych per reżim: cross-walidacja reżim ↔ rola_strony ──
+    # ── R1: Cross-walidacja reżim ↔ rola_strony ──
     # Po normalizacji obu pól sprawdź czy rola pasuje do reżimu (oskarżony+karny OK,
     # oskarżony+cywilny ZŁE). Działa tylko gdy oba pola się znormalizowały, żeby
     # nie generować podwójnych komunikatów.

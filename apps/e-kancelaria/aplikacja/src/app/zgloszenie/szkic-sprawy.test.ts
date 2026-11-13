@@ -7,7 +7,7 @@ import {
 const plik = { name: "nakaz.pdf", size: 1200, lastModified: 1, description: "" };
 const baza = { categoryId: "pismo-sad", subtypeId: "nakaz", answers: { a: "opis", b: "" }, email: "Jan@Example.com ", pliki: [plik] };
 
-describe("szkic sprawy w kreatorze", () => {
+describe("szkic sprawy w kreatorze (UI02)", () => {
   it("ta sama treść daje ten sam odcisk niezależnie od kolejności i wielkości liter e-maila", () => {
     const inny = { ...baza, answers: { b: "", a: " opis " }, email: "jan@example.com" };
     expect(trescBezZmian(odciskTresci(baza), odciskTresci(inny))).toBe(true);

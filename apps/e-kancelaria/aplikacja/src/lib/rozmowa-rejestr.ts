@@ -1,7 +1,7 @@
 // Rejestr trafien sesji, rozbior zapytania i budowa pytania doprecyzowujacego.
 //
 // Zasada nadrzedna: rejestr powstaje WYLACZNIE z tego, co baza zwrocila.
-// Model nie dopisuje do niego niczego. Walidator U2 zgodnosci z rejestrem trafien porownuje kazda sygnature
+// Model nie dopisuje do niego niczego. Walidator U2 porownuje kazda sygnature
 // i kazdy artykul z omowienia z tym rejestrem — stad zero zmyslania.
 
 import type {

@@ -91,7 +91,7 @@ export async function handleRequestLink(request: Request, env: Env): Promise<Res
   const now = Date.now();
 
   // Limit na adres: najwyżej 10 odsyłaczy na godzinę, niezależnie od adresu IP (ochrona skrzynki przed zalewem;
-  // 3 blokowały klienta, któremu skaner poczty albo spam zjadł pierwsze wiadomości — rozpoznanie o limicie odsyłaczy na adres, 13.10.2026).
+  // 3 blokowały klienta, któremu skaner poczty albo spam zjadł pierwsze wiadomości — rozpoznanie L-9, 13.10.2026).
   const ostatnie = await env.DB
     .prepare("SELECT COUNT(*) AS n FROM magic_links WHERE email = ? AND created_at > ?")
     .bind(email, now - 60 * 60 * 1000)
@@ -184,7 +184,7 @@ function esc(tekst: string): string {
 }
 
 /**
- * GET /auth/verify?token=… — ekran świadomego potwierdzenia (ustalenie audytu). Samo otwarcie odsyłacza nie loguje
+ * GET /auth/verify?token=… — ekran świadomego potwierdzenia (SEC-03). Samo otwarcie odsyłacza nie loguje
  * i nie zużywa tokenu: cudzy odsyłacz podsunięty w linku nie przełącza po cichu konta przeglądarki.
  * Zalogowanie wykonuje dopiero formularz POST z tej strony (to samo pochodzenie co Worker).
  */
@@ -364,8 +364,8 @@ export async function handleVerifyPost(request: Request, env: Env): Promise<Resp
 // ─── POST /auth/logout ─────────────────────────────────────────────────
 export async function handleLogout(request: Request, env: Env): Promise<Response> {
   // Wylogowanie unieważnia także skradzione kopie ciasteczka: wszystkie sesje konta wystawione do tej
-  // chwili przestają działać (unieważnianie sesji po stronie serwera), na każdym urządzeniu. Nowe logowanie odsyłaczem działa jak zwykle.
-  // Ciasteczko przeglądarki znika zawsze; skutek globalny potwierdzamy tylko po udanym zapisie (ustalenie audytu o potwierdzaniu unieważnienia sesji).
+  // chwili przestają działać (BEZ-9), na każdym urządzeniu. Nowe logowanie odsyłaczem działa jak zwykle.
+  // Ciasteczko przeglądarki znika zawsze; skutek globalny potwierdzamy tylko po udanym zapisie (SEC-02).
   const sesja = await authenticate(request, env.JWT_SECRET);
   const uniewaznione = sesja ? await uniewaznijSesje(env.DB, sesja.sub, Math.floor(Date.now() / 1000)) : true;
   if (!uniewaznione) {

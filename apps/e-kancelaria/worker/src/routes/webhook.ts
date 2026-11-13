@@ -146,7 +146,7 @@ export async function handleWebhook(request: Request, env: Env, ctx: KontekstWyk
 
 /**
  * Obsługa zdarzenia Stripe po sprawdzeniu nadawcy — wspólna dla drogi przez witrynę (`POST /webhook`, podpis HMAC
- * witryny) i drogi wprost ze Stripe (`POST /stripe/webhook`, podpis Stripe-Signature, decyzja z audytu 26.10.2026: webhook Stripe wprost do Workera). Idempotencja po `evt_`
+ * witryny) i drogi wprost ze Stripe (`POST /stripe/webhook`, podpis Stripe-Signature, D12). Idempotencja po `evt_`
  * w `stripe_zdarzenia`: to samo zdarzenie doręczone obiema drogami wykonuje skutki raz.
  */
 export async function processStripeEvent(rawBody: string, env: Env, ctx: KontekstWykonania): Promise<Response> {
@@ -288,7 +288,7 @@ async function obsluzZdarzenie(
 }
 
 /**
- * Płatność niezgodna z cennikiem (ustalenie audytu z 19.10.2026: klient bez informacji przy niezgodnej kwocie lub planie): sprawa dostaje platnosc = 'do_wyjasnienia' (status i analiza bez zmian),
+ * Płatność niezgodna z cennikiem (SPRZ-6): sprawa dostaje platnosc = 'do_wyjasnienia' (status i analiza bez zmian),
  * a klient jedną wiadomością dowiaduje się, że płatność sprawdzamy ręcznie. Warunek na platnosc robi z tego
  * przejście jednorazowe: kolejna dostawa albo druga sesja nie wysyła drugiej wiadomości.
  */

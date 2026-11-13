@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoAudit — Raport jakości (podsumowanie wykonawcze audytu).
+DanacoAudit — Raport jakości (R5).
 
 Generuje executive summary z wyniku audytu w trzech formatach:
 - struktura `dict` (raport_audytowy) — do programowego użycia
@@ -17,9 +17,9 @@ Pewność % to heurystyka oparta na:
 - liczba pkt listy kontrolnej PASS / 15 → 0..40 pp
 - udział atutów własnych w rejestrze argumentów (≥3) → 0..10 pp
 
-Uwaga integracja z czerwonym zespołem DanacoContra: pole `najprawdopodobniejszy_kontrargument_przeciwnika`
+Uwaga R2-integracja: pole `najprawdopodobniejszy_kontrargument_przeciwnika`
 ładuje się z `kontrargumenty.json` jeśli DanacoContra zapisała ten artefakt
-w vault. Bez czerwonego zespołu (DanacoContra) jest puste.
+w vault. Bez R2 jest puste.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def _normalizuj_liste(z_vault) -> list:
 def _oblicz_pewnosc_pct(gates: list, lista: dict, vault: dict) -> int:
     """Pewność % w skali 0–100."""
     pkt = 0
-    # 50 pp z kontroli (skalowane do liczby gates — może być 5 lub 6 z szóstą bramką (Gate 5))
+    # 50 pp z kontroli (skalowane do liczby gates — może być 5 lub 6 z R8)
     pass_gates = sum(1 for g in gates if g.get('ok'))
     if gates:
         pkt += int(pass_gates / len(gates) * 50)
@@ -159,18 +159,18 @@ def _najbardziej_ryzykowny_akapit(vault: dict, draft: dict) -> dict:
 
 def _kontrargument_z_contra(vault: dict) -> dict:
     """
-    Pobiera najmocniejszy kontrargument z DanacoContra (czerwony zespół).
+    Pobiera najmocniejszy kontrargument z DanacoContra (R2).
 
-    Bez czerwonego zespołu zwraca pusty dict. Po uruchomieniu czerwonego zespołu ładuje `kontrargumenty.json`.
+    Bez R2 zwraca pusty dict. Po R2 ładuje `kontrargumenty.json`.
     """
     kontra = vault.get('kontrargumenty')
     if not kontra:
         return {
             'tresc': '',
             'siła': '',
-            'odpowiedz': 'DanacoContra (czerwony zespół) nie została uruchomiona.',
+            'odpowiedz': 'DanacoContra (R2) nie została uruchomiona.',
         }
-    # Czerwony zespół (DanacoContra) zapisuje strukturę {lista: [...], liczba: N, ...}, ale
+    # R2 zapisuje strukturę {lista: [...], liczba: N, ...}, ale
     # zachowujemy też zgodność wstecz z {kontrargumenty: [...]}
     if isinstance(kontra, dict):
         kontry = kontra.get('lista') or kontra.get('kontrargumenty') or []
@@ -641,7 +641,7 @@ def zapisz_raport_do_vault(idx: DanacoIndex, raport: dict, vault_root: Path,
 if __name__ == '__main__':
     # Smoke: użyj vault smoke-testu
     import argparse
-    ap = argparse.ArgumentParser(description='Generator raportu audytu (podsumowanie wykonawcze)')
+    ap = argparse.ArgumentParser(description='Generator raportu audytu (R5)')
     ap.add_argument('--root', required=True)
     ap.add_argument('--sygnatura', required=True)
     args = ap.parse_args()

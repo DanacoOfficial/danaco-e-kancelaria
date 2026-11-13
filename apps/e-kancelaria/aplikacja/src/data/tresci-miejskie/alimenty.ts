@@ -1,4 +1,4 @@
-// Treści stron /alimenty/<miasto>. Wypełniane w orkiestracji.
+// Treści stron /alimenty/<miasto> (plan N-11). Wypełniane w orkiestracji WF-2.
 import type { TresciTematu } from "./typ";
 
 export const TRESCI: TresciTematu = {};

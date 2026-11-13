@@ -30,7 +30,7 @@ START → DanacoBrief → DanacoProc → DanacoCompas → DanacoRatio → Danaco
 |---|---|
 | **DanacoBrief** | Wywiad o sprawie — sygnatura, reżim, rola, cel procesowy, tryb pracy |
 | **DanacoProc** | Walidator procedury — właściwość rzeczowa/miejscowa, dopuszczalność środka, mapa forum (11 SA + 46 SO + 16 WSA + NSA + SN) |
-| **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste (siedem kategorii z katalogu DanacoCompas) |
+| **DanacoCompas** | Mapowanie akt — tabela COVERAGE, oś chronologiczna, korelacja krossdok (entity tracking, timeline, cross-statement), argumenty nieoczywiste N-1..N-7 |
 | **DanacoRatio** | Analiza prawna — subsumpcja (5-elementowa kotwica), PVP A/B/C, macierz ryzyka, auto-wzmocnienia z LEX, 7-warstwowa diagnostyka |
 | **DanacoDraft** | Kompilacja pisma procesowego (komparycja → petitum → uzasadnienie → DOCX) z walidatorem placeholderów i obowiązkową bibliografią |
 | **DanacoAudit** | 5 kontroli Gate 0–4 + 15-punktowa lista kontrolna + system blokad + walidacja LEX_TRACE |
@@ -252,7 +252,7 @@ cd danaco-lexai-pro
 python3 -m pytest testy/ -q --tb=no
 ```
 
-**924 testy PASS** (1 skipped). 894 baseline + 4 testy sprintu aktywacji DanacoStyl i audytu szczerości (Gate 6 DanacoStyl) + 26 testów sprintu zamknięcia pozostałych luk audytu (LEX_TRACE persystencja, korelacje Compas, Gate 5 KRYTYCZNA, opłaty UKSC w Gate 1, workflow optional). Run time: ~22s.
+**924 testy PASS** (1 skipped). 894 baseline + 4 testy S14 (Gate 6 DanacoStyl) + 26 testów S15 (LEX_TRACE persystencja, korelacje Compas, Gate 5 KRYTYCZNA, opłaty UKSC w Gate 1, workflow optional). Run time: ~22s.
 
 ## Wymagania techniczne
 

@@ -1,7 +1,7 @@
 """
-Test regresyjny sprintu zamknięcia pozostałych luk audytu — Gate 5 KRYTYCZNA dla błędów konstrukcyjnych zarzutów (luka Gate 5 KRYTYCZNA dla zaskarżeń, v8.3.15).
+Test regresyjny S15 — Gate 5 KRYTYCZNA dla błędów konstrukcyjnych zarzutów (W3, v8.3.15).
 
-Zamyka lukę „Gate 5 KRYTYCZNA dla zaskarżeń”: przed v8.3.15 Gate 5 zwracał WYSOKĄ blokadę dla wszystkich problemów
+Zamyka lukę W3: przed v8.3.15 Gate 5 zwracał WYSOKĄ blokadę dla wszystkich problemów
 (operator mógł --force nawet konstrukcyjne braki). Po v8.3.15:
 
 - Brak fragment_wyroku, przepisu, wpływ_na_wynik, duplikat → KRYTYCZNA (--force nie pomaga)

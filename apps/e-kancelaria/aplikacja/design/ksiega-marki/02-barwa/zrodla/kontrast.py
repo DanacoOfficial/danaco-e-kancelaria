@@ -27,7 +27,7 @@ pary=[('tekst podstawowy / krem','atrament','krem',4.5),
       ('zloto / atrament (znak)','zloto','atrament',3.0),
       ('zielen400 / atrament (logotyp)','zielen400','atrament',3.0),
       ('blad / biel','blad','biel',4.5),
-      # propozycja trybu ciemnego z tablicy „Tryb ciemny — rozstrzygnięcie pozycji 3”
+      # propozycja trybu ciemnego z tablicy B-05
       ('krem / powierzchnia ciemna #14261B','krem','#14261B',4.5),
       ('zloto jasne #C49E4A / #14261B','#C49E4A','#14261B',4.5),
       ('zloto jasne #C49E4A / atrament','#C49E4A','atrament',4.5),

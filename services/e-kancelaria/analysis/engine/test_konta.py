@@ -157,7 +157,7 @@ class TestPuliSlotow(unittest.TestCase):
         pierwszy.zwolnij()
 
     def test_zwykly_bieg_ponad_sloty_nie_startuje_po_terminie(self):
-        # Limit slotów (audyt 08.10.2026): limit slotów jest twardy także dla zwykłych biegów (czat, analiza).
+        # AI-05: limit slotów jest twardy także dla zwykłych biegów (czat, analiza).
         p = pula(sloty=1, rezerwa=1, glowne=KONTA[:2])
         miejsca = [p.zajmij() for _ in range(2)]
         self.assertEqual({m.profil for m in miejsca}, set(KONTA[:2]))
@@ -241,7 +241,7 @@ class TestPuliSlotow(unittest.TestCase):
         self.assertIn(pula(glowne=KONTA[:2], zarezerwowane=["/p/rez"]).zajmij().profil, KONTA[:2])
 
     def test_wszystkie_konta_na_cooldown_odmawiaja_od_razu(self):
-        # Cooldown kont (audyt 08.10.2026): bez konta poza cooldown bieg nie startuje (wcześniej szedł na konto z cooldown).
+        # AI-05: bez konta poza cooldown bieg nie startuje (wcześniej szedł na konto z cooldown).
         p = pula(sloty=1, cooldown=set(KONTA))
         for priorytet in (True, False):
             with self.assertRaises(konta.BrakMiejsca) as blad:

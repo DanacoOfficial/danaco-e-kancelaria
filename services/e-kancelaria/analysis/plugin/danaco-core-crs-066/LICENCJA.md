@@ -235,7 +235,7 @@ Korzystanie z tych Materiałów Chronionych w ramach Systemu odbywa się **wył�
 
 **Niniejsza Licencja nie zastępuje takiej subskrypcji.** Brak posiadania ważnej subskrypcji w pierwotnym źródle (LEX, Legalis, lub innym), z którego pochodzą Materiały Chronione, może skutkować **odpowiedzialnością prawnoautorską Licencjobiorcy** wobec wydawcy pierwotnego — Wydawca nie ponosi w tym zakresie żadnej odpowiedzialności.
 
-#### 7.4.1. Architektura dystrybucji od v0.5.0 (oddzielenie kodu analizy od chronionych baz LEX)
+#### 7.4.1. Architektura dystrybucji od v0.5.0 (R0)
 
 Od wersji 0.5.0 ekosystem rozdziela dystrybucję na **trzy warianty**, aby uniknąć ryzyka nieumyślnego korzystania z Materiałów Chronionych bez subskrypcji:
 

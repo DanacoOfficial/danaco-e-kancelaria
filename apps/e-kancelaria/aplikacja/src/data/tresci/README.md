@@ -1,10 +1,10 @@
 # data/tresci — rejestr poradników, wzorów pism i źródeł prawnych
 
 ## Cel
-Jedno źródło treści „sprawa → pismo” (architektura z 12.10.2026): wzory pism z instrukcją krok po kroku, poradniki zapisane jako dane i rejestr źródeł prawnych odczytanych w bazie danaco-lex (decyzja właściciela § 3 pkt 4: każdy przepis, termin i opłata ze źródłem w bazie danaco-lex).
+Jedno źródło treści „sprawa → pismo” (architektura z 12.10.2026): wzory pism z instrukcją krok po kroku, poradniki zapisane jako dane i rejestr źródeł prawnych odczytanych w bazie danaco-lex (decyzja właściciela § 3 pkt 4, R11).
 
 ## Kto korzysta
-Strony `/wzory` i `/wzory/[pismo]`, poradnik `/porady/spadek-krok-po-kroku`, bloki „jak przygotować pismo samodzielnie” i „przykładowy wzór” w poradnikach (`components/wzory/PismoWPoradniku.tsx`), mapa witryny (segment 1), bloki „Poradnik i wzór” na stronach miejskich, test źródeł.
+Strony `/wzory` i `/wzory/[pismo]`, poradnik `/porady/spadek-krok-po-kroku`, bloki B i C w poradnikach (`components/wzory/PismoWPoradniku.tsx`), mapa witryny (segment 1), bloki „Poradnik i wzór” na stronach miejskich, test źródeł.
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
@@ -15,7 +15,7 @@ Strony `/wzory` i `/wzory/[pismo]`, poradnik `/porady/spadek-krok-po-kroku`, blo
 | `wzory-nakaz.ts` | wzory: sprzeciw i zarzuty od nakazu zapłaty, przywrócenie terminu, odpowiedź na wezwanie do zapłaty | agenci | tak |
 | `wzory-rodzina.ts` | wzory: pozew o alimenty i o rozwód, odrzucenie spadku, stwierdzenie nabycia spadku | agenci | tak |
 | `wzory-praca.ts` | wzór: odwołanie od wypowiedzenia umowy o pracę | agenci | tak |
-| `poradniki.ts` | poradniki sprawy zapisane jako dane (część opisująca problem) | agenci | tak |
+| `poradniki.ts` | poradniki sprawy zapisane jako dane (część A) | agenci | tak |
 | `index.ts` | lista wzorów, powiązania poradnik → pisma, kategorie stron miejskich | agenci | tak |
 | `rejestr-zrodel.test.ts` | pilnuje, że każdy przepis, termin i opłata w treści ma źródło w rejestrze | agenci | tak |
 

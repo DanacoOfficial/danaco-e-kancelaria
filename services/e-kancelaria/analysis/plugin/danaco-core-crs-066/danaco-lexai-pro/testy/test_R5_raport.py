@@ -1,5 +1,5 @@
 """
-Testy regresyjne DanacoAudit Report.
+Testy regresyjne R5 — DanacoAudit Report.
 
 Sprawdzamy 3 scenariusze: ZIELONY (wszystko OK), ŻÓŁTY (gate WARN), CZERWONY
 (blokada krytyczna), plus rendering MD i HTML.
@@ -326,7 +326,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== testy DanacoAudit Report regresyjne ({len(testy)}) ===")
+    print(f"=== R5 testy regresyjne ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

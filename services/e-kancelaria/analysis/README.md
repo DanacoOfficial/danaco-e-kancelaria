@@ -32,7 +32,7 @@ prowadzący prace nad engine i plugin.
 Wydania (tylko do odczytu, silnik `danaco-managed-deploy --program analysis`, przepis `deploy/analysis/`):
 `/danaco-server/danaco-projects/danaco-e-kancelaria/releases/analysis/<RRRR-MM-DD>-<commit>/services/e-kancelaria/analysis/`
 z plikiem `WYDANIE` (wersja, commit, data); rejestr wydań i cofnięcia: `releases/analysis/rollback/releases.tsv`.
-Wyniki analiz kontrolnych: `build/analysis-kontrole/<wydanie>`. Wydania sprzed przejścia projektu na układ monorepo (`releases/danaco-core-lexai-pro/`) i katalog
+Wyniki analiz kontrolnych: `build/analysis-kontrole/<wydanie>`. Wydania sprzed P11.7 (`releases/danaco-core-lexai-pro/`) i katalog
 cofnięcia z wariantem plugin 2.0.0 (`build/rollback-points-analysis/`, `tools/e-kancelaria/skrypty/rollback-points.sh --engine lista`) zostają do wglądu.
 Obie instancje korzystają z tych samych kont Claude Code, MCP bazy prawa i sekretu (`/etc/danaco/secrets/e-kancelaria-app/ekancelaria-analysis-service.env`);
 staging ma osobny port, katalogi wyników, przebiegów i spraw CRS oraz własne liczniki zużycia kont.

@@ -1,4 +1,4 @@
-// Walidator zgodnosci z rejestrem trafien i zlozenie omowienia w schemat wyjscia.
+// Walidator U2 i zlozenie omowienia w schemat wyjscia.
 //
 // kontrakt.json -> walidator_u2 i schemat_analizy. Objetosc 4-6 zdan jest wymuszona
 // SCHEMATEM (4 sekcje obowiazkowe + 2 warunkowe, po jednym zdaniu), nie promptem.
@@ -147,7 +147,7 @@ export function sprawdzZdanie(
     n.push({ kod: "brak_wartosci_liczbowej", szczegol: zdanie.slice(0, 80) });
   }
 
-  // Granica ustalania stanu prawnego: model ustala stan prawny, nie stosuje prawa do sytuacji pytajacego.
+  // Granica U5: model ustala stan prawny, nie stosuje prawa do sytuacji pytajacego.
   if (/\b(w\s+(?:pana|pani|państwa|twojej|pańskiej)\s+(?:sprawie|przypadku)|powinien\s+pan|powinna\s+pani|radzę|proponuję\s+złożyć|należy\s+złożyć\s+pozew)\b/i.test(zdanie)) {
     n.push({ kod: "przekroczona_granica_u5", szczegol: zdanie.slice(0, 80) });
   }
@@ -326,7 +326,7 @@ function dopelnijKropke(t: string): string {
   return /[.?!]$/.test(s) ? s : `${s}.`;
 }
 
-/** Pelna kontrola zgodnosci z rejestrem trafien nad zlozonym omowieniem. */
+/** Pelna kontrola U2 nad zlozonym omowieniem. */
 export function sprawdzAnalize(a: Analiza, rejestr: Map<string, PozycjaRejestru>, budzetNiepelny: boolean): WynikWalidacji {
   const n: Array<{ kod: Naruszenie; szczegol: string }> = [];
 

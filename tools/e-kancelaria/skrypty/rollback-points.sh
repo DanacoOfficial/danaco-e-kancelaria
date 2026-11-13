@@ -24,7 +24,7 @@
 #   rollback-points.sh --engine lista | przytnij [--zostaw N]
 #   rollback-points.sh --engine przywroc ID [--wykonaj] [--do KATALOG]
 #                                                  engine: odtworzenie wydania i --rollback; plugin: tylko --do KATALOG
-# Od przejścia projektu na układ monorepo wydania witryny i engine robi danaco-managed-deploy --program website|analysis: punkt przechowuje
+# Od P11.7 (monorepo) wydania witryny i engine robi danaco-managed-deploy --program website|analysis: punkt przechowuje
 # kopie wydań, a przywrócenie witryny albo engine idzie przez --rollback --release silnika (rejestr releases/<program>/rollback).
 # Punkty leżą w build/rollback-points{,-analysis} (releases/<program>/ należy do silnika).
 set -euo pipefail
@@ -67,7 +67,7 @@ usun_drzewo() {  # $1 = katalog
   rmdir "$pusty"
 }
 pole() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
-# Katalog kodu engine w wydaniu: od przejścia projektu na układ monorepo services/e-kancelaria/analysis (z WYDANIE), wcześniej korzeń wydania.
+# Katalog kodu engine w wydaniu: od P11.7 services/e-kancelaria/analysis (z WYDANIE), wcześniej korzeń wydania.
 kod_engine() { if [ -f "$1/services/e-kancelaria/analysis/engine/server.py" ]; then echo "$1/services/e-kancelaria/analysis"; else echo "$1"; fi; }
 
 # Punkty od najnowszego: porządek wg stan_z (czas stanu produkcji), potem id.
@@ -299,13 +299,13 @@ odtworz_release() {  # $1 = rodzaj, $2 = nazwa, $3 = katalog wydań, $4 = 1 gdy 
 }
 
 # Powrót produkcji programu do wydania z punktu: silnik przyjmuje tylko wydanie z jego rejestru, które już działało
-# na produkcji (--rollback --release); wydania sprzed przejścia projektu na układ monorepo (bez pliku RELEASE) — wyłącznie kopia --do KATALOG.
+# na produkcji (--rollback --release); wydania sprzed P11.7 (bez pliku RELEASE) — wyłącznie kopia --do KATALOG.
 przywroc_silnikiem() {  # $1 = program (website|analysis), $2 = wydanie, $3 = katalog wydań, $4 = current produkcji, $5 = 1 gdy wykonać
   local program=$1 nazwa=$2 rel=$3 biezace=$4 wyk=$5 rodzaj=aplikacja
   [ "$program" = analysis ] && rodzaj=engine
   if [ "$(basename "$(readlink -f "$biezace")")" = "$nazwa" ]; then echo "   $program: produkcja już na $nazwa"; return 0; fi
   [ -f "$PUNKTY/$ID/releases/$rodzaj/$nazwa/RELEASE" ] || [ -f "$rel/$nazwa/RELEASE" ] \
-    || { echo "   $program: $nazwa sprzed przejścia projektu na układ monorepo (bez RELEASE) — tylko kopia: $0 przywroc $ID --do KATALOG --wykonaj"; return 0; }
+    || { echo "   $program: $nazwa sprzed P11.7 (bez RELEASE) — tylko kopia: $0 przywroc $ID --do KATALOG --wykonaj"; return 0; }
   odtworz_release "$rodzaj" "$nazwa" "$rel" "$wyk"
   echo "   $program: sudo $SILNIK_WYDAN --project $KORZEN --program $program --stage production --rollback --release $nazwa"
   [ "$wyk" = 1 ] && sudo "$SILNIK_WYDAN" --project "$KORZEN" --program "$program" --stage production --rollback --release "$nazwa"
@@ -371,7 +371,7 @@ przywroc() {
       if [ "$wyk" = 1 ]; then
         local t kod=0; t=$(mktemp -d "${TMPDIR:-/tmp}/punkt-worker.XXXXXX")
         git -C "$REPO" worktree add --detach "$t/kod" "$wc" >/dev/null
-        # Kod wdrożenia zachowany i zwrócony po sprzątnięciu kopii (ustalenie audytu o kodzie wdrożenia): nieudane wdrożenie nie jest przywróceniem.
+        # Kod wdrożenia zachowany i zwrócony po sprzątnięciu kopii (OPS-08): nieudane wdrożenie nie jest przywróceniem.
         REPO=$t/kod "$SKRYPTY/release-worker.sh" --wykonaj || kod=$?
         git -C "$REPO" worktree remove --force "$t/kod" || echo "   uwaga: kopia robocza $t/kod została (git worktree prune)"
         rmdir "$t" 2>/dev/null || true

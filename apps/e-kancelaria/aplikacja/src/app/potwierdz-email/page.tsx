@@ -83,7 +83,7 @@ export default async function PotwierdzEmailPage({
   const token = (sp.token || "").slice(0, 256);
   const purpose = (sp.purpose || "login").slice(0, 40);
 
-  // Odsyłacz nie loguje sam (ustalenie audytu): cudzy, niezużyty odsyłacz otwarty w tej przeglądarce przełączałby
+  // Odsyłacz nie loguje sam (SEC-03): cudzy, niezużyty odsyłacz otwarty w tej przeglądarce przełączałby
   // ją na konto nadawcy. Token zużywa dopiero świadomie wysłany formularz POST do Workera.
   if (token) {
     const zalogowany = Boolean((await cookies()).get("ek_session")?.value);

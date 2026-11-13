@@ -85,7 +85,7 @@ body {
 .stat-card .value { font-size: 32px; font-weight: 700; color: var(--navy); }
 .stat-card .label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
 
-/* ── rozbudowa dashboardu sprawy: Pasek Pro ── */
+/* ── R7: Pasek Pro ── */
 .pasek-pro {
     background: var(--card-bg); border-radius: 10px;
     border: 1px solid var(--border); padding: 0;
@@ -311,10 +311,10 @@ def generate_dashboard(root: str, sygnatura: str) -> str:
     matryca = all_data.get("matryca") or {}
     orzecznictwo = all_data.get("orzecznictwo") or {}
 
-    # ── rozbudowa dashboardu sprawy: dociąganie audit_report z DanacoIndex (osobna warstwa zapisu) ──
+    # ── R7: dociąganie audit_report z DanacoIndex (osobna warstwa zapisu) ──
     # `persystencja.load_all` zna tylko 3 pliki: stan-sprawy.json, matryca.json,
     # rejestr-orzecznictwa.json. Pola zapisywane przez DanacoIndex.save() —
-    # w tym audit_report (podsumowanie wykonawcze audytu) i naglowek_sprawy — siedzą w stan-sprawy.json,
+    # w tym audit_report (R5) i naglowek_sprawy — siedzą w stan-sprawy.json,
     # ale czasem nie są tam jeszcze odzwierciedlone w warstwie persystencji.
     # Doczytujemy je explicit z DanacoIndex i mergujemy do `stan`.
     try:
@@ -330,7 +330,7 @@ def generate_dashboard(root: str, sygnatura: str) -> str:
             if wart and not stan.get(klucz):
                 stan[klucz] = wart
     except Exception:
-        pass  # niekrytyczne — dashboard działa też bez podsumowania wykonawczego audytu i rozbudowy dashboardu sprawy
+        pass  # niekrytyczne — dashboard działa też bez R5/R7
 
     naglowek = stan.get("naglowek_sprawy", {})
     argumenty = stan.get("rejestr_argumentow", [])
@@ -391,7 +391,7 @@ def generate_dashboard(root: str, sygnatura: str) -> str:
 </div>
 """)
 
-    # ── rozbudowa dashboardu sprawy: PASEK PRO (audit_report z podsumowania wykonawczego audytu + status terminu z rozszerzonej tabeli terminów ustawowych) ──
+    # ── R7: PASEK PRO (audit_report z R5 + status terminu z R4) ──
     audit_report = stan.get("audit_report") or {}
     if audit_report:
         ocena = audit_report.get('ocena_ogolna', '?')
@@ -413,7 +413,7 @@ def generate_dashboard(root: str, sygnatura: str) -> str:
         except Exception:
             pass
 
-        # Kontrargument (czerwony zespół)
+        # Kontrargument (R2)
         kontra = audit_report.get('najprawdopodobniejszy_kontrargument_przeciwnika', {})
         kontra_text = kontra.get('tresc', '') if isinstance(kontra, dict) else ''
 
@@ -464,7 +464,7 @@ def generate_dashboard(root: str, sygnatura: str) -> str:
             html_parts.append(f'''
         <div class="pasek-col col-35">
             <div class="pasek-col-header">🛡 Kontrargument przeciwnika</div>
-            <div class="pasek-col-body">{_esc(kontra_text[:200]) if kontra_text else '<em>Brak — DanacoContra (czerwony zespół) nieuruchomiona</em>'}</div>
+            <div class="pasek-col-body">{_esc(kontra_text[:200]) if kontra_text else '<em>Brak — DanacoContra (R2) nieuruchomiona</em>'}</div>
         </div>
 ''')
 

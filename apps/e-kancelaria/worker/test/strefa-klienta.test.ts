@@ -1,5 +1,5 @@
 /**
- * Strefa klienta pod login.e-kancelaria.app: CORS i kontrola pochodzenia (ustalenie audytu o kontroli pochodzenia CORS) dla subdomeny, odsyłacze
+ * Strefa klienta pod login.e-kancelaria.app: CORS i kontrola pochodzenia (SEC-01) dla subdomeny, odsyłacze
  * w wiadomościach i adresy powrotu po potwierdzeniu odsyłacza logowania.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -40,7 +40,7 @@ describe("Pochodzenie login.e-kancelaria.app", () => {
     expect(odp.headers.get("Access-Control-Allow-Credentials")).toBe("true");
   });
 
-  it("zmiana stanu z subdomeny przechodzi kontrolę pochodzenia CORS, a z obcej subdomeny nie", async () => {
+  it("zmiana stanu z subdomeny przechodzi kontrolę SEC-01, a z obcej subdomeny nie", async () => {
     const db = bazaD1();
     dodajKonto(db, "u1", "klient@example.com");
     const jwt = await signJwt({ sub: "u1", email: "klient@example.com" }, JWT);

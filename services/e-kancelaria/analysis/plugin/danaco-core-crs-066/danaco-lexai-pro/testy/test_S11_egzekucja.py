@@ -1,4 +1,4 @@
-"""Testy DanacoEgzekucja (sesja wniosków egzekucyjnych i komorniczych, Danaco LexAI Pro 8.3.11)."""
+"""Testy DanacoEgzekucja (Sesja S11, Danaco LexAI Pro 8.3.11)."""
 import sys
 from pathlib import Path
 import pytest

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   const obce = sprawdzZrodlo(req);
   if (obce) return obce;
 
-  // Rozmowa należy do konta, które ją otworzyło: potrzebny identyfikator, nie sam fakt zalogowania.
+  // Rozmowa należy do konta, które ją otworzyło (SEC-06): potrzebny identyfikator, nie sam fakt zalogowania.
   const uzytkownik = await uzytkownikSesji();
   if (!uzytkownik) {
     return blad("wymagane_konto", "Rozmowa z bazą wymaga konta", 401);

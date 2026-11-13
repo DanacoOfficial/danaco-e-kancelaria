@@ -1,6 +1,6 @@
 const WORKER_URL = process.env.NEXT_PUBLIC_WORKER_URL || "https://api.e-kancelaria.app";
 
-/** Wylogowanie: `null` tylko po potwierdzeniu 2xx, w przeciwnym razie komunikat błędu. */
+/** Wylogowanie (UI08): `null` tylko po potwierdzeniu 2xx, w przeciwnym razie komunikat błędu. */
 export async function wylogujWWorkerze(): Promise<string | null> {
   try {
     const res = await fetch(`${WORKER_URL}/auth/logout`, { method: "POST", credentials: "include" });

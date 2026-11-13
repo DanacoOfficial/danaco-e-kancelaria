@@ -1,5 +1,5 @@
 """
-Testy regresyjne DanacoContra (czerwony zespół).
+Testy regresyjne R2 — DanacoContra (czerwony zespół).
 """
 
 import sys
@@ -244,10 +244,10 @@ def test_uruchom_contra_autogeneruj():
         assert len((zapisane or {}).get('lista', [])) >= 4
 
 
-# ─────────── Testy integracji z DanacoAudit Report ───────────
+# ─────────── Testy integracji z R5 (raport) ───────────
 
 def test_raport_audytowy_zawiera_kontrargument_gdy_jest():
-    """Po DanacoContra raport audytu ma wypełnione pole 'najprawdopodobniejszy_kontrargument'."""
+    """Po R2 raport audytu ma wypełnione pole 'najprawdopodobniejszy_kontrargument'."""
     from danaco_audit.raport import _kontrargument_z_contra
 
     vault = {
@@ -266,7 +266,7 @@ def test_raport_audytowy_zawiera_kontrargument_gdy_jest():
 
 
 def test_raport_pusty_kontrargument_bez_contra():
-    """Bez DanacoContra — pusty kontrargument."""
+    """Bez R2 — pusty kontrargument."""
     from danaco_audit.raport import _kontrargument_z_contra
     info = _kontrargument_z_contra({})
     assert info['tresc'] == ''
@@ -277,7 +277,7 @@ if __name__ == '__main__':
     moduł = sys.modules[__name__]
     testy = [(n, fn) for n, fn in inspect.getmembers(moduł, inspect.isfunction)
              if n.startswith('test_')]
-    print(f"=== testy DanacoContra ({len(testy)}) ===")
+    print(f"=== R2 testy ({len(testy)}) ===")
     porażki = []
     for nazwa, fn in testy:
         try:

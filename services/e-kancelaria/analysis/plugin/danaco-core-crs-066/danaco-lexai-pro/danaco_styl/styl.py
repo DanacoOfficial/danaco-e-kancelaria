@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoStyl — linguistic linter pism procesowych (sesja „DanacoStyl: linguistic linter” / Danaco LexAI Pro 8.3.7).
+DanacoStyl — linguistic linter pism procesowych (Sesja S6 / Danaco LexAI Pro 8.3.7).
 
 Walidatory stylu narracyjnego pisma procesowego:
 - waliduj_styl_sn(tekst) — zakazane formuły (hedging, introduktorzy, puste konkluzje)

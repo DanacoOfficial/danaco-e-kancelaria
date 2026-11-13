@@ -188,7 +188,7 @@ def waliduj_sygnatury_tekstu(sygnatury: dict, navigator) -> list[dict]:
 
 
 def _waliduj_orzecznictwo_pelna_baza(idx, navigator) -> list[dict]:
-    """Walidacja sygnatur i tezy na pełnej bazie Danaco LEX: istnienie sygnatury i wierność tezy."""
+    """L1 + L4 na pełnej bazie Danaco LEX: istnienie sygnatury i wierność tezy."""
     problemy = []
     sprawdzone = set()
     for sig, kontekst, zrodlo in _sygnatury_do_sprawdzenia(idx):
@@ -332,7 +332,7 @@ def waliduj_orzecznictwo(idx, navigator) -> list[dict]:
             })
             continue
 
-        # walidacja tezy (jeśli źródło podaje teza)
+        # L4 — walidacja tezy (jeśli źródło podaje teza)
         teza_zadeklarowana = ''
         if isinstance(zrodlo, dict):
             teza_zadeklarowana = (

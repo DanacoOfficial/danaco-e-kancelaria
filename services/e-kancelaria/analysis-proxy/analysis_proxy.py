@@ -34,7 +34,7 @@ LEXARENA_ENGINE_TRASY = {"zrodla": LEXARENA_ENGINE_ZRODLA_LIMIT_S, "runda": LEXA
 LIMIT_CZASU_S = int(os.environ.get("PROXY_LIMIT_CZASU", "7200"))
 DRYF_S = int(os.environ.get("PROXY_DRYF", "300"))
 DZIENNIK = os.environ.get("PROXY_DZIENNIK", "/danaco-server/danaco-services/logs/danaco-e-kancelaria/production/proxy/ekancelaria-analysis-proxy.log")
-# Rozdzial dwoch uslug AI (zmiana „rozdział usług AI”, § 5.2): ten proxy obsluguje ANALIZE PRAWNA.
+# Rozdzial dwoch uslug AI (P-9, § 5.2): ten proxy obsluguje ANALIZE PRAWNA.
 # Wyszukiwarka idzie osobnym proxy (3200) i pisze do osobnego dziennika.
 USLUGA = os.environ.get("PROXY_USLUGA", "analiza")
 # Oddzwonienie: analiza trwa dluzej niz zniesie polaczenie wychodzace z Workera
@@ -48,7 +48,7 @@ ODDZWON_LIMIT_S = int(os.environ.get("PROXY_ODDZWON_LIMIT", "30"))
 PLIK_MAX_B = int(os.environ.get("PROXY_PLIK_MAX", str(20 * 1024 * 1024)))
 PLIKI_MAX_B = int(os.environ.get("PROXY_PLIKI_MAX", str(60 * 1024 * 1024)))
 PLIK_LIMIT_S = int(os.environ.get("PROXY_PLIK_LIMIT", "60"))
-# Trwały stan proxy (audyt 08.10.2026: trwałość zleceń i wyników): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
+# Trwały stan proxy (INT-07-01): zlecenia przyjęte (przed odpowiedzią 202) i wyniki czekające na doręczenie
 # przeżywają restart i dłuższą niedostępność Workera. Pusta wartość = tryb bez zapisu (tylko pamięć procesu).
 KATALOG_STANU = os.environ.get("PROXY_KATALOG_STANU", "/danaco-server/danaco-projects/danaco-e-kancelaria/environments/production/data/analysis-proxy")
 PONOWIENIE_S = int(os.environ.get("PROXY_PONOWIENIE", "60"))
@@ -72,7 +72,7 @@ def pamiec_wystarczy() -> bool:
     return True
 
 
-# Podpisy przyjete w oknie DRYF_S (etap 2 bezpieczeństwa: most bez powtórek): powtorka tego samego zadania jest odrzucana.
+# Podpisy przyjete w oknie DRYF_S (BEZ-7): powtorka tego samego zadania jest odrzucana.
 # Worker podpisuje kazde zlecenie i kazde ponowienie od nowa (swiezy znacznik czasu).
 _uzyte_podpisy: dict = {}
 _zamek_podpisow = threading.Lock()
@@ -231,7 +231,7 @@ class Obsluga(BaseHTTPRequestHandler):
 
     def _sciezka_zgodna(self) -> None:
         """Dawny adres /silnik/* (Worker sprzed zmiany nazw 2026-10) obsługujemy jak /engine/* do końca okna wydania;
-        alias usuwa krok „Po wydaniu” instrukcji ZMIANA-NAZW-2026-10 razem z handle /silnik/* w Caddy."""
+        alias usuwa krok E instrukcji ZMIANA-NAZW-2026-10 razem z handle /silnik/* w Caddy."""
         if self.path == "/silnik" or self.path.startswith("/silnik/"):
             self.path = "/engine" + self.path[len("/silnik"):]
 
@@ -370,7 +370,7 @@ class Obsluga(BaseHTTPRequestHandler):
                 zapisz(f"zlecenie odrzucone (przeciazenie) sprawa={sprawa}")
                 self._odpowiedz(503, {"ok": False, "kod": "przeciazenie"})
                 return
-            # 202 dopiero po trwałym zapisie zlecenia (trwałość zleceń): restart proxy nie gubi przyjętej pracy.
+            # 202 dopiero po trwałym zapisie zlecenia (INT-07-01): restart proxy nie gubi przyjętej pracy.
             plik = przyjmij_zlecenie(cialo, sprawa, zlecenie.get("proba_id"))
             if plik is False:
                 self._odpowiedz(503, {"ok": False, "kod": "brak_zapisu_zlecenia"})
@@ -453,7 +453,7 @@ def dolacz_pliki(cialo: bytes) -> bytes:
 
 def koperta_engine(kod: int, tresc: bytes):
     """Odpowiedź engine jako (kod, słownik). Poprawny JSON innego typu niż obiekt ([], null, liczba, napis),
-    błędny UTF-8 albo JSON jest jednoznacznym błędem 502 doręczanym jak każdy inny (audyt 08.10.2026: błędna odpowiedź engine jako błąd 502)."""
+    błędny UTF-8 albo JSON jest jednoznacznym błędem 502 doręczanym jak każdy inny (INT-07-06)."""
     try:
         ladunek = json.loads(tresc)
     except (json.JSONDecodeError, UnicodeDecodeError, ValueError):
@@ -552,7 +552,7 @@ def _odrzuc(sciezka, sprawa: str, powod: str) -> None:
 
 def wykonaj_i_oddzwon(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
     """Liczy analize w tle i odsyla wynik do Workera. Blad tez jest odsylany.
-    Wynik trafia do trwałej kolejki doręczeń przed pierwszą próbą (trwałość zleceń i wyników): trzy nieudane próby nie
+    Wynik trafia do trwałej kolejki doręczeń przed pierwszą próbą (INT-07-01): trzy nieudane próby nie
     porzucają go, tylko zostawiają do ponowienia (ponow_dostawy), także po restarcie proxy."""
     try:
         kod, ladunek, czas_ms = wywolaj_engine(cialo)
@@ -565,7 +565,7 @@ def wykonaj_i_oddzwon(cialo: bytes, sprawa: str, plik_przyjecia=None) -> None:
     except (json.JSONDecodeError, UnicodeDecodeError):
         proba = None
     if isinstance(proba, str) and proba:
-        # Próba z Workera wraca w oddzwonieniu: Worker liczy jedną dostawę na próbę (ponowiona dostawa tej samej próby liczy się raz).
+        # Próba z Workera wraca w oddzwonieniu: Worker liczy jedną dostawę na próbę (API-04).
         ladunek["proba_id"] = proba
     zapisz(f"oddzwonienie sprawa={sprawa} kod={kod} czas_ms={czas_ms}")
     dane = json.dumps(ladunek, ensure_ascii=False).encode("utf-8")

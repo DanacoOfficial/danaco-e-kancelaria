@@ -1,8 +1,8 @@
 """
-Test regresyjny sprintu zamknięcia pozostałych luk audytu — workflow.py optional + opcjonalne moduły (luki Strategia/Mowa/Egzekucja w workflow i DanacoContra jako opcjonalny etap, v8.3.15).
+Test regresyjny S15 — workflow.py optional + opcjonalne moduły (W2, W6, v8.3.15).
 
-Zamyka luki: Strategia/Mowa/Egzekucja w workflow.py i DanacoContra jako
-opcjonalny etap:
+Zamyka luki W2 (Strategia/Mowa/Egzekucja w workflow.py) i W6 (DanacoContra
+opcjonalny etap):
 
 - ETAPY['RATIO_OK'] zawiera 'opcjonalne_etapy': ['DanacoContra']
 - ETAPY['AUDIT_OK'] zawiera 'opcjonalne_etapy': ['DanacoStrategia', 'DanacoMowa', 'DanacoEgzekucja']

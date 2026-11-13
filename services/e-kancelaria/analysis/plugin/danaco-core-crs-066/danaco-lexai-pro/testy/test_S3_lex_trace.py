@@ -1,5 +1,5 @@
 """
-Testy LEX_TRACE — obserwowalność cytowań (sesja wdrożenia LEX_TRACE, Danaco LexAI Pro 8.3.4).
+Testy LEX_TRACE — obserwowalność cytowań (Sesja S3, Danaco LexAI Pro 8.3.4).
 
 Pokrywa:
 - LexNavigator.trace[] — automatyczny zapis wywołań

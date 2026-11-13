@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Decyzje właściciela o treściach dla klienta bez zastrzeżeń i odniesień do AI oraz o jedynym zastrzeżeniu w serwisie, z 12.10.2026: w treściach dla klienta nie ma odniesień do AI ani
+// Decyzje właściciela R51 i R53 (12.10.2026): w treściach dla klienta nie ma odniesień do AI ani
 // zastrzeżeń typu „nie jest kancelarią” / „nie stanowi porady prawnej”. Jedyny dopuszczony
 // dopisek stoi na dole stron poradników i wzorów (komponent ZastrzezeniePrawne).
 

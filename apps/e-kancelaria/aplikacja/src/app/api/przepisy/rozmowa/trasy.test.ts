@@ -26,7 +26,7 @@ const zadanie = (trasa: string, cialo: unknown) =>
 
 afterEach(() => { konto.id = "konto-a"; vi.clearAllMocks(); });
 
-describe("rozmowa LEX należy do konta, które ją otworzyło", () => {
+describe("rozmowa LEX należy do konta, które ją otworzyło (SEC-06)", () => {
   it("inne konto znające identyfikator nie kontynuuje cudzej rozmowy", async () => {
     konto.id = "konto-a";
     const start = await otworz(zadanie("rozmowa", { fraza: "najem okazjonalny lokalu" }));

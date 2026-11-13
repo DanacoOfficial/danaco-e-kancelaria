@@ -252,8 +252,8 @@ Wersja **8.3.15** (komponent ekosystemu Danaco Core CRS **v0.6.2**) · 3 maja 20
 ## 🎯 Zmiany w 8.3.15 — Sprint S15: zamknięcie pozostałych luk audytu (v0.6.2)
 
 Sprint kończący integrację modułów-orphan po pełnym audycie ekosystemu v0.6.0.
-Zamknięcie 6 z 6 pozostałych luk: persystencja LEX_TRACE, walidatory korelacji w Compas, Strategia/Mowa/Egzekucja w workflow.py, Gate 5 KRYTYCZNA, DanacoKoszty w Gate 1, opcjonalny etap DanacoContra. Razem ze Sprintem
-aktywacji DanacoStyl i audytu szczerości — wszystkie 12 z 12 luk audytu zamknięte.
+Zamknięcie 6 z 6 pozostałych luk: K2, K4, W2, W3, W5, W6. Razem ze Sprintem
+S14 — wszystkie 12 z 12 luk audytu zamknięte.
 
 ### K2 — LEX_TRACE persystencja w vault + Gate 3 walidacja
 
@@ -365,18 +365,18 @@ sygnalizował operatora że Contra jest dostępna między Ratio a Draft.
 `ETAPY_OPCJONALNE['DanacoContra']`. Polecane dla profili: apelacja,
 skarga_kasacyjna, kasacja, skarga_wsa, sprzeciw.
 
-### Nowe testy regresyjne (Sprint zamknięcia pozostałych luk audytu)
+### Nowe testy regresyjne (Sprint S15)
 
 Pięć plików testowych po zamknięciu luk:
 
-- `testy/test_S15_lex_trace_persystencja.py` — 4 testy (persystencja LEX_TRACE)
-- `testy/test_S15_korelacje_compas.py` — 4 testy (walidatory korelacji w Compas)
-- `testy/test_S15_gate5_krytyczna.py` — 4 testy (Gate 5 KRYTYCZNA)
-- `testy/test_S15_oplaty_gate1.py` — 6 testów (DanacoKoszty w Gate 1)
-- `testy/test_S15_workflow_optional.py` — 8 testów (Strategia/Mowa/Egzekucja w workflow.py; opcjonalny etap DanacoContra)
+- `testy/test_S15_lex_trace_persystencja.py` — 4 testy (K2)
+- `testy/test_S15_korelacje_compas.py` — 4 testy (K4)
+- `testy/test_S15_gate5_krytyczna.py` — 4 testy (W3)
+- `testy/test_S15_oplaty_gate1.py` — 6 testów (W5)
+- `testy/test_S15_workflow_optional.py` — 8 testów (W2/W6)
 
 **Razem: 26 nowych testów**. Pełen suit: **924 PASS, 1 skipped**
-(894 baseline + 4 ze sprintu aktywacji DanacoStyl + 26 ze sprintu zamknięcia luk).
+(894 baseline + 4 S14 + 26 S15).
 
 ### Pliki release v0.6.2
 
@@ -386,10 +386,10 @@ Pięć plików testowych po zamknięciu luk:
   `danaco_index/`, `danaco_ratio/`, `danaco_strategia/`, `danaco_mowa/`,
   `danaco_egzekucja/`, `danaco_styl/`, `workflow.py`
 
-### Stan po Sprincie zamknięcia pozostałych luk audytu
+### Stan po Sprincie S15
 
-Wszystkie 12 luk audytu v0.6.0 zamknięte (sprint aktywacji DanacoStyl: DanacoStyl jako Gate 6, DocxBridge w `_generuj_docx`, synchronizacja PROFILE_PER_REZIM ↔ DOZWOLONE_PROFILE, uczciwa dokumentacja; sprint zamknięcia luk: persystencja LEX_TRACE, walidatory korelacji w Compas, Strategia/Mowa/Egzekucja w workflow.py,
-Gate 5 KRYTYCZNA, DanacoKoszty w Gate 1, opcjonalny etap DanacoContra). Pipeline ekosystemu jest spójny — każdy moduł reklamowany w
+Wszystkie 12 luk audytu v0.6.0 zamknięte (S14: K1, K3, W1, K5; S15: K2, K4, W2,
+W3, W5, W6). Pipeline ekosystemu jest spójny — każdy moduł reklamowany w
 SKILL.md i wymieniony w `required_files` jest faktycznie wpięty w workflow
 i pokryty testami regresyjnymi.
 
@@ -405,8 +405,8 @@ Wersja **8.3.14** (komponent ekosystemu Danaco Core CRS **v0.6.1**) · 3 maja 20
 ## 🎯 Zmiany w 8.3.14 — Sprint S14: aktywacja DanacoStyl + audyt szczerości (v0.6.1)
 
 Sprint integracji modułów-orphan po pełnym audycie ekosystemu. Zamknięcie 4 z 6 krytycznych
-luk wykrytych w audycie v0.6.0 (DanacoStyl jako Gate 6, DocxBridge w `_generuj_docx`, synchronizacja PROFILE_PER_REZIM ↔ DOZWOLONE_PROFILE, uczciwa dokumentacja). Pozostałe luki LEX_TRACE w Gate 3
-i walidatory korelacji w Compas — planowane Sprint zamknięcia pozostałych luk audytu (v0.6.2).
+luk wykrytych w audycie v0.6.0 (K1, K3, W1, K5). Pozostałe luki K2 (LEX_TRACE w Gate 3)
+i K4 (walidatory korelacji w Compas) — planowane Sprint S15 (v0.6.2).
 
 ### K1 — DanacoStyl wpięty w Audit jako Gate 6
 
@@ -438,7 +438,7 @@ wywoływane wyłącznie z testów własnego modułu.
 **Diagnostyka raportowana operatorowi:**
 - Liczba wystąpień fraz BLOK i OSTRZ z katalogu 39 fraz
 - Lista 8-punktowa: 1) teza bezwzględna, 2) konkluzje akapitów, 3) zdanie aplikacyjne,
-  4) brak fraz zakazanych, 5) argument nieoczywisty z siedmiotypowego katalogu DanacoCompas, 6) pinpointy D-XX/karty,
+  4) brak fraz zakazanych, 5) argument nieoczywisty N-1..N-7, 6) pinpointy D-XX/karty,
   7) most argumentacyjny w akapitach kluczowych, 8) teza w petitum
 - Skala siły zarzutu 1-5 per zarzut z `zarzuty_apelacji` (jeśli istnieją) — z rekomendacjami
   wzmocnienia (orzecznictwo, pinpointy, czasowniki performatywne, most argumentacyjny)
@@ -496,7 +496,7 @@ Zostawione TODO dla Sprintu jakości baz LEX (planowane v0.7+):
 - uzupełnienie komentarzy doktrynalnych do realnej deklarowanej liczby
 - zwiększenie liczby linii orzeczniczych
 
-### Nowe testy regresyjne (Sprint aktywacji DanacoStyl i audytu szczerości)
+### Nowe testy regresyjne (Sprint S14)
 
 `testy/test_S14_gate6_styl.py` — 4 nowe testy:
 1. `test_gate6_jest_w_wynikach_audytu` — Gate 6 w `wynik['gates']`
@@ -514,17 +514,17 @@ Pełen suit testów: **898 PASS, 1 skipped** (894 baseline + 4 nowe).
 - `README.md` → tabele baz LEX synchronizowane z rzeczywistością
 - `CHANGELOG.md` → ten wpis
 
-### Co planowane w Sprint zamknięcia pozostałych luk audytu (v0.6.2)
+### Co planowane w Sprint S15 (v0.6.2)
 
 Pozostałe krytyczne luki z auditu:
-- LEX_TRACE w Gate 3 (`waliduj_lex_trace` wpięte w pipeline + persystencja
+- **K2** — LEX_TRACE w Gate 3 (`waliduj_lex_trace` wpięte w pipeline + persystencja
   `nav.trace[]` w vault per sygnatura)
-- walidatory korelacji w `uruchom_compas` (entity_tracking, timeline,
+- **K4** — walidatory korelacji w `uruchom_compas` (entity_tracking, timeline,
   cross_statements, argumenty_nieoczywiste — funkcje istnieją, niewywoływane)
-- Strategia/Mowa/Egzekucja w workflow.py (etapy po AUDIT_OK)
-- Gate 5 KRYTYCZNA dla zaskarżeń (zamiast WYSOKA)
-- DanacoKoszty w Gate 1 (walidacja opłaty UKSC)
-- DanacoContra opcjonalny etap między Ratio a Draft
+- **W2** — Strategia/Mowa/Egzekucja w workflow.py (etapy po AUDIT_OK)
+- **W3** — Gate 5 KRYTYCZNA dla zaskarżeń (zamiast WYSOKA)
+- **W5** — DanacoKoszty w Gate 1 (walidacja opłaty UKSC)
+- **W6** — DanacoContra opcjonalny etap między Ratio a Draft
 
 ---
 
@@ -562,7 +562,7 @@ każde cytowanie musi być poprzedzone wywołaniem nawigatora.
 
 ### Statystyki finalne v0.6.0
 
-| Metryka | v0.5.1 (baseline) | v0.6.0 (integracja końcowa) | Zmiana |
+| Metryka | v0.5.1 (baseline) | v0.6.0 (S13) | Zmiana |
 |---|---|---|---|
 | Wersja silnika | 8.3.1 | 8.3.13 | +12 patchy |
 | Liczba modułów | 9 | 14 | +5 (Proc, Styl, Strategia, Mowa, Egzekucja) |
@@ -576,14 +576,14 @@ każde cytowanie musi być poprzedzone wywołaniem nawigatora.
 
 | Faza | Sesje | Cel | Status |
 |---|---|---|---|
-| **Faza 1 (priorytet krytyczny)** | reorganizacja orzecznictwa SA, walidatory inżynierskie, LEX_TRACE, DanacoProc, korelacje krossdok | Naprawa hard-blockerów | ✅ |
-| **Faza 2 (P1)** | DanacoStyl, DanacoStrategia, DanacoMowa | Rozbudowa jakościowa | ✅ |
-| **Faza 3 (P2)** | EMERGENCY fast-path, aktualizacja brzmień przepisów, DanacoEgzekucja, Dashboard CLI | Funkcje uzupełniające | ✅ |
-| **Faza 4 (release)** | integracja końcowa | Integration + v0.6.0 | ✅ |
+| **Faza 1 (P0)** | S1–S5 | Naprawa hard-blockerów | ✅ |
+| **Faza 2 (P1)** | S6–S8 | Rozbudowa jakościowa | ✅ |
+| **Faza 3 (P2)** | S9–S12 | Funkcje uzupełniające | ✅ |
+| **Faza 4 (release)** | S13 | Integration + v0.6.0 | ✅ |
 
 ### Pominięte z planu master
 
-- **Aktualizacja brzmień przepisów do stanu 2026-04-01** — **bezprzedmiotowe**.
+- **S10** (aktualizacja brzmień przepisów do stanu 2026-04-01) — **bezprzedmiotowe**.
   Weryfikacja po release v0.6.0 (3 maja 2026 r.) potwierdziła, że bazy
   `przepisy/*.md` zawierają już aktualne metadane front-matter (`publikator`,
   `wersja_od`, `data_konwersji`, `status`). Stan prawny kluczowych kodeksów na
@@ -599,7 +599,7 @@ każde cytowanie musi być poprzedzone wywołaniem nawigatora.
   | PPSA | 2026-02-09 | Dz.U.2002.153.1271 ze zm. |
   | UKSC | 2025-09-23 | Dz.U.2025.1228 t.j. z 08.09.2025 |
 
-  Plan master skreślił sesję aktualizacji brzmień przepisów jako wykonane.
+  Plan master skreślił S10 jako wykonane.
 
 ---
 
@@ -624,7 +624,7 @@ idx.save_pismo_versioned(draft)        # tworzy v1, v2, ...
 idx.list_wersje_pism()                  # [{wersja, profil_pisma, data_kompilacji}, ...]
 ```
 
-### Rozszerzenie enumów (EMERGENCY fast-path follow-up)
+### Rozszerzenie enumów (S9 follow-up)
 
 `_ALIASY_TRYBOW` w `danaco_wspolne/enumy.py` rozszerzone o:
 - `EMERGENCY` (synonimy: pilne, natychmiast, termin_pilny, awaria)
@@ -677,8 +677,8 @@ START → BRIEF → PROC → RATIO_FAST → DRAFT → AUDIT_FAST → GOTOWE
 ```
 
 Pomija:
-- DanacoStrategia (wersja 8.3.8) — plan długoterminowy
-- DanacoMowa (wersja 8.3.9) — przesłuchania i mowa końcowa
+- DanacoStrategia (S7) — plan długoterminowy
+- DanacoMowa (S8) — przesłuchania i mowa końcowa
 - DanacoCompas — okrojony do minimum (mapowanie akt bez pełnych korelacji)
 - DanacoAudit — ograniczony do Gate 0-2 (krytyczne walidatory)
 
@@ -840,7 +840,7 @@ Pełna lista kontrolna jakości — 8 punktów wg DanacoStyl:
 2. Każdy akapit zamknięty konkluzją procesową
 3. Każde orzeczenie ma zdanie aplikacyjne
 4. Brak formuł zakazanych
-5. Pismo zawiera ≥1 argument nieoczywisty z siedmiotypowego katalogu DanacoCompas
+5. Pismo zawiera ≥1 argument N-1..N-7
 6. Każde twierdzenie ma pinpoint
 7. Akapity kluczowe — pełny most argumentacyjny
 8. Teza przewodnia powraca w petitum
@@ -908,7 +908,7 @@ dopuszczalności środka.
 
 ### Status Fazy 1 (P0 KRYTYCZNE) — UKOŃCZONA
 
-Sesje od reorganizacji orzecznictwa SA do korelacji krossdok zamknięte. Kamień milowy 1 osiągnięty.
+Sesje S1-S5 zamknięte. Kamień milowy 1 osiągnięty.
 
 | Sesja | Wersja | Liczba testów | Główny efekt |
 |---|---|---|---|
@@ -1011,7 +1011,7 @@ i `komentarze/` bez sprawdzania subskrypcji.
 ### Status integracji
 
 DanacoProc jest dostępny jako standalone moduł. Integracja z `workflow.py`
-jako etap między BRIEF_OK i COMPAS — w Sesji korelacji krossdok i integracji DanacoProc z workflow. Aktualnie operator może
+jako etap między BRIEF_OK i COMPAS — w Sesji S5. Aktualnie operator może
 go wywołać ręcznie:
 
 ```python
@@ -1129,7 +1129,7 @@ Pięcioelementowa kotwica wg specyfikacji w `danaco_ratio/instrukcja.md`:
 
 ### Walidator argumentów nieoczywistych (`waliduj_argumenty_nieoczywiste`)
 
-Wymusza identyfikację co najmniej jednego argumentu z katalogu siedmiu typów argumentów nieoczywistych
+Wymusza identyfikację co najmniej jednego argumentu z katalogu N-1 do N-7
 po trzech przebiegach akt:
 
 - **N-1**: zachowanie strony jako dowód (milczenie/opóźnienie/zmiana stanowiska)
@@ -1149,7 +1149,7 @@ zwolniony.
 - DanacoDraft `uruchom_draft()` wywołuje walidatory placeholderów i bibliografii
   przed zapisem draftu — blokada na poziomie modułu (przed Gate 4 audytu).
 - DanacoRatio i DanacoCompas — walidatory dostępne jako standalone funkcje;
-  integracja w `uruchom_*()` w kolejnych sesjach (sesja korelacji krossdok i integracji DanacoProc).
+  integracja w `uruchom_*()` w kolejnych sesjach (S5).
 
 ### Backward compatibility
 
@@ -1215,7 +1215,7 @@ Wersja **8.3.1** (komponent ekosystemu Danaco Core CRS v0.5.1) · 1 maja 2026 r.
 
 ---
 
-## Zmiany w 8.3.1 — zamknięcie luk anti-halucynacja (istnienie sygnatur, walidator pisma w workflow, istnienie przepisów, zgodność tez)
+## Zmiany w 8.3.1 — zamknięcie luk anti-halucynacja (L1–L4)
 
 Patch release zamykający cztery luki integracyjne wykryte w audycie v8.3.0.
 Walidatory anti-halucynacja istniały jako standalone skrypty, ale **nie były
@@ -1228,9 +1228,9 @@ Trzy walidatory korzystające z aktualnej infrastruktury LexNavigator:
 
 | Walidator | Zakres | Status |
 |---|---|---|
-| `waliduj_orzecznictwo()` | sygnatury w bazie LEX (~2163 tezy SN/SA) | istnienie sygnatury + zgodność tezy (TEZA_MISMATCH) |
-| `waliduj_przepisy()` | artykuły w 53 kodeksach (16 635 art.) | istnienie przepisu |
-| `waliduj_pismo_deep()` | markery hipotez, ID wewnętrznych w piśmie | podpięcie walidatora pisma |
+| `waliduj_orzecznictwo()` | sygnatury w bazie LEX (~2163 tezy SN/SA) | L1 + L4 |
+| `waliduj_przepisy()` | artykuły w 53 kodeksach (16 635 art.) | L3 |
+| `waliduj_pismo_deep()` | markery hipotez, ID wewnętrznych w piśmie | L2 |
 
 ### Integracja z Gate 3 i Gate 4
 
@@ -1259,7 +1259,7 @@ marker HIPOTEZA_ORZECZNICZA w piśmie, identyfikator D001) wywołany przez Gate 
 
 ### Nowe testy
 
-- `testy/test_walidatory_lex.py` — 26 nowych testów pokrywających wszystkie cztery luki anti-halucynacja
+- `testy/test_walidatory_lex.py` — 26 nowych testów pokrywających L1–L4
 - Łącznie: 713 → **739 testów PASS**
 
 ### Backward compatibility
@@ -1279,7 +1279,7 @@ Wersja **8.3.0** (komponent ekosystemu Danaco Core CRS v0.5.1) · 1 maja 2026 r.
 
 ## Zmiany w 8.3.0
 
-Major bump silnika realizujący cały plan ROADMAP (wszystkie 11 pozycji wykonane w ramach wydania 0.5.0 ekosystemu, patch 0.5.1 dograł chronioną warstwę LEX).
+Major bump silnika realizujący ROADMAP R0–R10 (wszystkie 11 pozycji wykonane w ramach wydania 0.5.0 ekosystemu, patch 0.5.1 dograł chronioną warstwę LEX).
 
 ### Nowe moduły (4)
 

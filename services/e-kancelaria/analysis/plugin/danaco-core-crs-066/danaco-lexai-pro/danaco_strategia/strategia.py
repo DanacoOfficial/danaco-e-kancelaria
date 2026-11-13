@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DanacoStrategia — plan długoterminowy sprawy (sesja „DanacoStrategia: plan długoterminowy sprawy” / Danaco LexAI Pro 8.3.8).
+DanacoStrategia — plan długoterminowy sprawy (Sesja S7 / Danaco LexAI Pro 8.3.8).
 
 Moduł generujący strategię procesową ponad pojedyncze pismo:
 - Lista pism do sporządzenia w cyklu sprawy (chronologicznie)

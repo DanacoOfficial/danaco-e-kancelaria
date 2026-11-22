@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** Serwis główny i subdomena strefy klienta (logowanie, rejestracja, potwierdzenie adresu, panel konta). */
 export const ADRES_SERWISU = "https://e-kancelaria.app";
 export const ADRES_STREFY_KLIENTA = "https://login.e-kancelaria.app";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Retencja danych (RODO) w D1 i R2 zgodnie z Polityką prywatności § 9 ust. 2 (decyzja właściciela z 10.10.2026):
  * sprawa bez potwierdzonego konta traci treść po 30 dniach; zakończona analiza potwierdzonego konta zostaje

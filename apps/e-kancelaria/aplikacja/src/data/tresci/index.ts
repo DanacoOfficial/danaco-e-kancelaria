@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Rejestr treści „sprawa → pismo”: wzory pism i powiązania poradników z wzorami (architektura 12.10.2026).
  * Jedno źródło dla stron `/wzory`, bloków B i C w poradnikach, map witryny i testów źródeł prawnych.

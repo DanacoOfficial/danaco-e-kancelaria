@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Polaczenie Workera z engine Claude Code CLI (konto support@danaco-core.pl).
  * Wywolanie idzie przez proxy na witrynie; podpis HMAC jak w /webhook.

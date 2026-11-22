@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Powiązania treści: orzeczenia i poradniki, do których prowadzą strony usług i poradniki. GSC 07.10.2026: cztery
  * precedensy miały po dwa łącza wejściowe i od maja są „zeskanowane, niezindeksowane”. Dobór według przedmiotu

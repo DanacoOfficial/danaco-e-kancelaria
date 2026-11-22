@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { describe, it, expect } from "vitest";
 import { CENA_PISMA, POMOC_PORADNIKA, POMOC_TEMATU_MIEJSKIEGO, POMOC_WSPOLNE, POMOC_WZORY, STRONY_POMOCY, adresKreatoraPomocy, stronaPomocy } from "./landing-pomoc";
 import { WZORY, wzorPoSlugu } from "./tresci";

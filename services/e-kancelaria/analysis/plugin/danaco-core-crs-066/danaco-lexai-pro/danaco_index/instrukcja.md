@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DanacoIndex — moduł persystencji stanu sprawy
 
 Moduł odpowiedzialny za **zapamiętanie wszystkiego** co dzieje się w pracy nad sprawą. Każdy etap (Brief, Compas, Ratio, Draft, Audit) **kończy zapisem do vault** — bez tego workflow zablokuje przejście do kolejnego modułu.

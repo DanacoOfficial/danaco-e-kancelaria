@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Adresy, które mają trafić do indeksu Google najpierw: osobna mapa witryny (segment 6), blok linków na stronie
 // głównej i kolejka ręcznych próśb o zindeksowanie (tools/e-kancelaria/skrypty/kolejka-indeksacji.py). Stan z audytu GSC 07.10.2026.
 

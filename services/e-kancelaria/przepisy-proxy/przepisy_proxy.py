@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Proxy strefy przepisow e-kancelaria.app: Next.js (SSR) -> API bazy prawa LEX.
 
 Nasluch wylacznie 127.0.0.1 — wola go tylko serwer aplikacji. Biala lista

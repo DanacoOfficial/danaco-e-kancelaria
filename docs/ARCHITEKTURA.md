@@ -9,6 +9,9 @@ version: v0.1.0
 date: 01.09.2026
 mark: Danaco Core CRS
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 > **Stan 07.10.2026 — ma pierwszeństwo przed opisem poniżej (historycznym).** Wszystko działa na danaco-kvm-gra2
 > (bez WireGuard, danaco-web, danaco-system, nginx): Caddy → aplikacja 3000 i proxy `/engine/*` 3100 → engine

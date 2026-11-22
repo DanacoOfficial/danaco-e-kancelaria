@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Decyzja kreatora, czy przy płatności użyć sprawy zapisanej w sessionStorage, czy założyć nową.
 // Kasa (/api/stripe/checkout) weryfikuje w Workerze token i e-mail sprawy, więc sprawa zapisana
 // z innym adresem niż bieżący w formularzu zawsze kończyłaby się odmową „Nie znaleziono zgłoszenia”.

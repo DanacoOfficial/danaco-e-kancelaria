@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy rotacji przy biegu bez efektu (ciche wygaśnięcie tokena / konto chwilowo zawieszone).
 
 Uruchomienie: python3 -m unittest discover -s engine -p 'test_*.py' -v

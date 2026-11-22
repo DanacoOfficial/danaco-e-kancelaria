@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Etapy pipeline'u Danaco Core CRS 0.6.6 dla silnika e-kancelaria.app (od 07.10.2026).
 
 Uzupełnia moduły tam, gdzie silnik 8.3.15 nie ma wywołania z wiersza poleceń:

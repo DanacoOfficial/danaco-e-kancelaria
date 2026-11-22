@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** Sprawa opłacona w Stripe (płatność niezwrócona) albo zlecona z abonamentu lub na kredyty konta B2B. */
 export const SQL_OPLACONA =
   "((stripe_session_id IS NOT NULL AND stripe_session_id != '' AND COALESCE(platnosc, 'oplacona') NOT IN ('oczekuje', 'nieudana', 'zwrocona', 'do_wyjasnienia')) OR platnosc IN ('abonament', 'kredyty'))";

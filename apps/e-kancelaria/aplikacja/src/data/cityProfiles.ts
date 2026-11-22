@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Unikalne dane lokalne miast dla /miasta/[miasto] i /[topic]/[miasto]: sądy, typowe sprawy, koszty, FAQ.
  * Ton: „kancelaria pomocy prawnej online”, bez wzmianek o AI, danych osobowych i numerów telefonów.

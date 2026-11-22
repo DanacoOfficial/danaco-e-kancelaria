@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wspólne stałe zgody na cookies: baner, pasek CTA, powitanie i blokada analityki czytają ten sam klucz.
 
 export const CIASTKO_ZGODY = "cookie_consent";

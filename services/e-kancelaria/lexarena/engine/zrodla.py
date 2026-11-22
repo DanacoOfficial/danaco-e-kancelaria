@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Źródła sesji LexAreny: deterministyczne wyszukanie przepisów i orzeczeń w bazie Danaco LEX przez przepisy-proxy.
 
 Trasa /zrodla woła `pobierz` raz, przy zakładaniu sesji (bez modelu i bez Code CLI). Zapytania powstają regułami:

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kontrakt treści stron miasto×temat (plan N-11). Każda para temat×miasto ma własną treść;
 // fakty wyłącznie z repozytorium instytucji, bazy Danaco LEX i ustaw (zasada budowy treści prawnych).
 import type { Cytat } from "@/data/przepisy-zrodla/typ";

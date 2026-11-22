@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kolejka biegów engine z pierwszeństwem pakietów priorytetowych (od 07.10.2026).
 
 Pakiet priorytetowy („Priorytet — wynik do 5 minut”) wyprzedza w kolejce każde

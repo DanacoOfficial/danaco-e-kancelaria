@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DanacoCompas — mapowanie akt sprawy (BOOTSTRAP / DELTA)
 
 **Drugi moduł** w łańcuchu — wywoływany po DanacoBrief gdy tryb pracy to `BOOTSTRAP` (pierwsza analiza akt) lub `DELTA` (aktualizacja istniejącej mapy o nowe dokumenty).

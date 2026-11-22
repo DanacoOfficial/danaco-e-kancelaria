@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Pomiar czasu na stronie e-kancelaria.app. Ładowany tylko po zgodzie na cookies analityczne; bez cookies i bez
    pamięci przeglądarki, bez identyfikatorów, z pominięciem stron prywatnych oraz sygnałów GPC i DNT.
    Opis: Polityka prywatności § 13 ust. 10, Polityka cookies § 6 ust. 6. */

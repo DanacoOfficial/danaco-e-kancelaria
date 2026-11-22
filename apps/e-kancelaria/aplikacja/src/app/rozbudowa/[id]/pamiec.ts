@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Pamięć sesji strony rozbudowy: token sprawy-rodzica i utworzona sprawa dokupienia przeżywają przeładowanie
 // oraz powrót z przerwanej płatności (cancel_url nie niesie tokenu). Storage jest opcjonalny – błędy są połykane.
 

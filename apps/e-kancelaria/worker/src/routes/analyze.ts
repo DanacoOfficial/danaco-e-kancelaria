@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { Env } from "../index";
 import { SYSTEM_PROMPT, SYSTEM_PROMPT_WITH_PISMO, buildUserPrompt } from "../prompts/legal";
 import { callClaude, parseClaudeOutput, estimateCost, LIMIT_ODPOWIEDZI, type ClaudeModel } from "../lib/claude";

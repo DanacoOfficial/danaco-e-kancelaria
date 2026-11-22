@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wejscie tras rozmowy: jednolity ksztalt bledu, kontrola zrodla, limit zapytan,
 // naglowki SSE. Jedno miejsce, zeby obie trasy rozmowy mialy identyczne warunki
 // wejscia — i zeby dopisanie trzeciej nie zaczynalo sie od kopiowania tych warunkow.

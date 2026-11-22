@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Generator dokumentów PDF e-kancelaria.app (127.0.0.1). Przyjmuje wynik analizy, zwraca PDF.
 
 POST /pismo   {"pismo": {...}, "sprawa": {"id", "utworzono"?}, "wynik"?: {...}, "dane_pisma"?: {...}}  → application/pdf

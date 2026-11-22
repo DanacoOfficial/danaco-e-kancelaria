@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Engine Danaco Core LexArena — symulator rozprawy e-kancelaria.app (Claude Code CLI, config e-kancelaria/lexarena).
 
 Osobny engine, niezależny od Danaco Core LexAI Pro. Bezstanowy: źródłem prawdy o sesji jest baza Workera, który przy

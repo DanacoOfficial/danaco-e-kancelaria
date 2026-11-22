@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Katalog pracy engine e-kancelaria.app
 
 Od 07.10.2026 analiza biegnie z plugin Danaco Core CRS 0.6.6 (engine Danaco LexAI Pro 8.3.15) i pełną bazą prawa Danaco LEX (serwer MCP `lex-baza-prawa`). Katalog jest pusty celowo — nie ma tu repozytorium, akt ani danych klientów.

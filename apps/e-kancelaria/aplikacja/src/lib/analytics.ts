@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Zdarzenia lejka (fire-and-forget): gtag, PostHog i własny /track Workera, wszystko wyłącznie po zgodzie.
 
 import { TAG_TYLKO_PO_ZGODZIE, przekazZdarzenieKreatora } from "@/lib/google-ads";

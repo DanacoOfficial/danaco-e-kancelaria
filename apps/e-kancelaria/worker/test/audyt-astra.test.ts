@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Regresje poprawek po audycie zewnętrznym z 08.10.2026 (ustalenia ARCH, SEC, API, PŁ, DANE i PERF dotyczące Workera).
  * Każdy test odtwarza scenariusz z audytu i wymaga zachowania po naprawie.

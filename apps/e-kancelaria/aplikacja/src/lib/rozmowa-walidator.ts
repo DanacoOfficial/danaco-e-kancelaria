@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Walidator U2 i zlozenie omowienia w schemat wyjscia.
 //
 // kontrakt.json -> walidator_u2 i schemat_analizy. Objetosc 4-6 zdan jest wymuszona

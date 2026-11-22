@@ -10,6 +10,9 @@ version: v0.1.0
 date: 02.09.2026
 mark: Danaco Core CRS
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 > **Stan 07.10.2026:** dokument historyczny z okresu danaco-web/danaco-system; ścieżki `/srv/danaco/...`,
 > obserwator indeksacji i kopie zapasowe nie istnieją. Aktualny układ: `/srv/projects/danaco-e-kancelaria/README.md`,

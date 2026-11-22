@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { describe, it, expect } from "vitest";
 import {
   BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA, PLAKIETKA_PAKIETU_Z_PISMEM, NAJTANSZY_PAKIET_Z_PISMEM,

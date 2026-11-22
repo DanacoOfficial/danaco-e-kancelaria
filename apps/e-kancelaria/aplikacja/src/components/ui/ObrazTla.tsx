@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Tło sekcji jako <picture> zamiast background-image z JPEG 270 KB (LCP 4,8 s na telefonie,
 // audyt 07.10.2026). Warianty AVIF/WebP w public/tla: poziome 960–1920 px i pionowe kadry
 // 540/810 px dla ekranów w orientacji pionowej. Nazwy z wersją — przy zmianie zdjęcia nowa wersja.

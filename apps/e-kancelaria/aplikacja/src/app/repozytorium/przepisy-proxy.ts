@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Klient bazy Danaco LEX dla repozytorium — wołany wyłącznie po stronie serwera.
 // Osobny od `src/lib/przepisy.ts`, bo tamten obsługuje kartę wyniku wyszukiwarki
 // (cztery zakresy naraz, doczyt pełnych treści); tu potrzebny jest odczyt

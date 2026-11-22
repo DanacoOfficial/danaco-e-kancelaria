@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Tytuł strony jednostki do 60 znaków i adres skrytki ePUAP bez wiodącego „/” (Googlebot pobierał „/KS_…/ezbiegi” jako adres).
 
 export const LIMIT_TYTULU = 60;

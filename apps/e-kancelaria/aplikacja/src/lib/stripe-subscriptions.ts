@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Anulowanie subskrypcji w Stripe — wspólne dla webhooka witryny i trasy wewnętrznej wołanej przez Worker
 // (D12: zdarzenia Stripe wprost do Workera; klucz Stripe jest wyłącznie w witrynie).
 export const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola podobieństwa treści: odsetek ciągów 5-wyrazowych <main> wspólnych z inną stroną tej samej grupy.
 
 Użycie: podobienstwo-tresci.py BAZA_URL PLIK_ADRESOW [--prog 0.10] [--grupa-wg 1]

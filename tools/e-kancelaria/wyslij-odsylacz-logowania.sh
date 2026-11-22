@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Wysyla klientowi z zawieszonej sprawy odsylacz logowania (purpose=login),
 # przez ten sam kanal, ktorego uzywa platforma. URUCHAMIAC DOPIERO PO AKCEPTACJI
 # tresci i wariantu przez Operatora (zob. dokumentacja/wiadomosc-zawieszone-sprawy.md).

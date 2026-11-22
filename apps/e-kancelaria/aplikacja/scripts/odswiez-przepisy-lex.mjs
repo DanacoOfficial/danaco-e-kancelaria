@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Odświeżenie danych stałych stron /przepisy z pełnej bazy Danaco LEX (SEO-GOOGLE-3).
 //
 //   node scripts/odswiez-przepisy-lex.mjs                   wszystkie akty z listy jawnej, zapis plików

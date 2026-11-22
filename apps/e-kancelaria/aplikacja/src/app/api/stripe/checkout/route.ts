@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod/v4";
 import { kluczIdempotencji, sesjaKasy } from "../idempotencja";

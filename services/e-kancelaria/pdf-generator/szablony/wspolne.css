@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Znak wodny: element stały powtarza się na każdej stronie, z-index −1 kładzie go pod tekstem. */
 .wodny{position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1}
 .wodny svg{display:block;margin:66mm auto 0}

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Czat i omówienie trafień przez Claude Code CLI (127.0.0.1:8792, `/asystent`).
  * Od 07.10.2026 API Anthropic jest nieaktywne, więc droga przez Workera zawodzi.

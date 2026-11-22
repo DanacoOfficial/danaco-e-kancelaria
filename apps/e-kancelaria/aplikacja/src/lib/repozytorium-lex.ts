@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Klient usługi repozytorium prawa (danaco-data:8015) — wyłącznie po stronie
 // serwera. Osobny od `lib/przepisy.ts` (proxy 3200 → API 8761): tamten obsługuje
 // wyszukiwanie i kartę wyniku, ta usługa oddaje gotowe drzewa, wykazy

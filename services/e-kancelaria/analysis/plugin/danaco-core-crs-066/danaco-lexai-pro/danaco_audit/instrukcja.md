@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DanacoAudit — kontrole jakości Gate 0–6 + system blokad
 
 **Szósty (ostatni krytyczny) moduł** w łańcuchu — wywoływany po DanacoDraft. Realizuje **siedem kontroli jakości (Gate 0–6)**, 12 mechanizmów blokad, walidatory LEX_TRACE, dopasowanie twierdzeń, taksonomie błędów i twierdzeń, kontrolę trybu źródła oraz 15-punktową listę kontrolną.

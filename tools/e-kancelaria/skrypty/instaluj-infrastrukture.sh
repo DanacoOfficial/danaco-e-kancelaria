@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Instalacja narzędzi serwera z tools/e-kancelaria/ na danaco-kvm-gra2: jednostki i timery narzędzi (tools/e-kancelaria/systemd:
 # monitor, szybka kontrola, retencja, kontrola Search Console, licznik Googlebota), rotacja dzienników (logrotate),
 # monitor stanu /usr/local/sbin/danaco-e-kancelaria-monitor.py (tryb pełny i szybki) i retencja plików

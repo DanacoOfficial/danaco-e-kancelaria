@@ -3,6 +3,9 @@ name: danaco-core-crs
 description: |
   Danaco Core CRS 0.6.6 (silnik Danaco LexAI Pro 8.3.15) — metodyka i silnik analizy polskiej sprawy procesowej dla e-kancelaria.app: ustalenie faktów, procedura (właściwość, dopuszczalność), prawo wyłącznie z pełnej bazy Danaco LEX, subsumpcja, strategia A/B/C, projekt pisma, audyt jakości. Używaj przy każdej analizie sprawy zleconej przez silnik e-kancelarii.
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # Danaco Core CRS 0.6.6 — tryb e-kancelaria.app
 

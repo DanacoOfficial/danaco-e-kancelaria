@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Produkty z osobną ścieżką zakupu (poza kreatorem); zgodność ze stroną pilnuje `produkty-zgodnosc.test.ts`.
 // Cena „null”: zakup włącza wiersz `produkty_ceny` (netto). Strona podaje netto, kasa pobiera brutto (+ VAT 23%).
 

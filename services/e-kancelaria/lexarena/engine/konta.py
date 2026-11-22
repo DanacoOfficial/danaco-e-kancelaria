@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pomiar zużycia kont Claude Code i sloty biegów engine e-kancelaria.app (od 07.10.2026).
 
 ZuzycieKont liczy biegi, czas i odmowy na konto w oknach 1 h, 24 h i 7 dni. Zdarzenia

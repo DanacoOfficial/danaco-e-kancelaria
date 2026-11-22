@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Testy Danaco Core LexAI Pro: engine analiz e-kancelaria.app i plugin Danaco Core CRS 0.6.6 (KOD-WYDANIA-5, N-7).
 # Python 3.14 jak na danaco-kvm-gra2 (usługa i venv plugin).
 name: danaco-core-lexai-pro

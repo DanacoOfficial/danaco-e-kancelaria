@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy izolacji agentów: każdy agent ładuje wyłącznie własny agent_config (prompt) i własne config Code CLI, bez warstwy serwera.
 
 Testy jednostkowe działają bez CLI. context check na mock API (context_check.py) biegnie tylko na

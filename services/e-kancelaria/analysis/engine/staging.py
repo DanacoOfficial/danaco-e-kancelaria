@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Staging Danaco Core LexAI Pro: etap instancji engine i chwilowe podłączenie staging do aplikacji.
 
 Produkcja (ENGINE_ETAP=production) czyta przy każdym zleceniu plik podłączenia. Gdy plik wskazuje czas

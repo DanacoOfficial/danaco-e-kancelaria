@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DanacoBrief — wywiad o sprawie, ustalenie reżimu i trybu pracy
 
 **Pierwszy moduł** każdej sesji. Bez Brief'a żaden inny moduł nie zadziała — to warunek wejścia. Wywoływany przez `workflow.py` jako pierwszy krok.

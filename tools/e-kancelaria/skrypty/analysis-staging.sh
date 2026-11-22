@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Próby staging Danaco Core LexAI Pro (engine analiz + plugin Danaco Core CRS) po wydaniu do staging.
 # Wydanie robi silnik: sudo danaco-managed-deploy --project /srv/projects/danaco-e-kancelaria
 #   --program analysis --stage staging [--ref main]  (deploy/analysis/; produkcja: --stage production --release <wydanie>).

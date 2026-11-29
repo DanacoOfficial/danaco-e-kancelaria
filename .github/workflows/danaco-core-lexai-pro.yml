@@ -3,8 +3,10 @@
 name: danaco-core-lexai-pro
 
 on:
-  push:
-    branches: [main, "naprawa-*", "etap*"]
+  # Builds and product tests run only when a release branch is merged into main
+  # (pull request from release* into main) and on manual dispatch. Pushes to work
+  # and release branches, pull requests into release branches and quick fixes
+  # into main are not built; the light checks run on every pull request.
   pull_request:
   workflow_dispatch:
 
@@ -17,6 +19,7 @@ concurrency:
 
 jobs:
   engine:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release'))
     runs-on: ubuntu-latest
     container: python:3.14-slim
     steps:
@@ -29,6 +32,7 @@ jobs:
         run: python -W ignore::ResourceWarning -m unittest discover -s services/e-kancelaria/analysis/engine/testy -p 'test_*.py' -v
 
   plugin:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release'))
     runs-on: ubuntu-latest
     container: python:3.14-slim
     defaults:

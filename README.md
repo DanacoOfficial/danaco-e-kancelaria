@@ -1,3 +1,10 @@
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+  <img src=".github/assets/banner.png" alt="e-kancelaria.app" width="100%">
+</picture>
+</p>
+
 # danaco-e-kancelaria/repository (e-kancelaria.app)
 
 ## Cel

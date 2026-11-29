@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco e-Kancelaria: the e-kancelaria.app application — Next.js website, Cloudflare Worker, Danaco Core LexAI Pro engine and infrastructure. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # danaco-e-kancelaria/repository (e-kancelaria.app)
 
 ## Cel

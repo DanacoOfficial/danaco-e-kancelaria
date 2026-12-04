@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pełna baza Danaco LEX zamiast wbudowanej mini-bazy (e-kancelaria, 07.10.2026).
 
 Zastępuje testy R0 (separacja archiwów bazy_publiczne/bazy_chronione) i S1

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Wzory pism: prawo pracy (faza 3, 12.10.2026).
  * Każdy przepis, termin i opłata ma źródło w `zrodla.ts` (odczyt w bazie danaco-lex 12.10.2026, R11).

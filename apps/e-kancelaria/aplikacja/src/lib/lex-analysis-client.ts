@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Klient HTTP usługi analiz (engine) danaco-lex.pl (danaco-server, 127.0.0.1:8793).
 //
 // DLACZEGO TEN ENGINE, A NIE PROXY e-kancelarii — rozstrzygniecie z pomiaru 05.09.2026:

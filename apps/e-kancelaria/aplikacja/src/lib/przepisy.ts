@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Klient strefy przepisów — wołany wyłącznie po stronie serwera (SSR).
 // Nigdy nie sięga bazy wprost: idzie przez proxy na 127.0.0.1:3200, który
 // realizuje białą listę czynności i ogranicza obciążenie bazy produkcyjnej.

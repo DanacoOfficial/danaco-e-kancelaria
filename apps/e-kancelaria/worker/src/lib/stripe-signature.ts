@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Weryfikacja nagłówka Stripe-Signature (D12): `t=<s>,v1=<hex>[,v1=…]`, HMAC-SHA256(sekret, `${t}.${ciało}`).
 // Kilka v1 = rotacja sekretu; wystarczy zgodność jednego. Tolerancja 300 s chroni przed powtórką.
 export const SIGNATURE_TOLERANCE_S = 300;

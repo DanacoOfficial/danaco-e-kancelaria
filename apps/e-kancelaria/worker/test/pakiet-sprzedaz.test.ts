@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Tok płatności i powiadomień (audyt 19.10.2026): pola kontraktu dla kasy witryny, płatność do wyjaśnienia,
  * ponawianie potwierdzenia zamówienia, jedna sprawa na to samo dokupienie, adres wznowienia, pliki tekstowe,

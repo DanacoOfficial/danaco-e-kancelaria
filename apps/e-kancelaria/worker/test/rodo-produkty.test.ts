@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch, bazaD1, type BazaTestowa } from "./mocks";
 import { brutto, ciasteczko, post, sesja, ustawCene, webhook, wiersz, wiersze, wywolaj, zamow } from "./sprzedaz";

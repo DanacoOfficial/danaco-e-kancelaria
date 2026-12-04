@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy kontroli pokrycia skryptu kontrola-witryny.py (bez sieci: pobieranie podmienione).
 
 Uruchomienie: python3 -m unittest discover -s skrypty -p 'test_*.py'

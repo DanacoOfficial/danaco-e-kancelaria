@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Pomiar Lighthouse (mobile, lab) trzech typów stron na wskazanej instancji — przed i po wydaniu.
 # Użycie: lighthouse-test-run.sh [BAZA=http://127.0.0.1:4001] [KATALOG_WYNIKOW]
 # Uruchamiać na danaco-nexus (npx i Chrome); BAZA wtedy https://e-kancelaria.app.

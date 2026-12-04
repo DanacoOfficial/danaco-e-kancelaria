@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola techniczna SEO e-kancelaria.app: robots.txt, mapy, przekierowania, 404, nagłówki, metadane, dane strukturalne.
 
 Pobiera wszystkie adresy z map witryny wskazanej bazy i sprawdza kody, canonical, meta robots, X-Robots-Tag, title i description

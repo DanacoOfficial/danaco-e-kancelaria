@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Oczyszczenie brzmienia przepisu z bazy Danaco LEX na warstwie prezentacji (SEO-N3).
 // Tekst w bazie pochodzi z PDF Dziennika Ustaw: numery przypisów („§ 1.101)”), treść przypisów,
 // nagłówki stron („Dziennik Ustaw – 25 – Poz. 468”), nagłówki następnej jednostki („DZIAŁ VI”)

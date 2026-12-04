@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pełny audyt Google Search Console dla e-kancelaria.app (API konta usługi, tylko odczyt).
 
 Zbiera: dostęp i mapy witryny, inspekcję URL wszystkich adresów z map (z grupowaniem powodów), skuteczność z 90 dni

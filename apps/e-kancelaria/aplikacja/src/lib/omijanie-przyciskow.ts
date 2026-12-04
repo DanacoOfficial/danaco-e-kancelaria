@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Pływające elementy (czat, „na górę”) ustępują przyciskom kreatora i kasy (decyzja właściciela z 09.10.2026).
 
 export const SELEKTOR_CHRONIONYCH =

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Animacje i filmy marki osadzane na stronach. Podmiana materiałów: zmiana plików w public/media i wpisów poniżej.
 // Zasady treści: bez cennika w lektorze i napisach (wyjątek: graficzne „od 149 zł”), bez odniesień do płatności.
 // Filmy poradników (katalog „Poradnik prawny”) mają cenę na planszy końcowej – decyzja właściciela z 08.10.2026, § 8 pkt 2.

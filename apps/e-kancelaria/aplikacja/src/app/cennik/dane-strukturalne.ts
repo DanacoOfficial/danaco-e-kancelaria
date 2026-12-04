@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Dane strukturalne /cennik: FAQPage z tej samej tablicy co widok i OfferCatalog z pakietów katalogu (data/plans.ts).
 import { faqPageSchema } from "@/lib/schema";
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";

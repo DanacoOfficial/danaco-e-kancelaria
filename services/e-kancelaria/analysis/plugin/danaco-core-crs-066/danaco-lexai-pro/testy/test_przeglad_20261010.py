@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """
 Testy regresyjne przeglądu modułów z 10.10.2026: opłaty UKSC, opłata komornicza i terminy
 miesięczne. Wartości oczekiwane pochodzą z brzmień w bazie Danaco LEX (art. 13, 19, 21 UKSC,

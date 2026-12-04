@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # rollback points wydań e-kancelaria.app: jedna kopia bazowa i przyrosty (twarde dowiązania), jeden punkt na wydanie.
 #
 #   rollback-points.sh utworz [opcje]          punkt z obecnego stanu produkcji (domyślnie id = data i godzina UTC

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { numerCzytelny, type AktPrzepisow } from "@/data/przepisy";
 import { zrodlaArtykulu } from "@/data/przepisy-zrodla";
 import { praktykaArtykulu } from "@/data/przepisy-praktyka";

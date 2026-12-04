@@ -1,3 +1,6 @@
+/* Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. */
+/* Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl */
+/* https://github.com/DanacoOfficial | support@danaco-group.pl */
 /* Pismo procesowe — układ zatwierdzony (propozycja 4: formalna sądowa) z mocnym nagłówkiem. Ramki 0,6 pt, gruba linia 2 pt, tytuł między grubymi liniami w zieleni 700 (oszczędnie dla tuszu). */
 :root{--atrament:#0C1F14;--zielen700:#1A4D2E;--zloto500:#AE8A38;--zlotoT:#6E5724;--tekst2:#4A5C52;--tekst3:#5F7168;--linia:#B5B0A5;--krem:#F3F1EB}
 @page{size:A4;margin:22mm 21mm 25mm 24mm;

@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Przykładowe JSON-y wejściowe — Danaco LexAI Pro
 
 Realistyczne przykłady danych wejściowych dla każdego modułu silnika. Bazują na fikcyjnej sprawie karnej **II K 1329/24** (oszustwo z art. 286 § 1 k.k.).

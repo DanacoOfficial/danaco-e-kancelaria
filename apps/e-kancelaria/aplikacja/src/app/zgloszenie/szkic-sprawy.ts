@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Szkic zgłoszenia: zapisana sprawa jest wznawiana tylko przy niezmienionej treści analizy (UI02).
 
 import { BASE_PLANS, PREMIUM_PLAN } from "@/data/plans";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Dane stron do komparycji pisma procesowego (od 07.10.2026): formularz w kreatorze i na stronie wyniku.
 // Wszystko opcjonalne. Reguły są te same co w Workerze (worker/src/lib/dane-pisma.ts), który waliduje ostatecznie;
 // tu służą do podpowiedzi przy polach. PESEL trafia tylko do pliku PDF pisma — nie do modelu AI.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { adresMedium, type Film } from "@/data/media";
 
 // Film poradnika w treści artykułu: kontrolki, bez autoodtwarzania, wczytywany dopiero po kliknięciu; napisy są też wypalone w obrazie.

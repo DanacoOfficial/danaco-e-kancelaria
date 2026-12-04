@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Plany konta i pakiety kredytów analitycznych zgodne z Workerem (test plany-konta.test.ts). Ceny netto w euro
 // (kurs NBP 196/A/NBP/2026, w górę do pełnych euro); VAT 23% dolicza Worker.
 

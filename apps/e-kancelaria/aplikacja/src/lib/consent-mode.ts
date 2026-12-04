@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Consent Mode v2 tagu Google (Ads i GA4). Wartości ciasteczka cookie_consent: all, analytics, essential, none.
 // Zgody reklamowe daje wyłącznie „all”; zgoda analityczna obejmuje tylko analytics_storage.
 

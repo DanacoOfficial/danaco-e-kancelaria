@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Decyzja właściciela z 09.10.2026: hasło usługi „Wynik do 15 minut” na wszystkich powierzchniach sprzedaży.
 
 export const POCZATEK_LICZENIA = "od zaksięgowania płatności";

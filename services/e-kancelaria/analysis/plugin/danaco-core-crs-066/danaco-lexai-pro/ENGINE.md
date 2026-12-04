@@ -2,6 +2,9 @@
 name: danaco-lexai-pro
 description: "Danaco LexAI Pro — system prowadzenia polskiej sprawy procesowej. 14 modułów workflow-driven: Brief→Proc→Compas→Ratio→Draft→Audit + Strategia, Mowa, Egzekucja, Styl. Trójprzebiegowa analiza akt, siedmiowarstwowa diagnostyka, redakcja pism procesowych na poziomie judykatury Sądu Najwyższego, walidator procedury (właściwość rzeczowa/miejscowa, mapa forum 11 SA + 46 SO + 16 WSA), LEX_TRACE — pełna obserwowalność cytowań. Aktywuj gdy: mam sprawę sądową, dostałem wyrok, chcę napisać apelację, przygotuj pozew, napisz zażalenie, analiza akt sprawy, pomóż ze skargą kasacyjną, dostałem nakaz zapłaty, jak napisać sprzeciw, przygotuj odpowiedź na pozew, odwołanie od decyzji, skarga do WSA, plan przesłuchań, mowa końcowa, anti-cross świadka, wniosek egzekucyjny, klauzula wykonalności, przygotuj mnie do rozprawy, ile będzie kosztować sprawa, sprawa karna, cywilna, administracyjna."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # Danaco LexAI Pro
 

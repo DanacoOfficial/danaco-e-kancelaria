@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """
 DANACO LexAI Pro — test_scripts.py  [v8.2.1 PROFESSIONAL]
 Testy jednostkowe realnej logiki skryptów z Lock System v8.2.1.

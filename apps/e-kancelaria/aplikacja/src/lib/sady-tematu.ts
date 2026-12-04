@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import migawka from "@/data/tresci-miejskie/sady-lokalne.json";
 
 // Sądy i wydziały dla stron miasto×temat z migawki repozytorium instytucji (tools/e-kancelaria/skrypty/sady-lokalne.py).

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Dane marki dla danych strukturalnych: operator, spółka nadrzędna i profile potwierdzające tożsamość organizacji.
 // Do sameAs trafiają wyłącznie adresy istniejących profili marki e-kancelaria.app; na 07.10.2026 marka ich nie ma
 // (grupa Danaco ma własny profil, opisany niżej jako spółka nadrzędna).

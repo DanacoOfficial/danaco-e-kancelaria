@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wybór orzeczeń do stron /przepisy z danych bazy Danaco LEX: czysta logika, bez sieci i modelu.
 // Z tezy bierzemy dosłowny początek (jedno–dwa zdania), nigdy parafrazę; uszkodzone tezy i sentencje odpadają.
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Strefa przepisów — jawna lista aktów i artykułów wpuszczonych do indeksu.
 // Rozszerzać wyłącznie po pomiarze (kontrola indeksacji), partiami, nie zapytaniem
 // do bazy. Każdy wpis staje się indeksowaną stroną; wszystko poza listą jest noindex.

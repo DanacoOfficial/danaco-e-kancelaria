@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Wewnętrzny przelicznik kredytów, niejawny dla klienta (nie trafia do API ani na stronę).
 // Rachunek kosztu i marży: marketing/cennik-b2b-kredytowy-20261008/.
 

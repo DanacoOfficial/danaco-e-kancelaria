@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /** Ograniczenia dokumentów sprawy — te same co w Workerze (`worker/src/lib/pliki.ts`, POST /files): format i 20 MB na plik. */
 export const TYPY_PLIKOW_ZGLOSZENIA = [
   "application/pdf",

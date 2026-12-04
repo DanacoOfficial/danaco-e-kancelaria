@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Odpowiada aplikacja/src/data/plans.ts (BASE_PLANS, PREMIUM_PLAN, ADDONS, PRODUKTY_DOKUPIENIA);
 // zgodność cen pilnuje test aplikacji `oferta-zgodnosc.test.ts`. Ceny są netto; kasa Stripe pobiera brutto (+ VAT 23%).
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wiersz polecenia agentów engine z config Code CLI (`danaco-code-cli command e-kancelaria/<agent>`).
 
 Program, argumenty i zmienne środowiska pochodzą z konfiguracji złożonej w `danaco-config` (rodzaj `krotka-odpowiedz`

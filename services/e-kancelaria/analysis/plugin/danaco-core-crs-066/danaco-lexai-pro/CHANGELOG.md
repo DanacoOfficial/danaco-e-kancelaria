@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Changelog — Danaco LexAI Pro
 
 Wersja **8.3.15** (komponent ekosystemu Danaco Core CRS **v0.6.5**) · 3 maja 2026 r.

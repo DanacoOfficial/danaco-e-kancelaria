@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 import { ADDONS, BASE_PLANS, PREMIUM_PLAN, type Plan } from "@/data/plans";
 import type { CartState } from "@/components/form/StepCart";
 import { normalizujDodatki } from "@/lib/pricing";

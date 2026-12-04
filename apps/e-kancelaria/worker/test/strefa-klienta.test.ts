@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Strefa klienta pod login.e-kancelaria.app: CORS i kontrola pochodzenia (SEC-01) dla subdomeny, odsyłacze
  * w wiadomościach i adresy powrotu po potwierdzeniu odsyłacza logowania.

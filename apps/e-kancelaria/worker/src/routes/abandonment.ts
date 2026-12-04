@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /**
  * Porzucone zgłoszenia: wpis tylko ze zgodą na przypomnienie, jedno przypomnienie po 23 h (cron 09:00 UTC)
  * z odsyłaczem rezygnacji; po zakupie status 'recovered', wpisy starsze niż 30 dni usuwane.

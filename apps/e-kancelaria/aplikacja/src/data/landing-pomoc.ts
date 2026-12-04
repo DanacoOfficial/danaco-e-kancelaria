@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Strony tematów /pomoc/<temat>: teksty z marketing/strategia-sprzedazy-20261008/wdrozenie/landing-pages.json
 // (wersja 2026-10-08) oraz strona najmu według specyfikacji marketingu z 08.10.2026, sekcja 8.
 // Poprawki z oceny marketing/ocena-stron-pomoc-20261008 (08.10.2026): treść prawna według poradników witryny.

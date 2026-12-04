@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Kontrole jakości e-kancelaria.app: te same co w deploy/website/steps/build (N-7; do P11.7 skrypty/release-website.sh).
 # Aplikacja biegnie w obrazie node:26-slim bez czcionek DejaVu, tak jak danaco-kvm-gra2
 # (testy na danaco-nexus z DejaVu przepuściły KOD-WYDANIA-1).

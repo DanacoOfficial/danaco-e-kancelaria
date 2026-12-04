@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Retencja danych e-kancelaria.app na serwerze (RODO), zgodnie z Polityką prywatności § 9 ust. 2.
 
 Usuwa po upływie okresu: wyniki, przebiegi i katalogi spraw engine, transkrypty CLI, pliki PDF,

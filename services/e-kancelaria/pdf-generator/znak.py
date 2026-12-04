@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Znak bez kafla — jedyna dopuszczona postać sygnetu we wszystkich materiałach.
    Decyzja właściciela marki z 3 września 2026; zastępuje rozdz. 8.3 księgi znaku.
    Barwy dobrane pomiarem: na tle jasnym rama i litera e w złocie 700 (4,20–4,74 : 1),

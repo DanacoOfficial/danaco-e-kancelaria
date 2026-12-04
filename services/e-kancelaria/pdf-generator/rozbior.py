@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Rozbiór pola „pismo” z wyniku engine na części układu pisma procesowego (art. 126 KPC).
 Engine podaje komparycję w polu „komparycja” albo na początku „petitum”; obie postacie są obsłużone.
 Uwagi organizacyjne, pouczenia i „uwaga_o_pelnomocniku” nie trafiają do pisma."""
